@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>2026 My Narrative</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <script src="config.js"></script>
 <style>
 :root{
@@ -17,9 +17,9 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;overscroll-behavior:none;
-  font-family:"Pretendard",-apple-system,system-ui,sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased}
+  font-family:"Noto Sans KR",sans-serif;letter-spacing:-.03em;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;outline:none}
-.en{font-family:"Inter Tight","Pretendard",sans-serif}
+.en{font-family:inherit}
 
 /* ───────── 리퀴드 크롬 (레퍼런스: 밝은 화이트 크롬 + 대각선 어두운 띠 + 안쪽 림 + 색수차) ───────── */
 .chrome{
@@ -143,7 +143,7 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 .list{width:100%;margin-top:26px;text-align:left}
 .item{position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:15px 2px;border-top:1px solid var(--hair);text-align:left;overflow:hidden}
 .item:last-child{border-bottom:1px solid var(--hair)}
-.item .n{font-family:"Inter Tight";font-size:15px;font-weight:700;color:var(--dim);width:14px;transition:color .3s}
+.item .n{font-size:15px;font-weight:700;color:var(--dim);width:14px;transition:color .3s}
 .item .t{font-size:21px;font-weight:700;line-height:1.2;transition:transform .4s var(--ease)}
 .item .t small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:4px}
 .item .go{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;transition:.35s var(--ease)}
@@ -182,7 +182,7 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 .card:after{content:"";position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:soft-light;opacity:.7;
   background:conic-gradient(from calc(var(--hue,0) * 1deg),transparent,rgba(255,80,120,.5),rgba(80,190,255,.5),rgba(200,255,230,.5),transparent 55%)}
 .card>*{position:relative;z-index:1}
-.card .k{font-family:"Inter Tight";font-size:10px;font-weight:800;letter-spacing:.06em;color:#3f454c;display:flex;justify-content:space-between}
+.card .k{font-size:10px;font-weight:800;letter-spacing:.06em;color:#3f454c;display:flex;justify-content:space-between}
 .card .song{font-size:clamp(30px,9vw,38px);font-weight:800;line-height:1.05;margin-top:26px;word-break:keep-all}
 .card .artist{font-size:15px;font-weight:700;color:#363b42;margin-top:8px}
 .card hr{border:0;border-top:1px solid rgba(0,0,0,.18);margin:18px 0}
@@ -197,7 +197,7 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 /* 테마 미터 */
 .meters{width:100%;max-width:320px;margin-top:28px;display:flex;flex-direction:column;gap:14px;text-align:left}
 .meter .row{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#c4c9cf;margin-bottom:7px}
-.meter .row span:last-child{font-family:"Inter Tight";font-weight:700}
+.meter .row span:last-child{font-weight:700}
 .meter .tr{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
 .meter .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c747e,#fff);transition:width 1.6s var(--ease)}
 
@@ -364,6 +364,92 @@ body[data-scene="write"] .glow,body[data-scene="q"] .glow,body[data-scene="q2"] 
 button:focus-visible,.opt:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .opt:focus-visible{outline-offset:2px}
 @media (max-height:700px){.opt{min-height:50px;padding:6px 20px}.opt .os{display:none}.qh{margin-bottom:18px}.qt{font-size:24px}}
+
+/* ───────── DESIGN-mobile.md 최종 규격 (Noto Sans KR, -0.03em, 24px 그리드, 8px 리듬) ───────── */
+*,*:before,*:after{letter-spacing:-.03em!important;font-family:"Noto Sans KR",sans-serif}
+:root{--mute:rgba(255,255,255,.6);--dim:rgba(255,255,255,.4);--kb:0px}
+.top{height:calc(env(safe-area-inset-top) + 56px);padding:calc(env(safe-area-inset-top) + 8px) 16px 0;gap:16px}
+.steps .track{height:4px;max-width:none;background:rgba(255,255,255,.16)}
+.steps .track b{background:#fff}
+.steps .count{font-size:13px;font-weight:500;color:var(--mute)}
+.skip{font-size:15px;font-weight:500;color:var(--mute)}
+.slide{padding-left:24px!important;padding-right:24px!important}
+.slide[data-kind="q"],.slide[data-kind="write"],.slide[data-kind="pad"],.slide[data-kind="end"]{justify-content:flex-start;align-items:stretch;text-align:left;
+  padding-top:calc(env(safe-area-inset-top) + 88px);padding-bottom:calc(env(safe-area-inset-bottom) + 112px);max-width:480px;margin:0 auto}
+.slide[data-kind="end"]{padding-bottom:calc(env(safe-area-inset-bottom) + 200px)}
+.qh{margin-bottom:32px}
+.qt,.h{font-size:30px;font-weight:700;line-height:1.3}
+.qs,.p{font-size:15px;font-weight:400;line-height:1.5;color:var(--mute);margin-top:8px}
+.label{font-size:15px;font-weight:500;color:var(--mute);margin-bottom:16px}
+.tiny{font-size:13px;line-height:1.5;color:var(--dim);margin-top:24px}
+.foot{font-size:13px;color:var(--dim);margin-top:16px}
+/* 옵션 */
+.opts{gap:8px}
+.opt{min-height:56px;padding:8px 24px;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);gap:2px}
+.opt .ol{font-size:16px;font-weight:600;line-height:1.3}
+.opt .os{font-size:13px;font-weight:400;line-height:1.3}
+.opt:active{background:#262626}
+.opt.sel{background:#fff;color:#000;box-shadow:none}
+.opt.sel .os{color:rgba(0,0,0,.6)}
+.opt:after,.item:after{display:none}
+.chips-stack .opt{min-height:56px;padding:0 24px}
+.chips-stack .opt .os{font-size:13px}
+/* CTA */
+.cta{left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom) + 24px + var(--kb));gap:8px;transition:bottom .25s var(--out)}
+.cta .pill,.pill{height:56px;border-radius:999px;font-size:16px;font-weight:600}
+.pill.ready{animation:none}
+.pill[disabled]{background:#262626;color:rgba(255,255,255,.32)}
+.pill.dark{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24)}
+.cta-note{margin:8px 0 0;text-align:center}
+/* 입력 */
+.slide[data-kind="intro"] .line-in{height:56px;padding:0 20px;font-size:17px;font-weight:500;text-align:center;border:0;border-radius:16px;background:rgba(255,255,255,.08);transition:box-shadow .25s}
+.line-in:focus,.msg-in:focus,.story:focus{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.line-in::placeholder,.story::placeholder,.msg-in::placeholder{color:rgba(255,255,255,.32)}
+.slide[data-kind="intro"] .rv[style*="margin-top:46px"]{margin-top:40px!important}
+.slide[data-kind="intro"] .p{margin-top:24px!important}
+.slide[data-kind="write"] .chips{gap:8px;margin:0 0 16px}
+.chip{height:32px;padding:0 16px;font-size:13px;font-weight:500;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24)}
+.story{height:32vh!important;padding:16px;border:0;border-radius:16px;background:rgba(255,255,255,.08);font-size:17px;font-weight:400;line-height:1.5;transition:box-shadow .25s}
+.meta-row{font-size:13px;color:var(--dim);margin-top:8px}
+/* 감정 패드 */
+.pad .lb{font-size:13px;font-weight:500;color:var(--mute)}
+.pad .halo{border:1.5px solid rgba(255,255,255,.08)}
+.orb{box-shadow:0 0 0 1px rgba(255,255,255,.35),inset -3px -4px 8px rgba(0,0,0,.4)}
+/* 로딩 */
+.loadtr{height:4px;border-radius:999px;margin-top:24px}
+/* 리빌 */
+.slide[data-kind="reveal"] .h{font-size:24px}
+.meters{gap:16px;margin-top:32px}
+.meter .row{font-size:13px;font-weight:500;color:var(--mute);margin-bottom:8px}
+.meter .row span:last-child{font-weight:600;color:#fff}
+.meter .tr{height:4px;border-radius:999px}
+.meter .tr i{background:#fff}
+.mini .lb{font-size:13px;color:var(--dim);font-weight:500}
+/* 결과 카드 */
+.card{border-radius:16px;padding:24px}
+.card .k{font-size:13px;font-weight:600;color:rgba(0,0,0,.55)}
+.card .song{font-size:30px;font-weight:700;line-height:1.3;margin-top:24px}
+.card .artist{font-size:16px;font-weight:500;color:rgba(0,0,0,.6);margin-top:8px}
+.card hr{margin:16px 0;border-top-color:rgba(0,0,0,.12)}
+.card .why{font-size:14px;line-height:1.5;font-weight:400;color:rgba(0,0,0,.8)}
+.card .grid b{font-size:12px;font-weight:500;color:rgba(0,0,0,.5);margin-bottom:2px}
+.card .grid span{font-size:15px;font-weight:600}
+.card .grid{gap:16px}
+.toast{font-size:13px;font-weight:600;padding:8px 16px}
+/* 전송 + 한마디 */
+.slide[data-kind="end"] #endTitle .digits{justify-content:flex-start;margin:0 0 16px!important}
+.msgbox{margin-top:32px;display:flex;flex-direction:column}
+.msg-l{font-size:15px;font-weight:600;color:#fff;margin-bottom:8px}
+.msg-in{width:100%;height:56px;padding:0 20px;border-radius:16px;background:rgba(255,255,255,.08);font-size:16px;font-weight:500;caret-color:#fff;transition:box-shadow .25s;scroll-margin:96px}
+.msg-in[readonly]{opacity:.6}
+.msg-meta{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.msg-meta .full{color:#fff}
+body.kb .slide[data-kind="end"]{padding-top:calc(env(safe-area-inset-top) + 72px)}
+body.kb .slide[data-kind="end"] #endSub,body.kb .cta-note,body.kb #againBtn{display:none}
+body.kb .msgbox{margin-top:24px}
+html,body{word-break:keep-all;overflow-wrap:anywhere}
+.next{left:24px;font-size:13px;gap:8px}
+@media (max-width:360px),(max-height:700px){.qt,.h{font-size:28px}.qh{margin-bottom:24px}.opt{min-height:52px}}
 </style>
 </head>
 <body data-scene="intro">
@@ -461,7 +547,7 @@ button:focus-visible,.opt:focus-visible,textarea:focus-visible,input:focus-visib
   <section class="slide" data-scene="ost" data-kind="reveal">
     <p class="label rv" style="--d:.05s">이 서사의 OST</p>
     <div class="cardwrap"><div class="card deal" id="card">
-      <p class="k"><span>2026 MY NARRATIVE</span><span>OST <i id="ostYear" style="font-style:normal;opacity:.6"></i></span></p>
+      <p class="k"><span>2026 My Narrative</span><span>OST <i id="ostYear" style="font-style:normal;opacity:.6"></i></span></p>
       <i class="shine" aria-hidden="true"></i>
       <p class="song cin" style="--d:.9s" id="ostTitle"></p>
       <p class="artist cin" style="--d:1.05s" id="ostArtist"></p>
@@ -480,10 +566,15 @@ button:focus-visible,.opt:focus-visible,textarea:focus-visible,input:focus-visib
   <section class="slide" data-scene="end" data-kind="end">
     <h2 class="h rv" style="--d:.1s" id="endTitle">이 곡을 지하 상영관의<br>스피커로 틀어드릴게요</h2>
     <p class="p rv" style="--d:.3s" id="endSub">올리면 플레이리스트에 차례대로 재생돼요</p>
+    <div class="msgbox rv" style="--d:.4s" id="msgBox">
+      <label class="msg-l" for="msg">올해를 마무리하며 한마디</label>
+      <input class="msg-in" id="msg" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="올해의 나에게 한마디를 남겨주세요">
+      <div class="msg-meta"><span>선택 · 큰 화면에 곡과 함께 보여요</span><span id="msgCnt">0 / 60</span></div>
+    </div>
     <div class="rv cta" style="--d:.5s">
-      <button class="pill ready" id="submitBtn">플레이리스트에 올리기</button>
+      <button class="pill" id="submitBtn">플레이리스트에 올리기</button>
       <button class="pill dark" id="againBtn">처음부터 다시</button>
-      <p class="tiny" style="margin:6px auto 0;text-align:center">서사 원문은 추천에만 쓰이고, 화면에는 닉네임과 곡만 보여요</p>
+      <p class="tiny cta-note">원문은 추천에만 쓰고, 화면엔 닉네임·곡·한마디만 보여요</p>
     </div>
   </section>
 </main>
@@ -733,7 +824,8 @@ $("#submitBtn").onclick = async () => {
   const R = S.result;
   const row = { nickname: S.nick.slice(0, 20), song_title: R.song.title, artist: R.song.artist, spotify_uri: R.song.uri || null,
     narrative_type: TYPES[R.type].name, valence: +R.v.toFixed(3), energy: +R.e.toFixed(3), answers: S.ans, story: S.story,
-    device_token: deviceToken(), status: "queued" };
+    device_token: deviceToken(), status: "queued", message: cleanMsg($("#msg").value) || null };
+  $("#msg").blur();
   try {
     const c = await client(); let pos;
     if (c) {
@@ -743,7 +835,7 @@ $("#submitBtn").onclick = async () => {
       const q = JSON.parse(localStorage.getItem("narrative_queue_demo") || "[]"); q.push({ ...row, created_at: new Date().toISOString() });
       localStorage.setItem("narrative_queue_demo", JSON.stringify(q)); pos = q.length;
     }
-    showPos(pos || 1);
+    showPos(pos || 1); $("#msg").readOnly = true;
     $("#endSub").innerHTML = `계단을 내려가 지하 상영관에서<br>${S.nick}님의 OST를 기다려주세요`;
     btn.classList.remove("sending"); btn.disabled = false; btn.classList.add("sent");
     btn.innerHTML = `<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>올라갔어요`;
@@ -759,6 +851,19 @@ $("#submitBtn").onclick = async () => {
   }
 };
 $("#againBtn").onclick = () => location.reload();
+/* 한마디 입력 + 키보드 대응 */
+const cleanMsg = v => v.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 60);
+$("#msg").oninput = e => { const el = e.target; if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, " ");
+  const n = el.value.length; $("#msgCnt").textContent = `${n} / 60`; $("#msgCnt").classList.toggle("full", n >= 60); };
+$("#msg").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.target.blur(); } };
+$("#msg").onfocus = e => setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+(function kb() {
+  const vv = window.visualViewport; if (!vv) return;
+  const upd = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop); root.style.setProperty("--kb", k + "px");
+    const a = document.activeElement; document.body.classList.toggle("kb", !!a && a.matches("input,textarea") && (k > 80 || matchMedia("(hover:none)").matches)); };
+  vv.addEventListener("resize", upd); vv.addEventListener("scroll", upd);
+  document.addEventListener("focusin", () => setTimeout(upd, 350)); document.addEventListener("focusout", () => setTimeout(upd, 120));
+})();
 
 window.CHROME_LIGHT = window.CHROME_LIGHT || { x: .5, y: .35 };
 const BG = new LiquidBG($("#bgc"));
