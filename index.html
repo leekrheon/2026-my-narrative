@@ -606,7 +606,7 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
 
   <!-- 제출 -->
   <section class="slide" data-scene="end" data-kind="end">
-    <h2 class="h rv" style="--d:.1s" id="endTitle">이 곡을 지하 상영관의<br>스피커로 틀어드릴게요</h2>
+    <h2 class="h rv" style="--d:.1s" id="endTitle">이 곡을 1층 바로 앞<br>스피커로 틀어드릴게요</h2>
     <p class="p rv" style="--d:.3s" id="endSub">올리면 플레이리스트에 차례대로 재생돼요</p>
     <div class="msgbox rv" style="--d:.4s" id="msgBox">
       <label class="msg-l" for="msg">올해를 마무리하며 한마디</label>
@@ -884,7 +884,7 @@ $("#submitBtn").onclick = async () => {
       localStorage.setItem("narrative_queue_demo", JSON.stringify(q)); pos = q.length;
     }
     showPos(pos || 1); $("#msg").readOnly = true;
-    $("#endSub").innerHTML = `계단을 내려가 지하 상영관에서<br>${S.nick}님의 OST를 기다려주세요`;
+    $("#endSub").innerHTML = `바로 앞 스피커에서<br>${S.nick}님의 OST를 기다려주세요`;
     btn.classList.remove("sending"); btn.disabled = false; btn.classList.add("sent");
     btn.innerHTML = `<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>올라갔어요`;
     const b = document.createElement("i"); b.className = "burst"; btn.appendChild(b); setTimeout(() => b.remove(), 900);
