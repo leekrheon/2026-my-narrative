@@ -207,7 +207,7 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 .mini .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--hair)}
 .mini .orb{width:30px;height:30px;margin:-15px 0 0 -15px;opacity:1}
 .mini .tgt{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:1.5px dashed #d5d9de;animation:pulse 1.8s ease-in-out infinite}
-.mini svg{position:absolute;inset:0;overflow:visible}
+.mini svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 @keyframes pulse{50%{transform:scale(1.35);opacity:.5}}
 .mini .lb{position:absolute;font-size:10.5px;color:var(--dim);font-weight:600}
 
@@ -492,6 +492,50 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
 .slide.anim{will-change:transform,opacity}
 .next{visibility:hidden;transition:opacity .3s var(--out),visibility 0s linear .3s}
 .next.on{visibility:visible;transition:opacity .3s var(--out),visibility 0s}
+
+/* ───────── v4: 최종 문항 (아이브로 · 복수 선택 · 주관식) + 연말결산 ───────── */
+.eb,.tf,.tf-meta,.tf-note,.rc-l,.rc-v,.rc-chip,.rc-why,.rc-art,.rc-q{font-size:16px!important;font-weight:500!important;line-height:1.5!important;letter-spacing:-.03em!important}
+.eb{color:rgba(255,255,255,.4);margin-bottom:8px}
+.slide[data-kind="text"],.slide[data-kind="nick"]{justify-content:flex-start;align-items:stretch;text-align:left;
+  padding-top:calc(env(safe-area-inset-top) + 88px);padding-bottom:calc(env(safe-area-inset-bottom) + 112px);max-width:480px;margin:0 auto}
+.slide[data-kind="pad"] .pad{margin-top:40px!important}
+/* 복수 선택: 감싸는 필 칩 */
+.opts.wrap{flex-direction:row;flex-wrap:wrap;gap:8px}
+.opts.wrap .opt{width:auto;min-height:48px;padding:0 20px}
+.list.full .opt:not(.sel){color:rgba(255,255,255,.35);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1)}
+.opt.shake{animation:shake .32s var(--out)}
+@keyframes shake{20%{transform:translate3d(-4px,0,0)}45%{transform:translate3d(4px,0,0)}70%{transform:translate3d(-2px,0,0)}100%{transform:none}}
+/* 주관식 */
+.tf{width:100%;border-radius:16px;background:rgba(255,255,255,.08);caret-color:#fff;transition:box-shadow .25s;scroll-margin:96px;color:#fff}
+input.tf{height:56px;padding:0 20px}
+textarea.tf{height:30vh;min-height:148px;padding:16px;resize:none;display:block}
+.tf:focus{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)!important}
+.tf::placeholder{color:rgba(255,255,255,.32)}
+.tf-meta{display:flex;justify-content:space-between;gap:16px;margin-top:8px;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums}
+.tf-meta .c{flex:none}.tf-meta .full{color:#fff}
+.tf-note{color:rgba(255,255,255,.4);margin-top:16px}
+body.kb .slide.active .tf-note,body.kb .slide.active .qs{display:none}
+body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{padding-top:calc(env(safe-area-inset-top) + 72px)}
+/* 연말결산 */
+.slide[data-kind="recap"]{padding:0!important;justify-content:flex-start;align-items:stretch;text-align:left}
+.recap-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:calc(env(safe-area-inset-top) + 64px) 24px calc(env(safe-area-inset-bottom) + 104px)}
+.recap{max-width:432px;margin:0 auto;border-radius:16px;background:#0d0d0e;border:1.5px solid rgba(255,255,255,.12);padding:32px 24px}   /* 이미지 저장(html2canvas) 호환: inset 그림자 대신 border */
+.rc-sec{padding-top:24px;margin-top:24px;border-top:1px solid rgba(255,255,255,.12)}
+.rc-l{color:rgba(255,255,255,.6);margin-bottom:8px}
+.rc-v,.rc-q{color:#fff}
+.rc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rc-chip{height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;border:1.5px solid rgba(255,255,255,.24);color:#fff}
+.rc-art,.rc-why{color:rgba(255,255,255,.6)}
+.rc-why{margin-top:8px}
+.rc-song{font-size:16px;font-weight:500;line-height:1.5;color:#fff}
+.recap .mini{margin:40px auto 32px;width:60%}
+.recap .mini .orb{transition:none}
+.rc-in{opacity:0}
+.slide.active .rc-in{animation:rv2 .7s var(--out) var(--d,0s) both}
+.recap-cta{z-index:3}
+.pill[hidden]{display:none!important}
+.recap-cap .rc-in{opacity:1!important;animation:none!important;transform:none!important}
 </style>
 </head>
 <body data-scene="intro">
@@ -513,38 +557,11 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
   <!-- 인트로 -->
   <section class="slide" data-scene="intro" data-kind="intro">
     <h1 class="rv" style="--d:.15s;width:100%" aria-label="2026 MY Narrative"><img class="title-img" src="assets/title.webp" alt=""></h1>
-    <p class="p rv" style="--d:.6s;margin-top:22px">올해 당신이 써 내려간 서사를 읽고<br>그 이야기의 OST 한 곡을 골라드릴게요</p>
-    <div class="rv" style="--d:.85s;width:100%;display:flex;justify-content:center;margin-top:46px">
-      <input class="line-in" id="nick" maxlength="10" placeholder="닉네임" autocomplete="off">
-    </div>
-    <div class="rv cta" style="--d:1s"><button class="pill" id="startBtn" disabled>시작하기</button></div>
+    <p class="p rv" style="--d:.6s;margin-top:22px">올해의 서사는 음악으로,<br>내년의 서사는 다짐으로.</p>
+    <div class="rv cta" style="--d:1s"><button class="pill" id="startBtn">시작하기</button></div>
   </section>
 
-  <!-- 서사 쓰기 -->
-  <section class="slide" data-scene="write" data-kind="write">
-    <header class="qh"><h2 class="qt rv" style="--d:.1s"><span id="nickEcho"></span>님의 2026년은<br>어떤 이야기였나요?</h2><p class="qs rv" style="--d:.18s">떠오르는 장면, 사람, 감정을 그대로 적어보세요</p></header>
-    <div class="chips rv" style="--d:.25s" id="prompts">
-      <button class="chip" data-p="올해의 시작은 ">시작은</button>
-      <button class="chip" data-p="그러다 ">전환점</button>
-      <button class="chip" data-p="지금의 나는 ">지금은</button>
-    </div>
-    <div class="rv" style="--d:.35s;width:100%">
-      <textarea class="story" id="story" maxlength="600" placeholder="예) 올해의 시작은 이직이었다. 그러다…"></textarea>
-      <div class="meta-row"><span>최소 20자</span><span class="en" id="cnt">0 / 600</span></div>
-    </div>
-    <div class="rv cta" style="--d:.5s"><button class="pill" id="writeNext" disabled>계속</button></div>
-  </section>
-
-  <!-- 감정 좌표 -->
-  <section class="slide" data-scene="q2" data-kind="pad" id="padSlide">
-    <header class="qh"><h2 class="qt rv" style="--d:.1s">지금 이 순간,<br>마음은 어디쯤 있나요?</h2><p class="qs rv" style="--d:.18s">원을 끌어서 옮겨보세요</p></header>
-    <div class="pad rv" style="--d:.3s;margin-top:44px" id="pad">
-      <div class="halo"></div><div class="ax v"></div><div class="ax h"></div>
-      <span class="lb t">격렬한</span><span class="lb b">차분한</span><span class="lb l">무거운</span><span class="lb r">가벼운</span>
-      <div class="orb" id="orb"></div>
-    </div>
-    <div class="rv cta" style="--d:.45s"><button class="pill" id="padNext" disabled>계속</button></div>
-  </section>
+  <!-- 문항 슬라이드는 engine.js STEPS 로 여기(로딩 앞)에 만들어져요 -->
 
   <!-- 로딩 -->
   <section class="slide" data-scene="load" data-kind="load">
@@ -553,12 +570,11 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
     <div class="loadtr rv" style="--d:.45s"><i id="loadBar"></i></div>
   </section>
 
-  <!-- 리빌: 글자 수 -->
+  <!-- 리빌: 키워드 · 감정 -->
   <section class="slide" data-scene="reveal" data-kind="reveal">
-    <p class="label rv" style="--d:.1s">당신이 쓴 올해의 서사</p>
-    <p class="rv digits" style="--d:.2s;--h:clamp(84px,25vw,120px)" data-count id="rvChars"></p>
-    <p class="h rv" style="--d:.35s;margin-top:8px">글자</p>
-    <p class="p rv" style="--d:1.1s" id="rvCharsSub"></p>
+    <p class="label rv" style="--d:.1s">올해 당신의 서사를 관통한 키워드</p>
+    <h2 class="h rv" style="--d:.25s" id="rvKw"></h2>
+    <p class="p rv" style="--d:.8s" id="rvKwSub"></p>
   </section>
 
   <!-- 리빌: 서사 유형 -->
@@ -576,8 +592,8 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
     <h2 class="h rv" style="--d:.2s" id="rvMood"></h2>
     <div class="mini rv" style="--d:.4s" id="mini">
       <div class="ring"></div><div class="ax v"></div><div class="ax h"></div>
-      <span class="lb" style="top:-16px;left:50%;translate:-50% 0">격렬</span><span class="lb" style="bottom:-16px;left:50%;translate:-50% 0">차분</span>
-      <span class="lb" style="left:-34px;top:50%;translate:0 -50%">무거움</span><span class="lb" style="right:-34px;top:50%;translate:0 -50%">가벼움</span>
+      <span class="lb" style="top:-16px;left:50%;translate:-50% 0">가벼운</span><span class="lb" style="bottom:-16px;left:50%;translate:-50% 0">무거운</span>
+      <span class="lb" style="left:-34px;top:50%;translate:0 -50%">차분한</span><span class="lb" style="right:-34px;top:50%;translate:0 -50%">두근대는</span>
       <svg><line id="miniLine" stroke="rgba(255,255,255,.5)" stroke-width="1" stroke-dasharray="3 4"/></svg>
       <div class="tgt" id="miniTgt"></div><div class="orb" id="miniOrb"></div>
     </div>
@@ -608,15 +624,21 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
   <section class="slide" data-scene="end" data-kind="end">
     <h2 class="h rv" style="--d:.1s" id="endTitle">이 곡을 바로 앞<br>스피커로 틀어드릴게요</h2>
     <p class="p rv" style="--d:.3s" id="endSub">올리면 플레이리스트에 차례대로 재생돼요</p>
-    <div class="msgbox rv" style="--d:.4s" id="msgBox">
-      <label class="msg-l" for="msg">올해를 마무리하며 한마디</label>
-      <input class="msg-in" id="msg" type="text" maxlength="20" enterkeyhint="done" autocomplete="off" placeholder="올해의 나에게 한마디를 남겨주세요">
-      <div class="msg-meta"><span>선택 · 큰 화면에 곡과 함께 보여요</span><span id="msgCnt">0 / 20</span></div>
-    </div>
     <div class="rv cta" style="--d:.5s">
       <button class="pill" id="submitBtn">플레이리스트에 올리기</button>
+      <button class="pill" id="recapBtn" hidden>나의 연말결산 보기</button>
       <button class="pill dark" id="againBtn">처음부터 다시</button>
-      <p class="tiny cta-note">원문은 추천에만 쓰고, 화면엔 닉네임·곡·한마디만 보여요</p>
+      <p class="tiny cta-note">화면엔 닉네임·곡·내년의 모습만 보여요</p>
+    </div>
+  </section>
+
+  <!-- 연말결산 (Wrapped 스타일 요약, 이미지 저장) -->
+  <section class="slide" data-scene="end" data-kind="recap" id="recapSlide">
+    <div class="recap-scroll" id="recapScroll">
+      <article class="recap" id="recapCard"></article>
+    </div>
+    <div class="cta recap-cta">
+      <button class="pill" id="saveBtn">이미지로 저장</button>
     </div>
   </section>
 </main>
@@ -628,8 +650,7 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
 <script src="chrome.js"></script>
 <script>
 /* ───────────── 질문 · 분석 사전은 engine.js 에 (scripts/sim.js 와 공유) ───────────── */
-const ENG = window.NarrativeEngine, QUESTIONS = ENG.QUESTIONS, QUESTIONS_AFTER = ENG.QUESTIONS_AFTER;
-const optLabel = (id, k) => { const Q = ENG.ALL_QUESTIONS.find(q => q.id === id), o = Q && Q.opts.find(x => x.k === k); return o ? (o.n || o.t) : ""; };
+const ENG = window.NarrativeEngine;
 const TYPES = {
   agency:       { name: "성장 서사",   desc: "이야기의 핸들을 직접 잡은 한 해. 스스로 선택하고 움직였다는 감각은 삶의 만족감을 꾸준히 예측하는 서사 테마예요." },
   communion:    { name: "연결 서사",   desc: "결국 사람이 남은 한 해. 관계와 소속을 많이 이야기하는 사람일수록 정서적 회복력이 높다는 연구가 많아요." },
@@ -641,36 +662,91 @@ const TYPES = {
 const THEME_LABEL = { agency: "주체성", communion: "연결", redemption: "구원", contamination: "상처", explore: "탐색", rest: "쉼" };
 
 /* ───────────── 상태 / 슬라이드 ───────────── */
-const S = { nick: "", story: "", ans: {}, pad: null, result: null };
+const S = { nick: "", story: "", future: "", ans: {}, pad: null, result: null };
 const $ = s => document.querySelector(s);
 const stage = $("#stage");
 const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const head = Q => `<header class="qh"><p class="eb rv" style="--d:.04s">${Q.eb}</p><h2 class="qt rv" style="--d:.08s">${Q.q}</h2>${Q.sub ? `<p class="qs rv" style="--d:.16s">${Q.sub}</p>` : ""}</header>`;
+const ctaHTML = (dis) => `<div class="cta rv" style="--d:.35s"><button class="pill qnext"${dis ? " disabled" : ""}>계속</button></div>`;
 
+/* 선택형 (single / multi) — 고른 답은 '계속'을 눌러야만 넘어가요 */
+function syncQ(el) {
+  const Q = el._Q, multi = Q.type === "multi", v = S.ans[Q.id], ks = multi ? (v || []) : (v ? [v] : []);
+  el.querySelectorAll(".opt").forEach(b => { const on = ks.includes(b.dataset.k); b.classList.toggle("sel", on); b.setAttribute("aria-checked", on); });
+  const list = el.querySelector(".list");
+  if (multi) { list.classList.toggle("full", ks.length >= Q.max); el.querySelector(".mcount").textContent = `${ks.length} / ${Q.max}`; }
+  else list.classList.toggle("chosen", ks.length > 0);
+  const c = el.querySelector(".qnext"); c.disabled = !ks.length;
+}
 function qSlide(Q, scene) {
-  const el = document.createElement("section");
-  el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = "q"; el.dataset.q = Q.id;
-  const chips = Q.chips;
-  el.innerHTML = `<header class="qh"><h2 class="qt rv" style="--d:.08s">${Q.q}</h2><p class="qs rv" style="--d:.16s">${Q.sub || "가장 가까운 하나를 골라주세요"}</p></header>
-    <div class="list opts${chips ? " chips-stack" : ""}" role="radiogroup">${Q.opts.map((o, i) => `<button class="opt rv" role="radio" aria-checked="false" style="--d:${.22 + i * .05}s" data-k="${o.k}">
-      <span class="ol">${o.t}</span>${o.s ? `<span class="os">${o.s}</span>` : ""}</button>`).join("")}</div>
-    <p class="foot rv" style="--d:${.3 + Q.opts.length * .05}s">선택에 정답은 없어요</p>
-    <div class="cta rv" style="--d:.35s"><button class="pill qnext" disabled>계속</button></div>`;
-  const list = el.querySelector(".list"), cta = el.querySelector(".qnext");
+  const el = document.createElement("section"), multi = Q.type === "multi";
+  el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = "q"; el.dataset.q = Q.id; el._Q = Q;
+  el.innerHTML = head(Q) + `<div class="list opts${multi ? " wrap" : ""}" role="${multi ? "group" : "radiogroup"}">${Q.opts.map((o, i) =>
+      `<button class="opt rv" role="${multi ? "checkbox" : "radio"}" aria-checked="false" style="--d:${.22 + i * (multi ? .025 : .05)}s" data-k="${o.k}"><span class="ol">${o.t}</span></button>`).join("")}</div>
+    <p class="foot rv" style="--d:.5s">${multi ? `최대 ${Q.max}개 · <span class="mcount">0 / ${Q.max}</span>` : "선택에 정답은 없어요"}</p>` + ctaHTML(true);
   el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    el.querySelectorAll(".opt").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-checked", "false"); });
-    b.classList.add("sel"); b.setAttribute("aria-checked", "true"); list.classList.add("chosen"); S.ans[Q.id] = b.dataset.k; buzz(12);
-    cta.disabled = false; cta.classList.add("ready");
+    const k = b.dataset.k;
+    if (!multi) S.ans[Q.id] = k;
+    else {
+      let cur = (S.ans[Q.id] || []).slice(); const o = Q.opts.find(x => x.k === k);
+      if (cur.includes(k)) cur = cur.filter(x => x !== k);
+      else if (o.only) cur = [k];                                     // '장르 상관없이'는 단독 선택
+      else { cur = cur.filter(x => !(Q.opts.find(y => y.k === x) || {}).only);
+        if (cur.length >= Q.max) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); buzz([6, 30, 6]); return; }   // 4번째는 무시
+        cur.push(k); }
+      if (cur.length) S.ans[Q.id] = cur; else delete S.ans[Q.id];
+    }
+    buzz(10); syncQ(el);
   });
-  cta.onclick = () => S.ans[Q.id] && next();
+  el.querySelector(".qnext").onclick = () => S.ans[Q.id] && next();
   return el;
 }
-const padSlide = $("#padSlide"), loadSlide = stage.querySelector('[data-kind="load"]');
-QUESTIONS.forEach((Q, i) => stage.insertBefore(qSlide(Q, i % 2 ? "q2" : "q"), padSlide));
-QUESTIONS_AFTER.forEach((Q, i) => stage.insertBefore(qSlide(Q, i % 2 ? "q" : "q2"), loadSlide));
+/* 주관식 (Q6 이야기 · Q9 내년의 모습 · Q10 닉네임) */
+const cleanLine = (v, n) => v.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, n);
+function textSlide(Q, scene) {
+  const el = document.createElement("section"), nick = Q.type === "nick", area = Q.type === "text" && !Q.line;
+  el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = nick ? "nick" : "text"; el.dataset.q = Q.id;
+  const field = area ? `<textarea class="tf" id="f-${Q.id}" maxlength="${Q.max}" placeholder="${Q.ph}"></textarea>`
+    : `<input class="tf" id="f-${Q.id}" type="text" maxlength="${Q.max}" enterkeyhint="${nick ? "go" : "next"}" autocomplete="off" placeholder="${Q.ph}">`;
+  el.innerHTML = head(Q) + `<div class="rv" style="--d:.24s">${field}
+      <div class="tf-meta"><span>${nick ? "필수" : "선택"}</span><span class="c">0 / ${Q.max}자</span></div></div>
+    ${Q.note ? `<p class="tf-note rv" style="--d:.32s">${Q.note}</p>` : ""}` + ctaHTML(nick);
+  const f = el.querySelector(".tf"), c = el.querySelector(".tf-meta .c"), btn = el.querySelector(".qnext");
+  f.oninput = e => {
+    if (!area && /[\r\n]/.test(f.value)) f.value = f.value.replace(/[\r\n]+/g, " ");
+    if (!e.isComposing && f.value.length > Q.max) f.value = f.value.slice(0, Q.max);
+    const n = Math.min(Q.max, f.value.length); c.textContent = `${n} / ${Q.max}자`; c.classList.toggle("full", n >= Q.max);
+    if (nick) { S.nick = cleanLine(f.value, Q.max); btn.disabled = !S.nick; }
+    else if (Q.id === "future") S.future = cleanLine(f.value, Q.max);
+    else S.story = f.value.slice(0, Q.max);
+  };
+  if (!area) f.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); f.blur(); if (!btn.disabled) btn.click(); } };
+  f.onfocus = () => setTimeout(() => f.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+  btn.onclick = () => { if (btn.disabled) return; f.blur(); next(); };
+  return el;
+}
+/* 감정 지도: 가로 = 차분한 ↔ 두근대는(에너지), 세로 = 가벼운(위) ↔ 무거운(아래) */
+function padSlideEl(Q, scene) {
+  const el = document.createElement("section");
+  el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = "pad"; el.dataset.q = Q.id;
+  el.innerHTML = head(Q) + `<div class="pad rv" style="--d:.3s" id="pad">
+      <div class="halo"></div><div class="ax v"></div><div class="ax h"></div>
+      <span class="lb t">가벼운</span><span class="lb b">무거운</span><span class="lb l">차분한</span><span class="lb r">두근대는</span>
+      <div class="orb" id="orb"></div></div>` + ctaHTML(true).replace("qnext", "qnext\" id=\"padNext");
+  return el;
+}
+const loadSlide = stage.querySelector('[data-kind="load"]');
+const SCN = ["q", "q2"];
+ENG.STEPS.forEach((Q, i) => {
+  const sc = Q.type === "text" || Q.type === "nick" ? "write" : SCN[i % 2];
+  stage.insertBefore(Q.opts ? qSlide(Q, sc) : Q.type === "pad" ? padSlideEl(Q, sc) : textSlide(Q, sc), loadSlide);
+});
 const slides = [...stage.children];
 let cur = 0, lock = false;
 
 const canAdvance = () => slides[cur].dataset.kind === "reveal";
+const SURVEY_KINDS = ["q", "pad", "text", "nick"];
 function go(i) {
   if (i < 0 || i >= slides.length || lock) return;
   lock = true; setTimeout(() => lock = false, 650);
@@ -678,24 +754,20 @@ function go(i) {
   go.t = setTimeout(() => slides.forEach(x => x.classList.remove("anim")), 900);
   slides.forEach((s, j) => { s.classList.toggle("active", j === i); s.classList.toggle("past", j < i); });
   cur = i; const s = slides[i];
-  document.body.dataset.scene = s.dataset.scene; BG.scene(s.dataset.scene); 
+  document.body.dataset.scene = s.dataset.scene; BG.scene(s.dataset.scene);
   const survey = slides.filter(x => SURVEY_KINDS.includes(x.dataset.kind)), si = survey.indexOf(s), inSurvey = si >= 0;
   $("#steps").classList.toggle("on", inSurvey);
   if (inSurvey) { $("#prog").style.transform = `scaleX(${(si + 1) / survey.length})`; }
   $("#back").hidden = i === 0 || ["load", "reveal", "end"].includes(s.dataset.kind);
   $("#skipBtn").hidden = s.dataset.kind !== "q";
   $("#nextHint").classList.toggle("on", canAdvance());
-  const anim = s.querySelectorAll(".rv,.deal,.cin"); anim.forEach(e => e.style.animation = "none"); void s.offsetHeight; anim.forEach(e => e.style.animation = "");
-  if (s.dataset.kind === "q") {   // 뒤로 왔을 때 이전 답 복원
-    s.querySelector(".list").classList.remove("chosen"); const k = S.ans[s.dataset.q];
-    s.querySelectorAll(".opt").forEach(b => { const on = b.dataset.k === k; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on); });
-    const c = s.querySelector(".qnext"); c.disabled = !k; c.classList.toggle("ready", !!k);
-  }
+  const anim = s.querySelectorAll(".rv,.deal,.cin,.rc-in"); anim.forEach(e => e.style.animation = "none"); void s.offsetHeight; anim.forEach(e => e.style.animation = "");
+  if (s.dataset.kind === "q") syncQ(s);   // 뒤로 왔을 때 이전 답 복원
+  if (s.dataset.kind === "recap") $("#recapScroll").scrollTop = 0;
   if (s.dataset.kind === "load") runLoad();
   s.querySelectorAll("[data-count]").forEach(countUp);
   s.querySelectorAll(".meter .tr i").forEach(b => { b.style.transform = "scaleX(0)"; setTimeout(() => b.style.transform = `scaleX(${b.dataset.w / 100})`, 900); });
 }
-const SURVEY_KINDS = ["write", "pad", "q"];
 const next = () => go(cur + 1);
 $("#skipBtn").onclick = () => { const s = slides[cur]; if (s.dataset.kind === "q") { delete S.ans[s.dataset.q]; next(); } };
 $("#back").onclick = () => go(cur - 1);
@@ -707,7 +779,7 @@ document.addEventListener("touchend", e => { const t = e.timeStamp;
 document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
 $("#nextHint").onclick = () => canAdvance() && next();
 
-/* 스와이프/탭 진행 + 탭 리플 */
+/* 스와이프/탭 진행 (리빌 화면만) + 탭 리플 */
 let ty = null;
 stage.addEventListener("touchstart", e => ty = e.touches[0].clientY, { passive: true });
 stage.addEventListener("touchend", e => { if (ty == null) return; const dy = e.changedTouches[0].clientY - ty; ty = null; if (dy < -50 && canAdvance()) next(); });
@@ -737,30 +809,21 @@ function digitsHTML(n) { return String(n).split("").map(d => `<span class="ci" s
   .forEach(n => { const i = new Image(); i.src = typeof n === "number" ? `assets/d${n}.png` : `assets/${n}.png`; });  // 미리 로드
 
 /* ───────────── 입력 ───────────── */
-$("#nick").oninput = e => { S.nick = e.target.value.trim(); $("#startBtn").disabled = !S.nick; $("#startBtn").classList.toggle("ready", !!S.nick); };
-$("#nick").onkeydown = e => { if (e.key === "Enter" && S.nick) $("#startBtn").click(); };
 $("#startBtn").onclick = () => {
-  $("#nickEcho").textContent = S.nick; $("#nick").blur();
   if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then(r => r === "granted" && enableTilt()).catch(() => {}); else enableTilt();
   next();
 };
-$("#story").oninput = e => { S.story = e.target.value; $("#cnt").textContent = `${S.story.length} / 600`;
-  const ok = S.story.trim().length >= 20; $("#writeNext").disabled = !ok; $("#writeNext").classList.toggle("ready", ok); };
-$("#prompts").onclick = e => { const p = e.target.dataset.p; if (!p) return; const ta = $("#story");
-  ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n" : "") + p; ta.focus(); ta.dispatchEvent(new Event("input")); buzz(8); };
-$("#writeNext").onclick = () => { $("#story").blur(); next(); };
-
 const pad = $("#pad"), orb = $("#orb");
 function padSet(e) {
   const r = pad.getBoundingClientRect();
   const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-  S.pad = { v: x, e: 1 - y }; orb.style.left = x * 100 + "%"; orb.style.top = y * 100 + "%"; orb.classList.add("on");
-  $("#padNext").disabled = false; $("#padNext").classList.add("ready");
+  S.pad = { e: x, v: 1 - y, d: y }; orb.style.left = x * 100 + "%"; orb.style.top = y * 100 + "%"; orb.classList.add("on");
+  $("#padNext").disabled = false;
 }
 pad.addEventListener("pointerdown", e => { pad.classList.add("drag"); padSet(e); pad.setPointerCapture(e.pointerId); buzz(8); });
 pad.addEventListener("pointermove", e => { if (pad.classList.contains("drag")) padSet(e); });
 pad.addEventListener("pointerup", () => pad.classList.remove("drag"));
-$("#padNext").onclick = next;
+$("#padNext").onclick = () => S.pad && next();
 
 /* ───────────── 분석 ───────────── */
 let RECENT = { titles: [], artists: [] };
@@ -771,44 +834,90 @@ async function fetchRecent() {   // 최근 전송곡 회피 (best effort)
   } catch (e) { console.warn("recent fetch skipped", e); }
 }
 function analyze() {
-  let P, pick;
+  let P, pick; const inp = { story: S.story, ans: S.ans, pad: S.pad };
   try {
-    P = ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, ENG.ALL_QUESTIONS);
+    P = ENG.profile(inp);
     pick = ENG.recommend(P, SONGS, { recent: RECENT.titles, recentArtists: RECENT.artists }).pick;
   } catch (err) {
     console.warn("engine fallback", err);
-    try { P = P || ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, ENG.ALL_QUESTIONS); pick = ENG.recommend(P, SONGS, { deterministic: true }).pick; }
+    try { P = P || ENG.profile(inp); pick = ENG.recommend(P, SONGS, { deterministic: true }).pick; }
     catch (e2) { const v = S.pad ? S.pad.v : .5, e = S.pad ? S.pad.e : .5;
-      P = { type: "explore", th: { explore: 1 }, total: 1, hits: { explore: 0 }, v, e, tgt: { v, e } }; pick = { s: SONGS[0], parts: {} }; }
+      P = { type: "explore", th: { explore: 1 }, total: 1, hits: { explore: 0 }, w: { explore: 1 }, v, e, tgt: { v, e }, ans: S.ans, need: "lift" }; pick = { s: SONGS[0], parts: {} }; }
   }
   S.result = { type: P.type, th: P.th, total: P.total, v: P.v, e: P.e, tgt: P.tgt, song: pick.s, hits: P.hits, P, pick };
   render();
 }
 const moodName = (v, e) => v >= .5 ? (e >= .5 ? "들뜨고 설레는" : "평온하고 따뜻한") : (e >= .5 ? "긴장되고 뜨거운" : "가라앉고 고요한");
+const L = (id, ks) => ENG.labels(id, ks);
+const ROLE_SUB = { stay: "지금 마음과 같은 온도의 곡으로 먼저 안아드릴게요", lift: "지금 마음에서 출발해, 조금 더 밝은 쪽으로 데려갈 곡을 골랐어요",
+  deep: "지금 마음 그대로, 천천히 곱씹을 수 있는 곡을 골랐어요", fire: "지금 마음에서 출발해, 다음 챕터로 힘차게 밀어줄 곡을 골랐어요" };
+/* 미니 좌표: 가로 = 에너지(차분한→두근대는), 세로 = 가벼운(위)→무거운(아래) */
+const mx = (e) => e * 100 + "%", my = (v) => (1 - v) * 100 + "%";
 
 function render() {
   const R = S.result, T = TYPES[R.type];
-  $("#rvChars").dataset.to = S.story.replace(/\s/g, "").length;
-  const top = Object.entries(R.hits).sort((a, b) => b[1] - a[1])[0];
-  $("#rvCharsSub").innerHTML = top[1] > 0 ? `그중 <b style="color:#fff">'${THEME_LABEL[top[0]]}'</b>에 관한 단어가 가장 많았어요 (${top[1]}번)` : "짧지만 분명한 이야기예요";
+  const kw = L("theme", S.ans.theme), em = L("emotion", S.ans.emotion);
+  $("#rvKw").innerHTML = kw.length ? kw.map(esc).join("<br>") : "아직 이름 붙이지 않은<br>한 해";
+  $("#rvKwSub").innerHTML = em.length ? `그리고 가장 자주 찾아온 감정은<br><b style="color:#fff">${em.map(esc).join(", ")}</b>` : "감정은 아껴두었네요";
   $("#rvType").innerHTML = chromeImg("assets/type-" + R.type + ".png", "clamp(40px,12vw,56px)", T.name); $("#rvTypeDesc").textContent = T.desc;
   $("#meters").innerHTML = Object.entries(R.th).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => { const p = Math.round(v / R.total * 100);
     return `<div class="meter"><div class="row"><span>${THEME_LABEL[k]}</span><span>${p}%</span></div><div class="tr"><i data-w="${p}"></i></div></div>`; }).join("");
   $("#rvMood").innerHTML = `지금 당신의 마음은<br><span class="chrome soft">${moodName(R.v, R.e)}</span> 쪽`;
-  const px = (a) => a * 100 + "%";
-  $("#miniOrb").style.left = px(R.v); $("#miniOrb").style.top = px(1 - R.e);
-  $("#miniTgt").style.left = px(R.tgt.v); $("#miniTgt").style.top = px(1 - R.tgt.e);
-  const L = $("#miniLine"); L.setAttribute("x1", px(R.v)); L.setAttribute("y1", px(1 - R.e)); L.setAttribute("x2", px(R.tgt.v)); L.setAttribute("y2", px(1 - R.tgt.e));
-  $("#rvMoodSub").textContent = { stay: "지금 마음과 같은 온도의 곡으로 먼저 안아드릴게요", lift: "지금 마음에서 출발해, 조금 더 밝은 쪽으로 데려갈 곡을 골랐어요",
-    deep: "지금 마음 그대로, 더 깊게 잠길 수 있는 곡을 골랐어요", fire: "지금 마음에서 출발해, 심장이 뛰는 쪽으로 끌어올릴 곡을 골랐어요" }[S.ans.need] || "지금 마음과 가까운 좌표의 곡을 골랐어요";
+  $("#miniOrb").style.left = mx(R.e); $("#miniOrb").style.top = my(R.v);
+  $("#miniTgt").style.left = mx(R.tgt.e); $("#miniTgt").style.top = my(R.tgt.v);
+  const ln = $("#miniLine"); ln.setAttribute("x1", mx(R.e)); ln.setAttribute("y1", my(R.v)); ln.setAttribute("x2", mx(R.tgt.e)); ln.setAttribute("y2", my(R.tgt.v));
+  $("#rvMoodSub").textContent = ROLE_SUB[R.P.need] || "지금 마음과 가까운 좌표의 곡을 골랐어요";
   const s = R.song;
   $("#ostTitle").textContent = s.title; $("#ostArtist").textContent = s.artist;
-  let why; try { why = ENG.explain(R.pick, R.P, { nick: S.nick, typeName: T.name, moodName: moodName(R.v, R.e) }); } catch (e) { why = null; }
-  $("#ostWhy").textContent = why || `${S.nick}님께. ${moodName(R.v, R.e)} 지금의 마음에서 출발해, 이 시즌의 엔딩 크레딧을 채워줄 곡이에요.`;
+  let why; try { why = ENG.explain(R.pick, R.P, { nick: S.nick }); } catch (e) { why = null; }
+  R.why = why || `${S.nick}님께. ${moodName(R.v, R.e)} 지금의 마음에서 출발해, 이 시즌의 엔딩 크레딧을 채워줄 곡이에요.`;
+  $("#ostWhy").textContent = R.why;
   $("#ostYear").textContent = s.y ? s.y : "";
-  $("#ostType").textContent = T.name; $("#ostSound").textContent = optLabel("feel", S.ans.feel) || "비밀"; $("#ostNick").textContent = S.nick;
+  $("#ostType").textContent = T.name; $("#ostSound").textContent = em.slice(0, 2).join(", ") || "비밀"; $("#ostNick").textContent = S.nick;
   $("#ostXY").textContent = `${R.v.toFixed(2)} · ${R.e.toFixed(2)}`;
+  renderRecap();
 }
+
+/* ───────────── 연말결산 (Q6 이야기는 비공개라 넣지 않아요) ───────────── */
+function renderRecap() {
+  const R = S.result, s = R.song, a = S.ans; let d = .1; const D = () => `style="--d:${(d += .08).toFixed(2)}s"`;
+  const sec = (label, body) => body ? `<section class="rc-sec rc-in" ${D()}><p class="rc-l">${label}</p>${body}</section>` : "";
+  const chips = arr => arr.length ? `<div class="rc-chips">${arr.map(t => `<span class="rc-chip">${esc(t)}</span>`).join("")}</div>` : "";
+  const one = t => t ? `<p class="rc-v">${esc(t)}</p>` : "";
+  const pv = S.pad || { v: R.v, e: R.e };
+  $("#recapCard").innerHTML = `<p class="eb rc-in" style="--d:.05s">2026 MY NARRATIVE</p>
+    <h2 class="h rc-in" style="--d:.1s">${esc(S.nick)}님의<br>2026 연말결산</h2>
+    ${sec("올해의 시작", one(L("prologue", a.prologue)[0]))}
+    ${sec("올해의 흐름", one(L("storyline", a.storyline)[0]))}
+    ${sec("키워드", chips(L("theme", a.theme)))}
+    ${sec("가장 자주 찾아온 감정", chips(L("emotion", a.emotion)))}
+    ${sec("지금 마음의 좌표", `<div class="mini"><div class="ring"></div><div class="ax v"></div><div class="ax h"></div>
+      <span class="lb" style="top:-26px;left:50%;transform:translateX(-50%)">가벼운</span><span class="lb" style="bottom:-26px;left:50%;transform:translateX(-50%)">무거운</span>
+      <span class="lb" style="left:-44px;top:50%;transform:translateY(-50%)">차분한</span><span class="lb" style="right:-56px;top:50%;transform:translateY(-50%)">두근대는</span>
+      <div class="orb" style="left:${mx(pv.e)};top:${my(pv.v)}"></div></div><p class="rc-v">${moodName(R.v, R.e)} 쪽</p>`)}
+    ${sec("올해의 OST", `<p class="rc-song">${esc(s.title)}</p><p class="rc-art">${esc(s.artist)}</p><p class="rc-why">${esc(R.why || "")}</p>`)}
+    ${sec("다음 챕터", one(L("next", a.next)[0]))}
+    ${sec("내년의 나", S.future ? `<p class="rc-q">“${esc(S.future)}”</p>` : "")}`;
+}
+let h2c = null;
+const loadH2C = () => h2c || (h2c = new Promise((res, rej) => { const sc = document.createElement("script");
+  sc.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"; sc.onload = () => res(window.html2canvas); sc.onerror = rej; document.head.appendChild(sc); }));
+$("#saveBtn").onclick = async () => {
+  const btn = $("#saveBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "이미지 만드는 중…";
+  const card = $("#recapCard");
+  try {
+    const [render] = await Promise.all([loadH2C(), document.fonts.ready]);
+    card.classList.add("recap-cap");
+    const cv = await render(card, { backgroundColor: "#000", scale: Math.min(3, Math.max(2, devicePixelRatio || 1)), useCORS: true, logging: false });
+    card.classList.remove("recap-cap");
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const name = `2026-my-narrative-${(S.nick || "recap").replace(/[^\w가-힣-]/g, "")}.png`, file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "2026 연말결산" }); } catch (e) { if (e.name !== "AbortError") throw e; }
+    } else { const u = URL.createObjectURL(blob), aEl = document.createElement("a"); aEl.href = u; aEl.download = name; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast("이미지를 저장했어요"); }
+  } catch (e) { console.warn("save failed", e); card.classList.remove("recap-cap"); toast("저장에 실패했어요. 화면을 캡처해 주세요"); }
+  btn.disabled = false; btn.textContent = "이미지로 저장";
+};
 
 const LOAD_MSGS = ["문장 속 감정 단어를 세고 있어요", "서사의 테마를 분류하고 있어요", "마음의 좌표를 찍고 있어요", "OST를 고르고 있어요"];
 function runLoad() {
@@ -871,9 +980,9 @@ $("#submitBtn").onclick = async () => {
   btn.disabled = true; btn.classList.remove("ready"); btn.classList.add("sending"); btn.textContent = "올리는 중…";
   const R = S.result;
   const row = { nickname: S.nick.slice(0, 20), song_title: R.song.title, artist: R.song.artist, spotify_uri: R.song.uri || null,
-    narrative_type: TYPES[R.type].name, valence: +R.v.toFixed(3), energy: +R.e.toFixed(3), answers: S.ans, story: S.story,
-    device_token: deviceToken(), status: "queued", message: cleanMsg($("#msg").value) || null };
-  $("#msg").blur();
+    narrative_type: TYPES[R.type].name, valence: +R.v.toFixed(3), energy: +R.e.toFixed(3),
+    answers: { ...S.ans, pad: S.pad && { e: +S.pad.e.toFixed(3), v: +S.pad.v.toFixed(3) }, role: R.P.need }, story: S.story.trim() || null,
+    device_token: deviceToken(), status: "queued", message: cleanLine(S.future, 60) || null };
   try {
     const c = await client(); let pos;
     if (c) {
@@ -883,7 +992,7 @@ $("#submitBtn").onclick = async () => {
       const q = JSON.parse(localStorage.getItem("narrative_queue_demo") || "[]"); q.push({ ...row, created_at: new Date().toISOString() });
       localStorage.setItem("narrative_queue_demo", JSON.stringify(q)); pos = q.length;
     }
-    showPos(pos || 1); $("#msg").readOnly = true;
+    showPos(pos || 1); $("#recapBtn").hidden = false; setTimeout(() => { if (slides[cur].dataset.kind === "end") go(cur + 1); }, 2600);
     $("#endSub").innerHTML = `바로 앞 스피커에서<br>${S.nick}님의 OST를 기다려주세요`;
     btn.classList.remove("sending"); btn.disabled = false; btn.classList.add("sent");
     btn.innerHTML = `<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>올라갔어요`;
@@ -899,13 +1008,8 @@ $("#submitBtn").onclick = async () => {
   }
 };
 $("#againBtn").onclick = () => location.reload();
-/* 한마디 입력 + 키보드 대응 */
-const cleanMsg = v => v.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 20);
-$("#msg").oninput = e => { const el = e.target; if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, " ");
-  if (!e.isComposing && el.value.length > 20) el.value = el.value.slice(0, 20);
-  const n = Math.min(20, el.value.length); $("#msgCnt").textContent = `${n} / 20`; $("#msgCnt").classList.toggle("full", n >= 20); };
-$("#msg").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.target.blur(); } };
-$("#msg").onfocus = e => setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+$("#recapBtn").onclick = () => go(slides.indexOf($("#recapSlide")));
+/* 키보드 대응 */
 (function kb() {
   const vv = window.visualViewport; if (!vv) return;
   const upd = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop); root.style.setProperty("--kb", k + "px");

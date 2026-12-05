@@ -274,7 +274,7 @@ let queue = [], hist = [], dbPlaying = null, firstLoad = true;
 const rowEls = new Map(), seen = new Set();
 const listEl = $("#list");
 let loading = false, again = false, debT = 0;
-let COLS = "id,created_at,nickname,song_title,artist,spotify_uri,narrative_type,story,status,message";
+let COLS = "id,created_at,nickname,song_title,artist,spotify_uri,narrative_type,status,message";
 const scheduleLoad = (ms = 220) => { clearTimeout(debT); debT = setTimeout(loadQueue, ms); };
 
 async function loadQueue() {
@@ -394,12 +394,12 @@ function showNow(row, art) {
   };
   const applyMsg = () => {
     const box = $("#msg"), msg = row?.message?.trim();
-    const meta = row ? [row.nickname, row.narrative_type].filter(Boolean).join(" · ") : "";
+    const meta = row ? (row.nickname || "누군가") + "님의 내년" : "";
     box.classList.toggle("plain", !msg);
     if (msg) { $("#msgText").textContent = "“" + msg + "”"; $("#msgMeta").textContent = meta ? "— " + meta : ""; }
-    else if (row) { const st = (row.story || "").trim();
-      $("#msgText").textContent = st || (row.narrative_type ? row.narrative_type + "의 한 해" : "");
-      $("#msgMeta").textContent = "— " + (row.nickname || "누군가") + "님의 OST" + (st && row.narrative_type ? " · " + row.narrative_type : ""); }
+    else if (row) { // story는 비공개 답변이라 화면에 절대 쓰지 않음
+      $("#msgText").textContent = row.narrative_type ? row.narrative_type + "의 한 해" : "";
+      $("#msgMeta").textContent = "— " + (row.nickname || "누군가") + "님의 OST"; }
     else { $("#msgText").textContent = "당신의 2026을 한 곡으로 들려주세요"; $("#msgMeta").textContent = "2026 My Narrative"; }
   };
   if (sameRow || RM.matches) { apply(); applyMsg(); return; }

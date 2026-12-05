@@ -24,11 +24,18 @@ Reference: Tiimo / Spotify onboarding (dark, full-width pill options, big left h
 - Result card: radius 16px (single card radius in the system), no decorative hairlines beyond the 1 divider.
 - Radii in use: 999px (pills/progress), 16px (fields, card). Nothing else.
 
-## Message step (send screen)
-- Label: "올해를 마무리하며 한마디" 15/600, 8px above field.
-- Input: placeholder "올해의 나에게 한마디를 남겨주세요", maxlength 20, counter `n / 20` right-aligned 8px below; truncated to 20 on input and on submit.
-- Optional; trimmed, newlines stripped, sent as `message` (null if empty).
-- Keyboard: `visualViewport` drives `--kb`; CTA sits `--kb` above bottom; field scrolls into view on focus; secondary content hides while keyboard open.
+## Survey steps (engine.js STEPS)
+- Every step: eyebrow (`.eb`, English caps as written, body style at .4 opacity, -0.03em, no wide tracking) 8px above the headline.
+- Single choice: full-width pills. Multi choice (max 3): wrapping auto-width pills, helper "최대 3개 · n / 3" below; a 4th tap is ignored with a 320ms translateX shake; unselected pills dim (color/outline) once full. 계속 enabled at ≥1. "장르에 상관없이 추천받을래요" is exclusive.
+- Answers advance only via 계속 (never on tap); answers can be changed before; back restores them.
+- Text steps: Q6 textarea (600, optional, private), Q9 single-line input (60, optional, newlines stripped → `message`), Q10 nickname (10, required). Counter `n / max자` right of a 필수/선택 label, note line .4 opacity. Inputs 16px.
+- Keyboard: `visualViewport` drives `--kb`; CTA sits `--kb` above bottom; sub/note lines hide while the keyboard is open.
+- Send screen no longer has a message input.
+
+## 연말결산 (recap)
+- Last slide, after sending (auto after 2.6s, or "나의 연말결산 보기"). Single tall card (#0d0d0e, 16px radius, 1.5px border — border not inset shadow so html2canvas renders it), scrolls inside the slide.
+- Only the page title uses the headline style; everything else body style. Sections fade up staggered. Q6 (untold story) is never shown.
+- "이미지로 저장": html2canvas (lazy-loaded from jsDelivr) at 2–3x → `navigator.share({files})` when available, else PNG download.
 
 ## Focus / touch
 - `-webkit-tap-highlight-color: transparent`; no outline on mouse/touch focus.
@@ -41,4 +48,4 @@ Reference: Tiimo / Spotify onboarding (dark, full-width pill options, big left h
 - Budget: no frame > 50ms while clicking through (measured with rAF deltas + long-animation-frame).
 
 ## Questions (engine.js)
-Retrospective, not taste. Single-choice pills, 4–6 options, each mapped to valence/energy deltas, depth delta and narrative theme weights. Order: write → scene → people → loss → proud → mood pad → feel → letgo → need (엔딩 크레딧 역할).
+Client final spec, 10 steps: PROLOGUE · STORYLINE · THEME(multi 3) · EMOTION OF THE YEAR(multi 3) · NEXT CHAPTER · UNTOLD STORY(text) · EMOTION MAP(pad: x 차분한↔두근대는 = energy, y 가벼운↔무거운 = valence/depth) · YOUR MUSIC TASTE(multi 3, soft genre boost) · NEXT NARRATIVE(text → message) · YOUR SIGNATURE(nickname). NEXT CHAPTER sets the song role (stay/lift/fire/deep); strong lonely/anxious emotions pull toward stay.

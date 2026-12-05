@@ -1,5 +1,5 @@
 /* 2026 My Narrative — 추천 엔진 (브라우저: window.NarrativeEngine / node: require("./engine.js"))
- * 입력: { story, ans, pad }  →  프로필(목표 정서 좌표·깊이·테마 가중치·크레딧 곡의 역할) → 곡 점수 → top-k 소프트맥스 추첨
+ * 입력: { story, ans, pad }  →  프로필(목표 정서 좌표·깊이·테마 가중치·곡의 역할·장르 취향) → 곡 점수 → top-k 소프트맥스 추첨
  */
 (function (root) {
 const THEMES = ["agency", "communion", "redemption", "contamination", "explore", "rest"];
@@ -15,99 +15,128 @@ const LEX = {
   hi: ["바빴","달렸","정신없","폭풍","미친","열정","뜨거","치열","전쟁","쉴 틈"],
   lo: ["쉬었","느긋","조용","천천히","멈","잔잔","평범","무기력","여유","심심"],
 };
-/* 질문 (index.html 과 scripts/sim.js 가 공유) — 취향이 아니라 '올해를 돌아보는' 질문.
- * 각 선택지 → fx: 서사 테마 가중치, ve: [정서가 Δ, 각성도 Δ], d: 깊이 Δ  */
-const QUESTIONS = [
-  { id: "scene", sub: "가장 먼저 떠오르는 장면 하나만요", q: "올해를 한 장면으로<br>남긴다면요?", opts: [
-    { k: "made", t: "무언가를 해낸 순간", fx: { agency: 2, redemption: .5 }, ve: [.2, .2], d: -.05 },
-    { k: "with", t: "소중한 사람과 보낸 시간", fx: { communion: 2.5 }, ve: [.2, 0] },
-    { k: "away", t: "낯선 곳에서 보낸 하루", fx: { explore: 2.5 }, ve: [.1, .1] },
-    { k: "quiet", t: "혼자 조용히 쉬던 저녁", fx: { rest: 2.5 }, ve: [.05, -.25] },
-    { k: "rise", t: "무너졌다 다시 일어선 날", fx: { redemption: 2.5, contamination: .5 }, ve: [0, .1], d: .05 },
-    { k: "tears", t: "혼자 울었던 밤", fx: { contamination: 2.5 }, ve: [-.3, -.05], d: .1 },
+/* 문항 (index.html 과 scripts/sim.js 가 공유) — 클라이언트 최종안 (10문항).
+ * type: single | multi(max) | text | pad | nick
+ * 선택지 → fx: 서사 테마 가중치, ve: [정서가 Δ, 각성도 Δ], d: 깊이 Δ, role: 곡의 역할, up/low: 밝은/무거운 감정 표시
+ * (구 Q4 '기억하고 싶은 순간'은 Q3·Q5와 겹쳐 삭제 → 그 테마 신호를 Q2·Q3 가중치에 옮겼어요) */
+const STEPS = [
+  { id: "prologue", type: "single", eb: "PROLOGUE", q: "올해를 시작할 때의 당신은<br>어떤 사람이었나요?", opts: [
+    { k: "hope", t: "새로운 시작에 부풀어 있던 사람", fx: { explore: 1.5, agency: 1 }, ve: [.2, .2], d: -.05 },
+    { k: "run", t: "무언가를 이루기 위해 달려가던 사람", fx: { agency: 2.5 }, ve: [.1, .25] },
+    { k: "change", t: "변화가 필요하다고 느끼던 사람", fx: { redemption: 1, explore: 1, contamination: .5 }, ve: [-.05, .05], d: .05 },
+    { k: "calm", t: "그저 평온한 일상을 바랐던 사람", fx: { rest: 2 }, ve: [.1, -.2] },
+    { k: "lost", t: "어디로 가야 할지 고민하던 사람", fx: { explore: 2 }, ve: [-.05, 0], d: .05 },
+    { k: "plain", t: "별다른 기대 없이 하루를 살아가던 사람", fx: { rest: 1, contamination: .5 }, ve: [-.05, -.15], d: .05 },
   ]},
-  { id: "people", sub: "한 사람이 떠오르면 그쪽으로요", q: "올해 가장 고마운<br>사람은 누구였나요?", opts: [
-    { k: "family", t: "늘 그 자리의 가족", fx: { communion: 2, rest: .5 }, ve: [.1, -.1] },
-    { k: "friend", t: "곁을 지켜준 친구나 연인", fx: { communion: 2.5 }, ve: [.15, .1] },
-    { k: "team", t: "같이 달린 동료", fx: { communion: 1, agency: 1.5 }, ve: [.1, .15] },
-    { k: "me", t: "끝까지 버틴 나 자신", fx: { agency: 1, redemption: 1.5 }, ve: [.05, .05] },
-    { k: "gone", t: "이제는 곁에 없는 누군가", fx: { contamination: 2, communion: 1 }, ve: [-.25, -.1], d: .1 },
+  { id: "storyline", type: "single", eb: "STORYLINE", q: "올해 당신의 이야기는<br>어떻게 흘러갔나요?", opts: [
+    { k: "steady", t: "바라던 방향으로 차근차근 나아갔다", fx: { agency: 2.5, communion: .5 }, ve: [.25, .05], d: -.05 },
+    { k: "chance", t: "예상하지 못한 기회를 만났다", fx: { explore: 2, agency: 1, communion: .5 }, ve: [.25, .2], d: -.05 },
+    { k: "rise", t: "넘어지고 다시 일어서기를 반복했다", fx: { redemption: 3, contamination: .5 }, ve: [0, .1], d: .05 },
+    { k: "restart", t: "익숙한 것들을 내려놓고 새롭게 시작했다", fx: { explore: 2, redemption: 1 }, ve: [.05, .1] },
+    { k: "solid", t: "크게 달라지진 않았지만 단단해졌다", fx: { rest: 1.5, redemption: 1 }, ve: [.1, -.15] },
+    { k: "search", t: "아직 이야기의 방향을 찾아가는 중이다", fx: { explore: 2, contamination: .5 }, ve: [-.05, 0], d: .1 },
   ]},
-  { id: "loss", sub: "없었다면 없다고 해도 괜찮아요", q: "올해 떠나보낸 것이<br>있나요?", opts: [
-    { k: "bond", t: "사람, 혹은 관계", fx: { contamination: 2.5 }, ve: [-.25, -.05], d: .1 },
-    { k: "place", t: "익숙했던 자리나 일", fx: { contamination: 1, explore: 1.5 }, ve: [-.05, .05] },
-    { k: "dream", t: "오래 품었던 꿈이나 계획", fx: { contamination: 1.5, redemption: 1 }, ve: [-.15, 0], d: .05 },
-    { k: "oldme", t: "예전의 나", fx: { redemption: 1.5, agency: 1, explore: .5 }, ve: [.1, .1] },
-    { k: "none", t: "딱히 없어요", fx: { rest: 1, agency: .5 }, ve: [.15, 0], d: -.05 },
+  { id: "theme", type: "multi", max: 3, eb: "THEME", q: "올해 당신의 서사를<br>관통하는 키워드는<br>무엇인가요?", opts: [
+    { k: "challenge", t: "도전", fx: { agency: 3 }, ve: [.1, .2] },
+    { k: "growth", t: "성장", fx: { agency: 1.5, redemption: 1.5 }, ve: [.15, .1] },
+    { k: "love", t: "사랑", fx: { communion: 3 }, ve: [.25, .05] },
+    { k: "parting", t: "이별", fx: { contamination: 3 }, ve: [-.25, -.05], d: .1 },
+    { k: "bond", t: "연결", fx: { communion: 3 }, ve: [.15, 0] },
+    { k: "achieve", t: "성취", fx: { agency: 3 }, ve: [.25, .2], d: -.05 },
+    { k: "wander", t: "방황", fx: { explore: 2, contamination: 1 }, ve: [-.1, 0], d: .05 },
+    { k: "recover", t: "회복", fx: { redemption: 3 }, ve: [.1, 0] },
+    { k: "discover", t: "발견", fx: { explore: 3 }, ve: [.15, .1] },
+    { k: "rest", t: "쉼", fx: { rest: 3 }, ve: [.1, -.25] },
+    { k: "change", t: "변화", fx: { explore: 1.5, agency: 1.5 }, ve: [.05, .15] },
+    { k: "courage", t: "용기", fx: { agency: 1.5, redemption: 1.5 }, ve: [.15, .15] },
   ]},
-  { id: "proud", sub: "작아도 괜찮아요", q: "올해의 나,<br>가장 자랑스러운 건요?", opts: [
-    { k: "start", t: "새로운 걸 시작한 용기", fx: { agency: 2, explore: 1 }, ve: [.2, .2] },
-    { k: "endure", t: "끝까지 버텨낸 것", fx: { redemption: 2.5 }, ve: [.1, .05] },
-    { k: "care", t: "누군가의 곁을 지킨 것", fx: { communion: 2.5 }, ve: [.1, -.05] },
-    { k: "self", t: "나를 돌보는 법을 배운 것", fx: { rest: 2, redemption: 1 }, ve: [.1, -.15] },
-    { k: "unsure", t: "아직 잘 모르겠어요", fx: { explore: 1.5, contamination: 1 }, ve: [-.1, -.05], d: .1 },
+  { id: "emotion", type: "multi", max: 3, eb: "EMOTION OF THE YEAR", q: "올해 가장 자주 찾아왔던<br>감정은 무엇인가요?", opts: [
+    { k: "flutter", t: "설렘", fx: { explore: 1, communion: 1 }, ve: [.25, .25], d: -.05, up: 1 },
+    { k: "happy", t: "행복", fx: { communion: 1, rest: .5 }, ve: [.3, .1], d: -.05, up: 1 },
+    { k: "thanks", t: "감사", fx: { communion: 1.5, redemption: 1 }, ve: [.2, -.05] },
+    { k: "proud", t: "성취감", fx: { agency: 2 }, ve: [.25, .2], d: -.05, up: 1 },
+    { k: "peace", t: "평온함", fx: { rest: 2 }, ve: [.15, -.25] },
+    { k: "miss", t: "그리움", fx: { communion: 1, contamination: 1.5 }, ve: [-.15, -.1], d: .1, low: 1 },
+    { k: "lonely", t: "외로움", fx: { contamination: 2 }, ve: [-.25, -.1], d: .1, low: 1 },
+    { k: "anxious", t: "불안", fx: { contamination: 1.5, explore: .5 }, ve: [-.25, .15], d: .05, low: 1 },
+    { k: "regret", t: "아쉬움", fx: { contamination: 1, explore: .5 }, ve: [-.15, -.05], d: .05, low: 1 },
+    { k: "stuck", t: "막막함", fx: { explore: 1.5, contamination: 1 }, ve: [-.2, -.05], d: .1, low: 1 },
   ]},
+  { id: "next", type: "single", eb: "NEXT CHAPTER", q: "다가오는 새해,<br>어떤 이야기를<br>써 내려가고 싶나요?", opts: [
+    { k: "wider", t: "더 넓은 세상으로 나아가는 이야기", fx: { explore: 1.5, agency: .5 }, ve: [.1, .1], role: "fire" },
+    { k: "self", t: "나 자신을 더 사랑하는 이야기", fx: { rest: 1, redemption: 1 }, ve: [.05, -.05], role: "stay" },
+    { k: "dream", t: "오랫동안 꿈꿔온 것을 이루는 이야기", fx: { agency: 2 }, ve: [.1, .15], role: "fire" },
+    { k: "people", t: "소중한 사람들과 함께하는 이야기", fx: { communion: 2 }, ve: [.1, 0], role: "lift" },
+    { k: "ease", t: "잃어버린 여유를 되찾는 이야기", fx: { rest: 2 }, ve: [.05, -.15], role: "stay" },
+    { k: "free", t: "정해진 결말 없이 자유롭게 흘러가는 이야기", fx: { explore: 1.5, rest: .5 }, ve: [.05, 0], role: "deep" },
+  ]},
+  { id: "untold", type: "text", eb: "UNTOLD STORY", q: "아직 들려주지 못한<br>당신의 이야기가 있나요?",
+    sub: "앞선 질문에 담지 못한 올해의 이야기를 자유롭게 남겨주세요. 기억에 남는 장면, 사람, 사건, 감정 등 무엇이든 좋습니다.",
+    ph: "당신만의 이야기를 들려주세요.", max: 600, note: "행사장 화면에 공개되지 않는 답변" },
+  { id: "pad", type: "pad", eb: "EMOTION MAP", q: "한 해의 끝에 선 지금,<br>당신의 마음은<br>어디쯤 있나요?", sub: "지금의 마음과 가장 가까운 곳에 원을 옮겨보세요." },
+  { id: "genre", type: "multi", max: 3, eb: "YOUR MUSIC TASTE", q: "평소 어떤 음악을<br>즐겨 듣나요?", sub: "당신의 취향을 더해, 올해의 OST를 찾아드릴게요.", opts: [
+    { k: "pop", t: "Pop" }, { k: "kpop", t: "K-Pop" }, { k: "rnb", t: "R&B" }, { k: "soul", t: "Soul" }, { k: "hiphop", t: "Hip-Hop" },
+    { k: "indie", t: "Indie" }, { k: "rock", t: "Rock" }, { k: "band", t: "Band" }, { k: "jazz", t: "Jazz" }, { k: "electronic", t: "Electronic" },
+    { k: "ballad", t: "Ballad" }, { k: "classical", t: "Classical" }, { k: "ost", t: "OST" }, { k: "any", t: "장르에 상관없이 추천받을래요", only: 1 },
+  ]},
+  { id: "future", type: "text", eb: "NEXT NARRATIVE", q: "내년 이맘때쯤,<br>당신이 성취해 내고<br>싶은 것은 무엇인가요?",
+    sub: "거창한 목표가 아니어도 좋아요. 1년 뒤, 당신이 되어 있기를 바라는 모습을 남겨주세요.", ph: "1년 뒤의 나는…", max: 60, line: 1,
+    note: "당신이 꿈꾸는 내년의 모습은 추천받은 음악과 함께 오늘의 행사장 스크린에 공개됩니다." },
+  { id: "nick", type: "nick", eb: "YOUR SIGNATURE", q: "이 이야기의 주인공을<br>어떤 이름으로 기억할까요?", sub: "행사장 스크린에 표시될 닉네임을 입력해 주세요.", ph: "닉네임", max: 10 },
 ];
-const QUESTIONS_AFTER = [
-  { id: "feel", sub: "지금 말고, 한 해 전체를 떠올리면요", q: "올해를 감정 하나로<br>말한다면요?", opts: [
-    { k: "full", t: "벅찼어요", n: "벅참", fx: { agency: 1, redemption: 1 }, ve: [.3, .3], d: -.1 },
-    { k: "warm", t: "따뜻했어요", n: "따뜻함", fx: { communion: 1.5, rest: .5 }, ve: [.3, -.1] },
-    { k: "flutter", t: "설렜어요", n: "설렘", fx: { explore: 1.5, communion: .5 }, ve: [.25, .2], d: -.1 },
-    { k: "regret", t: "아쉬웠어요", n: "아쉬움", fx: { contamination: 1, explore: 1 }, ve: [-.15, -.05], d: .05 },
-    { k: "tired", t: "지쳤어요", n: "지침", fx: { rest: 1.5, contamination: 1 }, ve: [-.2, -.25], d: .05 },
-    { k: "ache", t: "먹먹했어요", n: "먹먹함", fx: { contamination: 2 }, ve: [-.3, -.05], d: .15 },
-  ]},
-  { id: "letgo", sub: "새해로는 가져가지 않을 것", q: "여기 두고 가고 싶은<br>마음이 있다면요?", opts: [
-    { k: "worry", t: "불안과 걱정", fx: { redemption: 1, rest: 1 }, ve: [.05, -.1] },
-    { k: "regret", t: "미련과 후회", fx: { redemption: 1.5, contamination: 1 }, ve: [-.05, 0], d: .05 },
-    { k: "compare", t: "남과 비교하던 마음", fx: { agency: 1.5, rest: .5 }, ve: [.1, .05] },
-    { k: "rush", t: "조급함", fx: { rest: 2 }, ve: [.05, -.2] },
-    { k: "sorry", t: "미안한 마음", fx: { communion: 1.5, redemption: 1 }, ve: [-.05, -.05], d: .1 },
-  ]},
-  { id: "need", sub: "지금의 나에게 필요한 쪽으로요", q: "엔딩 크레딧에 흐를 곡,<br>어떤 역할이면 좋을까요?", opts: [
-    { k: "stay", t: "그대로 안아주는 곡" },
-    { k: "lift", t: "한 걸음 끌어올려 주는 곡" },
-    { k: "deep", t: "깊이 잠겨 정리하게 하는 곡" },
-    { k: "fire", t: "다음 시즌 오프닝 같은 곡" },
-  ]},
-];
-const ALL_QUESTIONS = QUESTIONS.concat(QUESTIONS_AFTER);
-/* 곡의 역할(need) ↔ 어울리는 곡 테마 */
+const QUESTIONS = STEPS.filter(s => s.opts && s.id !== "genre");   // 프로필에 쓰이는 선택형 문항
+const ALL_QUESTIONS = QUESTIONS;
+/* 장르 선택지 → songs.js 의 g 태그 (g 는 "pop/electronic" 처럼 여러 개 가능) */
+const GENRE_TAGS = { pop: ["pop"], kpop: ["kpop"], rnb: ["rnb"], soul: ["soul"], hiphop: ["hiphop"], indie: ["indie", "kindie"], rock: ["rock"],
+  band: ["band", "rock"], jazz: ["jazz"], electronic: ["electronic"], ballad: ["ballad"], classical: ["classical"], ost: ["ost"] };
+const songTags = s => s._tags || (s._tags = String(s.g || "").split("/"));
+/* 곡의 역할 ↔ 어울리는 곡 테마 (stay=안아주는, lift=밝게 끌어올리는, fire=앞으로 밀어주는, deep=곱씹게 하는) */
 const NEED_THEME = { stay: { communion: .35, redemption: .25, rest: .25, contamination: .15 }, lift: { redemption: .4, agency: .3, communion: .1 },
   deep: { contamination: .35, explore: .3, rest: .1 }, fire: { agency: .45, redemption: .2, explore: .1 } };
 const clamp = x => Math.max(0, Math.min(1, x));
 function countHits(text, words) { let n = 0; words.forEach(w => { let i = 0; while ((i = text.indexOf(w, i)) !== -1) { n++; i += w.length; } }); return n; }
 
-/* questions: [{id, opts:[{k, fx, ve, d}]}] — 주관식 서사 + 회고 문항 → 프로필 */
+const arr = x => Array.isArray(x) ? x : x == null ? [] : [x];
+/* input: { story(Q7 글), ans:{prologue, storyline, theme:[], emotion:[], next, genre:[]}, pad:{v,e,d} } → 프로필 */
 function profile(input, questions) {
   const txt = String(input.story || "").replace(/\s+/g, " "), ans = input.ans || {};
   const th = {}, hits = {};
   THEMES.forEach(k => { hits[k] = countHits(txt, LEX[k]); th[k] = hits[k] * 1.2; });
-  let dv = 0, de = 0, dd = 0, nq = 0;
-  (questions || ALL_QUESTIONS).forEach(Q => { const o = Q.opts.find(x => x.k === ans[Q.id]); if (!o) return;
-    Object.entries(o.fx || {}).forEach(([k, v]) => th[k] += v * 1.2);
-    if (o.ve) { dv += o.ve[0]; de += o.ve[1]; nq++; } dd += o.d || 0; });
-  if (nq) { dv /= Math.sqrt(nq); de /= Math.sqrt(nq); }   // 여러 문항이 같은 방향이면 더 강하게, 하지만 폭주하지 않게
+  let dv = 0, de = 0, dd = 0, nq = 0, up = 0, low = 0;
+  (questions || QUESTIONS).forEach(Q => {
+    const ks = arr(ans[Q.id]), os = Q.opts.filter(x => ks.includes(x.k)); if (!os.length) return;
+    const w = 1 / Math.sqrt(os.length);   // 여러 개 고르면 하나하나는 조금 약하게
+    os.forEach(o => { Object.entries(o.fx || {}).forEach(([k, v]) => th[k] += v * 1.2 * w);
+      if (o.ve) { dv += o.ve[0] * w; de += o.ve[1] * w; } dd += (o.d || 0) * w; up += o.up || 0; low += o.low || 0; });
+    nq++; });
+  if (nq) { dv /= Math.sqrt(nq); de /= Math.sqrt(nq); }   // 같은 방향이면 더 강하게, 하지만 폭주하지 않게
   const pos = countHits(txt, LEX.pos), neg = countHits(txt, LEX.neg), hi = countHits(txt, LEX.hi), lo = countHits(txt, LEX.lo);
   const tv = (pos + neg) ? pos / (pos + neg) : .5, te = (hi + lo) ? hi / (hi + lo) : .5;
   const pd = input.pad || { v: .5, e: .5 };
-  const v = clamp(pd.v * .6 + tv * .15 + (.5 + dv) * .25), e = clamp(pd.e * .6 + te * .15 + (.5 + de) * .25);
+  const v = clamp(pd.v * .55 + tv * .1 + (.5 + dv) * .35), e = clamp(pd.e * .55 + te * .1 + (.5 + de) * .35);
   const sorted = Object.entries(th).sort((a, b) => b[1] - a[1]);
   const total = Object.values(th).reduce((a, b) => a + b, 0) || 1;
   const w = {}; THEMES.forEach(k => w[k] = th[k] / total);
-  const need = ans.need, tgt = { v, e };
-  if (need === "lift") { tgt.v = clamp(v + .25); tgt.e = clamp(e + .1); }
-  if (need === "fire") { tgt.v = clamp(v + .2); tgt.e = clamp(e + .35); }
+  // 곡의 역할: 다음 챕터(Q5)가 기본, 외로움·불안 같은 감정이 짙으면 '안아주는' 쪽으로, 설렘·성취감이 짙으면 '끌어올리는' 쪽으로
+  const nx = ((questions || QUESTIONS).find(Q => Q.id === "next") || { opts: [] }).opts.find(o => o.k === ans.next);
+  let need = nx ? nx.role : (v < .45 ? "stay" : "lift");
+  if (low >= 2 && low > up) need = "stay";
+  else if (low >= 1 && low > up && need === "fire") need = "lift";
+  else if (up >= 1 && up > low && (need === "stay" || need === "deep")) need = "lift";
+  const tgt = { v, e };
+  if (need === "lift") { tgt.v = clamp(v + .2); tgt.e = clamp(e + .05); }
+  if (need === "fire") { tgt.v = clamp(v + .15); tgt.e = clamp(e + .25); }
   if (need === "deep") { tgt.e = clamp(e - .1); }
-  if (need === "stay") { tgt.v = clamp(v * .9 + .05); tgt.e = clamp(e * .85); }
-  // 깊이: 역할 + 회고 답(상실·먹먹함은 깊게) + 글의 길이/상처·탐색 비중
+  if (need === "stay") { tgt.v = clamp(v * .9 + .05); tgt.e = clamp(e * .8); }
   const len = txt.replace(/\s/g, "").length;
-  const depth = clamp((need === "deep" ? .85 : need === "stay" ? .7 : need === "fire" ? .25 : need === "lift" ? .4 : .5) + dd
+  const depth = clamp((need === "deep" ? .8 : need === "stay" ? .7 : need === "fire" ? .35 : .45) + dd + ((pd.d != null ? pd.d : .5) - .5) * .3
     + (w.contamination + w.explore - w.agency * .5) * .25 + (len > 200 ? .05 : 0));
-  return { type: sorted[0][0], sorted, th, w, total, hits, v, e, tgt, depth, need, ans, len };
+  const genres = new Set(); arr(ans.genre).forEach(k => (GENRE_TAGS[k] || []).forEach(t => genres.add(t)));
+  return { type: sorted[0][0], sorted, th, w, total, hits, v, e, tgt, depth, need, ans, len, genres, up, low };
 }
 
-/* 곡 하나 점수 + 기여 요소(설명용) — 취향(장르·시대) 신호 없음 */
+let GENRE_BOOST = 1.1;
+/* 곡 하나 점수 + 기여 요소(설명용) */
 function scoreSong(s, P) {
   const parts = {};
   parts.mood = -Math.hypot(s.v - P.tgt.v, s.e - P.tgt.e) * 3;
@@ -118,6 +147,8 @@ function scoreSong(s, P) {
   // 역할: 크레딧 곡에 바란 역할과 곡 테마의 궁합
   const nt = NEED_THEME[P.need] || {};
   parts.role = s.t.reduce((a, t, i) => a + (nt[t] || 0) * (i ? .6 : 1), 0);
+  // 취향: 고른 장르면 가산점 (하드 필터 아님)
+  parts.genre = P.genres && P.genres.size && songTags(s).some(t => P.genres.has(t)) ? GENRE_BOOST : 0;
   const sc = Object.values(parts).reduce((a, b) => a + b, 0);
   return { s, sc, parts };
 }
@@ -150,25 +181,25 @@ const SONG_THEME_PHRASE = { agency: "스스로 길을 내는", communion: "곁�
 const NEED_PHRASE = { stay: "지금 마음과 거의 같은 온도로 안아주는", lift: "지금에서 한 뼘 더 밝은 쪽으로 데려가는",
   deep: "그 마음 그대로 더 깊이 잠길 수 있는", fire: "다음 시즌의 첫 장면처럼 심장을 끌어올리는" };
 
-/* 매칭 이유: 회고 답 중 곡 테마와 가장 닿는 것을 인용 + 마음 좌표/역할 */
+const labels = (id, ks) => { const Q = STEPS.find(q => q.id === id); return arr(ks).map(k => (Q.opts.find(o => o.k === k) || {}).t).filter(Boolean); };
+const ROLE_PHRASE = { stay: "지금의 마음을 그대로 안아주는", lift: "한 뼘 더 밝은 쪽으로 데려가는",
+  deep: "천천히 곱씹으며 정리하게 하는", fire: "새 챕터의 첫 장면처럼 앞으로 밀어주는" };
+/* 매칭 이유: 키워드·감정 → 곡 테마 → 다음 챕터 */
 function explain(pick, P, ctx) {
-  const s = pick.s, p = pick.parts, nick = ctx.nick || "당신", ans = P.ans || ctx.ans || {};
-  const qs = ctx.questions || ALL_QUESTIONS;
-  let best = null;
-  qs.forEach(Q => { const o = Q.opts.find(x => x.k === ans[Q.id]); if (!o || !o.fx) return;
-    const sc = s.t.reduce((a, t, i) => a + (o.fx[t] || 0) * (i ? .6 : 1), 0);
-    if (sc > 0 && (!best || sc > best.sc)) best = { sc, o, t: s.t.find(t => o.fx[t]) }; });
+  const s = pick.s, nick = (ctx && ctx.nick) || "당신", ans = P.ans || {};
+  const kw = labels("theme", ans.theme), em = labels("emotion", ans.emotion), nx = labels("next", ans.next)[0];
+  const q = a => a.map(x => `'${x}'`).join(", ");
+  const sh = s.t.find(t => (P.w[t] || 0) >= .1) || s.t[0];
   const bits = [];
-  if (best) bits.push(`올해를 돌아보며 고른 '${best.o.t}', 그 마음에 ${SONG_THEME_PHRASE[best.t]} 곡을 맞췄어요`);
-  else { const sh = s.t.filter(t => (P.w[t] || 0) >= .12)[0]; if (sh) bits.push(`'${THEME_LABEL[sh]}'이 짙었던 올해에 ${SONG_THEME_PHRASE[sh]} 곡을 맞췄어요`); }
-  const feel = ((qs.find(Q => Q.id === "feel") || {}).opts || []).find(o => o.k === ans.feel);
-  if (NEED_PHRASE[P.need]) bits.push(`${feel ? `'${feel.t}'라고 말한 한 해의 끝에, ` : ""}${NEED_PHRASE[P.need]} 곡이에요`);
-  else bits.push(`${ctx.moodName || "지금의"} 마음 좌표와 가까운 곡이에요`);
-  if (bits.length < 2 && s.d >= .75 && P.depth >= .65) bits.push("가사와 결이 깊어 오래 곱씹게 되는 곡이에요");
+  if (kw.length && em.length) bits.push(`${q(kw)}의 한 해, ${q(em)}의 마음이 자주 찾아왔죠`);
+  else if (kw.length) bits.push(`${q(kw)}의 한 해였죠`);
+  else if (em.length) bits.push(`${q(em)}의 마음이 자주 찾아온 한 해였죠`);
+  bits.push(`그 서사에 ${SONG_THEME_PHRASE[sh]} 곡을 맞췄어요`);
+  bits.push(nx ? `'${nx}'를 향해, ${ROLE_PHRASE[P.need]} 곡이에요` : `${ROLE_PHRASE[P.need]} 곡이에요`);
   return `${nick}님께. ` + bits.join(". ") + ".";
 }
 
-const Engine = { QUESTIONS, QUESTIONS_AFTER, ALL_QUESTIONS, THEMES, LEX, profile, scoreSong, recommend, explain, countHits };
+const Engine = { STEPS, QUESTIONS, ALL_QUESTIONS, GENRE_TAGS, songTags, labels, NEED_THEME, setGenreBoost: b => GENRE_BOOST = b, THEMES, LEX, profile, scoreSong, recommend, explain, countHits };
 if (typeof module !== "undefined" && module.exports) module.exports = Engine;
 if (root) root.NarrativeEngine = Engine;
 })(typeof window !== "undefined" ? window : null);
