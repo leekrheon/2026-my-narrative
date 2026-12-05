@@ -127,6 +127,7 @@ li.gone .ri{opacity:0}
   <span id="status"></span>
   <button class="btn" id="loginBtn">Spotify 로그인</button>
   <button class="btn main" id="startBtn">시작</button>
+  <button class="btn" id="pauseBtn" disabled>일시정지</button>
   <button class="btn" id="skipBtn">건너뛰기</button>
 </div>
 <div id="gate"><form id="gateForm">
@@ -587,12 +588,14 @@ function onState(st) {
   const t = st.track_window?.current_track, prev = st.track_window?.previous_tracks || [];
   if (isMine(t) && !st.paused && !started) { started = true; startedAt = Date.now(); }
   if (isMine(t)) setProg(st.position, st.duration, !st.paused);
+  if (userPaused) return;
   const ended = started && st.paused && st.position === 0 && (prev.some(isMine) || isMine(t));
   if (ended) endTrack(current.id);
 }
 // 백업 종료 감지 + 정지 감지 + 워치독 (1초)
 setInterval(async () => {
   if (!current || !running) return;
+  if (userPaused) { if (current.id !== pausedId) resetPause(); else return; }
   const id = current.id;
   if (player && playingUri) {
     let st = null; try { st = await player.getCurrentState(); } catch {}
@@ -625,7 +628,22 @@ $("#startBtn").onclick = async () => {
     if (current && !started) playCurrent(); else kick();
   } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
 };
-$("#skipBtn").onclick = async () => { if (!current) return; try { await player?.pause(); } catch {} endTrack(current.id, true); };
+$("#skipBtn").onclick = async () => { if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); };
+// 일시정지 / 계속 재생 (워치독·종료 감지는 멈춘 동안 정지, 멈춘 시간만큼 보정)
+let userPaused = false, pausedAt = 0, pausedId = null;
+function resetPause() { userPaused = false; pausedId = null; $("#pauseBtn").textContent = "일시정지"; }
+async function togglePause() {
+  if (!player || !current || !started) return;
+  const b = $("#pauseBtn"); b.disabled = true;
+  try {
+    if (!userPaused) { await player.pause(); userPaused = true; pausedAt = Date.now(); pausedId = current.id; b.textContent = "계속 재생"; status("일시정지됨"); }
+    else { startedAt += Date.now() - pausedAt; await player.resume(); resetPause(); status(""); }
+  } catch (e) { console.warn(e); }
+  b.disabled = false;
+}
+$("#pauseBtn").onclick = togglePause;
+addEventListener("keydown", e => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); togglePause(); } });
+setInterval(() => { const b = $("#pauseBtn"); if (b) { const ok = !!(running && current && started); if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 500);
 updateLogin();
 </script>
 </body>
