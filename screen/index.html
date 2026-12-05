@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 My Narrative — Screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="../config.js"></script>
+<style>
+:root{--ink:#f2f3f5;--mute:#8a9098;--dim:#5c626a;--hair:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font-family:"Pretendard",system-ui,sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:0;background:none;outline:none}
+.en{font-family:"Inter Tight","Pretendard",sans-serif}
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:1;height:100%;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:3vw;padding:5vh 4vw;align-items:center}
+.glass{background:rgba(10,10,12,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--hair);border-radius:28px;padding:2.4vw}
+.silver{background:linear-gradient(180deg,#fff 0%,#cfd3d8 45%,#7d838b 55%,#e9ecef 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lbl{font-size:clamp(12px,.9vw,18px);color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+#qrBox{background:#fff;border-radius:20px;padding:18px;display:inline-block;margin:1.4vw 0}
+#qr svg,#qr canvas{display:block;width:min(22vw,40vh);height:auto}
+.qrt{font-size:clamp(20px,1.8vw,36px);font-weight:700}
+.url{color:var(--mute);margin-top:.5vw;font-size:clamp(14px,1.1vw,22px)}
+#art{width:100%;aspect-ratio:1;border-radius:20px;background:#111 center/cover;border:1px solid var(--hair);margin:1.2vw 0}
+#npTitle{font-size:clamp(28px,3vw,64px);font-weight:800;line-height:1.1}
+#npArtist{font-size:clamp(18px,1.6vw,32px);color:#cfd3d8;margin-top:.4vw}
+#npMeta{margin-top:1vw;font-size:clamp(15px,1.15vw,22px);color:var(--mute)}
+#npMeta b{color:var(--ink)}
+.bar{height:4px;background:var(--hair);border-radius:2px;margin-top:1.2vw;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9aa0a6,#fff)}
+#list{list-style:none;margin-top:1vw;max-height:70vh;overflow:hidden}
+#list li{display:flex;gap:1vw;padding:.9vw 0;border-bottom:1px solid var(--hair);font-size:clamp(15px,1.15vw,22px)}
+#list li .n{color:var(--dim);width:2em;font-weight:700}#list li .t{font-weight:700}#list li .a{color:var(--mute);font-size:.85em}
+.empty{color:var(--dim);padding:1vw 0}
+.ctrl{position:fixed;right:2vw;bottom:2vh;z-index:5;display:flex;gap:10px;align-items:center}
+.btn{padding:12px 22px;border-radius:999px;border:1px solid var(--hair);background:rgba(255,255,255,.08);cursor:pointer;font-weight:700}
+.btn.main{background:#f2f3f5;color:#000}
+#status{color:var(--mute);font-size:14px;margin-right:8px}
+#gate{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+#gate .glass{display:flex;flex-direction:column;gap:14px;min-width:420px}
+#gate input{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.06)}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="wrap">
+  <section class="glass" style="text-align:center">
+    <div class="lbl en">Scan to join</div>
+    <div id="qrBox"><div id="qr"></div></div>
+    <div class="qrt silver">나의 2026 OST 받기</div>
+    <div class="url en" id="siteUrl"></div>
+  </section>
+  <section class="glass">
+    <div class="lbl en">Now Playing</div>
+    <div id="art"></div>
+    <div id="npTitle" class="silver">대기 중</div>
+    <div id="npArtist">QR을 찍고 OST를 보내주세요</div>
+    <div id="npMeta"></div>
+    <div class="bar"><i id="prog"></i></div>
+  </section>
+  <section class="glass">
+    <div class="lbl en">Up Next</div>
+    <ul id="list"></ul>
+  </section>
+</div>
+<div class="ctrl">
+  <span id="status"></span>
+  <button class="btn" id="loginBtn">Spotify 로그인</button>
+  <button class="btn main" id="startBtn">시작</button>
+  <button class="btn" id="skipBtn">건너뛰기</button>
+</div>
+<div id="gate"><form class="glass" id="gateForm">
+  <div class="lbl en">Screen key</div>
+  <input id="keyIn" type="password" placeholder="화면 키를 입력하세요" autocomplete="off">
+  <button class="btn main" type="submit">저장</button>
+</form></div>
+
+<script src="../chrome.js"></script>
+<script type="module">
+const C = window.NARRATIVE_CONFIG;
+const REDIRECT = location.origin + "/screen/";
+const SCOPES = "streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state";
+const $ = s => document.querySelector(s);
+const status = m => { $("#status").textContent = m; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ── 배경 ── */
+try { window.CHROME_LIGHT = window.CHROME_LIGHT || { x: .5, y: .35 }; const bg = new LiquidBG($("#bgc")); bg.scene && bg.scene("intro"); } catch (e) { console.warn(e); }
+
+/* ── QR ── */
+$("#siteUrl").textContent = C.SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
+import("https://esm.sh/qrcode@1.5.4").then(async m => {
+  const QR = m.default || m;
+  $("#qr").innerHTML = await QR.toString(C.SITE_URL, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
+}).catch(e => { console.error(e); $("#qr").textContent = C.SITE_URL; });
+
+/* ── 화면 키 ── */
+let KEY = null;
+const hm = location.hash.match(/key=([^&]+)/);
+if (hm) { localStorage.setItem("narrative_screen_key", decodeURIComponent(hm[1])); history.replaceState(null, "", location.pathname + location.search); }
+KEY = localStorage.getItem("narrative_screen_key");
+if (!KEY) $("#gate").style.display = "flex";
+$("#gateForm").onsubmit = e => { e.preventDefault(); const v = $("#keyIn").value.trim(); if (!v) return;
+  localStorage.setItem("narrative_screen_key", v); KEY = v; $("#gate").style.display = "none"; };
+
+/* ── Supabase ── */
+const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+
+async function loadQueue() {
+  const { data, error } = await sb.from(C.TABLE).select("id,nickname,song_title,artist,narrative_type,status")
+    .in("status", ["queued", "playing"]).order("id").limit(30);
+  if (error) { console.error(error); return; }
+  const up = data.filter(r => r.status === "queued");
+  $("#list").innerHTML = up.length ? up.map((r, i) =>
+    `<li><span class="n en">${i + 1}</span><div><div class="t">${esc(r.song_title)}</div><div class="a">${esc(r.artist)} · ${esc(r.nickname)}</div></div></li>`).join("")
+    : `<li class="empty">대기열이 비었어요</li>`;
+  if (running && !current && up.length) kick();
+}
+sb.channel("screen").on("postgres_changes", { event: "*", schema: "public", table: C.TABLE }, () => loadQueue()).subscribe();
+setInterval(loadQueue, 10000);
+loadQueue();
+
+/* ── Spotify PKCE ── */
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const tok = () => JSON.parse(localStorage.getItem("narrative_sp_token") || "null");
+const saveTok = t => { t.expires_at = Date.now() + (t.expires_in - 60) * 1000; const old = tok();
+  if (!t.refresh_token && old) t.refresh_token = old.refresh_token; localStorage.setItem("narrative_sp_token", JSON.stringify(t)); };
+
+async function login() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(64)));
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  localStorage.setItem("narrative_sp_verifier", verifier);
+  const p = new URLSearchParams({ client_id: C.SPOTIFY_CLIENT_ID, response_type: "code", redirect_uri: REDIRECT,
+    code_challenge_method: "S256", code_challenge: challenge, scope: SCOPES });
+  location.href = "https://accounts.spotify.com/authorize?" + p;
+}
+async function tokenReq(body) {
+  const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: C.SPOTIFY_CLIENT_ID, ...body }) });
+  if (!r.ok) throw new Error("token " + r.status + " " + await r.text());
+  saveTok(await r.json());
+}
+async function accessToken() {
+  const t = tok(); if (!t) return null;
+  if (Date.now() < t.expires_at) return t.access_token;
+  try { await tokenReq({ grant_type: "refresh_token", refresh_token: t.refresh_token }); return tok().access_token; }
+  catch (e) { console.error(e); localStorage.removeItem("narrative_sp_token"); updateLogin(); return null; }
+}
+const qs = new URLSearchParams(location.search);
+if (qs.get("code")) {
+  try { await tokenReq({ grant_type: "authorization_code", code: qs.get("code"), redirect_uri: REDIRECT,
+    code_verifier: localStorage.getItem("narrative_sp_verifier") }); } catch (e) { console.error(e); status("Spotify 로그인 실패"); }
+  history.replaceState(null, "", location.pathname);
+}
+function updateLogin() { $("#loginBtn").style.display = tok() ? "none" : ""; }
+updateLogin();
+$("#loginBtn").onclick = login;
+
+async function api(path, opt = {}) {
+  const at = await accessToken(); if (!at) throw new Error("no_token");
+  const r = await fetch("https://api.spotify.com/v1" + path, { ...opt, headers: { Authorization: "Bearer " + at, "Content-Type": "application/json", ...(opt.headers || {}) } });
+  if (r.status === 204) return null;
+  const txt = await r.text(); const j = txt ? JSON.parse(txt) : null;
+  if (!r.ok) throw new Error("spotify " + r.status + " " + txt);
+  return j;
+}
+const uriCache = JSON.parse(localStorage.getItem("narrative_uri_cache") || "{}");
+async function resolve(row) {
+  const k = row.song_title + "|" + row.artist;
+  if (row.spotify_uri) return { uri: row.spotify_uri, art: null };
+  if (uriCache[k]) return uriCache[k];
+  const q = `track:"${row.song_title}" artist:"${row.artist}"`;
+  let j = await api(`/search?${new URLSearchParams({ q, type: "track", limit: 1, market: "KR" })}`);
+  let t = j?.tracks?.items?.[0];
+  if (!t) { j = await api(`/search?${new URLSearchParams({ q: row.song_title + " " + row.artist, type: "track", limit: 1, market: "KR" })}`); t = j?.tracks?.items?.[0]; }
+  if (!t) return null;
+  const v = { uri: t.uri, art: t.album?.images?.[0]?.url || null };
+  uriCache[k] = v; localStorage.setItem("narrative_uri_cache", JSON.stringify(uriCache));
+  return v;
+}
+
+/* ── Web Playback SDK ── */
+let player = null, deviceId = null;
+const sdkReady = new Promise(res => { window.onSpotifyWebPlaybackSDKReady = res; });
+const s = document.createElement("script"); s.src = "https://sdk.scdn.co/spotify-player.js"; document.head.appendChild(s);
+
+async function setupPlayer() {
+  await sdkReady;
+  player = new Spotify.Player({ name: "2026 My Narrative", volume: 0.9, getOAuthToken: async cb => cb(await accessToken()) });
+  player.addListener("ready", ({ device_id }) => { deviceId = device_id; status("플레이어 준비됨"); });
+  player.addListener("not_ready", () => { deviceId = null; status("플레이어 연결 끊김"); });
+  ["initialization_error", "authentication_error", "account_error", "playback_error"].forEach(ev =>
+    player.addListener(ev, ({ message }) => { console.error(ev, message); status(ev + ": " + message); }));
+  player.addListener("player_state_changed", onState);
+  await player.connect();
+  for (let i = 0; i < 50 && !deviceId; i++) await new Promise(r => setTimeout(r, 200));
+  if (!deviceId) throw new Error("device not ready");
+}
+
+/* ── 재생 루프 ── */
+let running = false, current = null, playingUri = null, started = false, busy = false, lastPos = 0, lastDur = 0;
+function render(row, art) {
+  if (!row) { $("#npTitle").textContent = "대기 중"; $("#npArtist").textContent = "QR을 찍고 OST를 보내주세요"; $("#npMeta").innerHTML = ""; $("#art").style.backgroundImage = ""; $("#prog").style.width = 0; return; }
+  $("#npTitle").textContent = row.song_title; $("#npArtist").textContent = row.artist;
+  $("#npMeta").innerHTML = `<b>${esc(row.nickname)}</b>님의 OST${row.narrative_type ? " · " + esc(row.narrative_type) : ""}`;
+  $("#art").style.backgroundImage = art ? `url("${art}")` : "";
+}
+async function finish(skipped) {
+  const row = current; current = null; playingUri = null; started = false;
+  if (!row) return;
+  const { error } = await sb.rpc("finish_song", { p_key: KEY, p_id: row.id, p_skipped: !!skipped });
+  if (error) console.error(error);
+}
+async function kick() {
+  if (busy || !running || current) return; busy = true;
+  try {
+    const { data, error } = await sb.rpc("claim_next", { p_key: KEY });
+    if (error) { console.error(error); status("claim 실패: " + error.message); return; }
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) { render(null); return; }
+    current = row; render(row);
+    const r = await resolve(row).catch(e => { console.error(e); return undefined; });
+    if (r === null) { status(`Spotify에서 못 찾음: ${row.song_title}`); await finish(true); busy = false; return kick(); }
+    if (!r) { current = null; status("검색 실패, 잠시 후 재시도"); return; }
+    render(row, r.art);
+    if (!r.art) api(`/tracks/${r.uri.split(":").pop()}`).then(t => { if (current?.id === row.id) render(row, t?.album?.images?.[0]?.url); }).catch(() => {});
+    playingUri = r.uri; started = false; lastPos = 0; lastDur = 0;
+    await api(`/me/player/play?device_id=${deviceId}`, { method: "PUT", body: JSON.stringify({ uris: [r.uri] }) });
+    status("재생 중");
+  } catch (e) { console.error(e); status("오류: " + e.message); current = null; }
+  finally { busy = false; loadQueue(); }
+}
+function onState(st) {
+  if (!st || !current) return;
+  const t = st.track_window?.current_track;
+  const prev = st.track_window?.previous_tracks || [];
+  if (t && (t.uri === playingUri || t.linked_from?.uri === playingUri) && !st.paused) started = true;
+  lastPos = st.position; lastDur = st.duration;
+  const ended = started && st.paused && st.position === 0 &&
+    (prev.some(p => p.uri === playingUri || p.linked_from?.uri === playingUri) || t?.uri === playingUri || t?.linked_from?.uri === playingUri);
+  if (ended) finish(false).then(kick);
+}
+// 진행바 + 끝 근처 감지(백업)
+setInterval(async () => {
+  if (!player || !current || !started) return;
+  const st = await player.getCurrentState(); if (!st) return;
+  $("#prog").style.width = (st.duration ? st.position / st.duration * 100 : 0) + "%";
+  if (st.duration && st.position >= st.duration - 800 && !busy) { started = false; setTimeout(() => finish(false).then(kick), 900); }
+}, 500);
+
+$("#startBtn").onclick = async () => {
+  if (!KEY) { $("#gate").style.display = "flex"; return; }
+  if (!tok()) return login();
+  try {
+    $("#startBtn").disabled = true; status("플레이어 연결 중…");
+    if (!player) await setupPlayer();
+    await player.activateElement();
+    await api("/me/player", { method: "PUT", body: JSON.stringify({ device_ids: [deviceId], play: false }) });
+    running = true; $("#startBtn").textContent = "재생 중"; kick();
+  } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
+};
+$("#skipBtn").onclick = async () => { if (!current) return; try { await player?.pause(); } catch {} await finish(true); kick(); };
+</script>
+</body>
+</html>
