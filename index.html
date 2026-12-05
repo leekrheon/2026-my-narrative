@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>2026 My Narrative</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -450,6 +450,48 @@ body.kb .msgbox{margin-top:24px}
 html,body{word-break:keep-all;overflow-wrap:anywhere}
 .next{left:24px;font-size:13px;gap:8px}
 @media (max-width:360px),(max-height:700px){.qt,.h{font-size:28px}.qh{margin-bottom:24px}.opt{min-height:52px}}
+
+/* ───────── v3: 포커스 · 확대 방지 · 텍스트 균일화 · 인터랙션 ───────── */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;max-width:100%}
+button,input,textarea,label,.opt,.pill,.chip,.icon,.skip{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+/* 포커스: 마우스·터치엔 아무 표시 없음, 키보드(:focus-visible)엔 모양을 따라가는 둥근 링(box-shadow) */
+:focus,:focus-visible{outline:none!important}
+button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible,.pill:focus-visible{box-shadow:0 0 0 2px #000,0 0 0 4px rgba(255,255,255,.85)!important}
+.opt:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24),0 0 0 2px #000,0 0 0 4px rgba(255,255,255,.85)!important}
+.pill.dark:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24),0 0 0 2px #000,0 0 0 4px rgba(255,255,255,.85)!important}
+.skip{border-radius:999px;padding:0 12px}
+.pad:focus-visible{box-shadow:none!important}
+.line-in:focus,.msg-in:focus,.story:focus{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)!important}
+/* 텍스트 균일화: 헤드라인(.qt/.h/카드 곡 제목)을 뺀 모든 글자 = 16px · 500 · 1.5 · -0.03em, 보조 텍스트는 투명도만 다름 */
+.qs,.p,.label,.tiny,.foot,.opt,.opt .ol,.opt .os,.chip,.pill,.cta .pill,.skip,.meta-row,.msg-l,.msg-in,.msg-meta,.line-in,
+.slide[data-kind="intro"] .line-in,.story,.meter .row,.meter .row span,.pad .lb,.mini .lb,.card .k,.card .artist,.card .why,
+.card .grid b,.card .grid span,.toast,.next,.lm,#rvCharsSub b{font-size:16px!important;font-weight:500!important;line-height:1.5!important;letter-spacing:-.03em!important}
+.opt .os{display:none}
+.qs,.p,.label,.meta-row,.msg-meta,.meter .row,.pad .lb,.skip,.next{color:rgba(255,255,255,.6)}
+.tiny,.foot,.mini .lb{color:rgba(255,255,255,.4)}
+.msg-l,.meter .row span:last-child{color:#fff}
+.qs,.p{margin-top:8px}
+.tiny{margin-top:16px;max-width:none}
+.card .k{color:rgba(0,0,0,.55)}.card .artist{color:rgba(0,0,0,.6)}.card .why{color:rgba(0,0,0,.85)}.card .grid b{color:rgba(0,0,0,.5)}.card .grid span{color:#000}
+.mini .lb[style*="left:-34px"]{left:-44px!important}.mini .lb[style*="right:-34px"]{right:-44px!important}
+.mini .lb[style*="top:-16px"]{top:-26px!important}.mini .lb[style*="bottom:-16px"]{bottom:-26px!important}
+/* 선택지: 선택 = 채움 변화만 (테두리·글로우·팝 없음) */
+.opt{transition:background-color .2s var(--out),color .2s var(--out),box-shadow .2s var(--out),transform .12s var(--out),opacity .2s var(--out)!important;overflow:visible}
+.opt.sel{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #fff}
+.list.chosen .opt:not(.sel){opacity:.35;transform:none}
+.opt:active{transform:scale(.98);background:rgba(255,255,255,.1)}
+.opt.sel:active{background:#fff}
+/* 눌림 피드백: 120ms scale .98 */
+.pill,.chip,.icon,.skip{transition:transform .12s var(--out),background-color .2s var(--out),color .2s var(--out),box-shadow .2s var(--out),opacity .2s var(--out)!important}
+.pill:active,.chip:active,.skip:active{transform:scale(.98)}
+.icon:active{transform:scale(.94)}
+.pill.sending{animation:none;opacity:.7}
+/* 슬라이드 전환: transform/opacity만, will-change는 전환 중에만 */
+.slide,.slide.active{will-change:auto}
+.slide.anim{will-change:transform,opacity}
+.next{visibility:hidden;transition:opacity .3s var(--out),visibility 0s linear .3s}
+.next.on{visibility:visible;transition:opacity .3s var(--out),visibility 0s}
 </style>
 </head>
 <body data-scene="intro">
@@ -459,7 +501,7 @@ html,body{word-break:keep-all;overflow-wrap:anywhere}
 
 <div class="top">
   <button class="icon" id="back" aria-label="이전" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="steps" id="steps" aria-hidden="true"><div class="track"><b id="prog"></b></div><span class="count en" id="stepCount"></span></div>
+  <div class="steps" id="steps" aria-hidden="true"><div class="track"><b id="prog"></b></div></div>
   <button class="skip" id="skipBtn" hidden>건너뛰기</button>
 </div>
 <div class="progress" hidden></div>
@@ -554,7 +596,7 @@ html,body{word-break:keep-all;overflow-wrap:anywhere}
       <hr class="cin" style="--d:1.15s"><p class="why cin" style="--d:1.25s" id="ostWhy"></p><hr class="cin" style="--d:1.35s">
       <div class="grid cin" style="--d:1.45s">
         <div><b>서사 유형</b><span id="ostType"></span></div>
-        <div><b>사운드</b><span id="ostSound"></span></div>
+        <div><b>올해의 감정</b><span id="ostSound"></span></div>
         <div><b>주인공</b><span id="ostNick"></span></div>
         <div><b>마음 좌표</b><span class="en" id="ostXY"></span></div>
       </div>
@@ -568,8 +610,8 @@ html,body{word-break:keep-all;overflow-wrap:anywhere}
     <p class="p rv" style="--d:.3s" id="endSub">올리면 플레이리스트에 차례대로 재생돼요</p>
     <div class="msgbox rv" style="--d:.4s" id="msgBox">
       <label class="msg-l" for="msg">올해를 마무리하며 한마디</label>
-      <input class="msg-in" id="msg" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="올해의 나에게 한마디를 남겨주세요">
-      <div class="msg-meta"><span>선택 · 큰 화면에 곡과 함께 보여요</span><span id="msgCnt">0 / 60</span></div>
+      <input class="msg-in" id="msg" type="text" maxlength="20" enterkeyhint="done" autocomplete="off" placeholder="올해의 나에게 한마디를 남겨주세요">
+      <div class="msg-meta"><span>선택 · 큰 화면에 곡과 함께 보여요</span><span id="msgCnt">0 / 20</span></div>
     </div>
     <div class="rv cta" style="--d:.5s">
       <button class="pill" id="submitBtn">플레이리스트에 올리기</button>
@@ -587,7 +629,7 @@ html,body{word-break:keep-all;overflow-wrap:anywhere}
 <script>
 /* ───────────── 질문 · 분석 사전은 engine.js 에 (scripts/sim.js 와 공유) ───────────── */
 const ENG = window.NarrativeEngine, QUESTIONS = ENG.QUESTIONS, QUESTIONS_AFTER = ENG.QUESTIONS_AFTER;
-const SOUND_NAME = { M: "잔잔한", U: "담백한", S: "섬세한", I: "강렬한", C: "트렌디한" };
+const optLabel = (id, k) => { const Q = ENG.ALL_QUESTIONS.find(q => q.id === id), o = Q && Q.opts.find(x => x.k === k); return o ? (o.n || o.t) : ""; };
 const TYPES = {
   agency:       { name: "성장 서사",   desc: "이야기의 핸들을 직접 잡은 한 해. 스스로 선택하고 움직였다는 감각은 삶의 만족감을 꾸준히 예측하는 서사 테마예요." },
   communion:    { name: "연결 서사",   desc: "결국 사람이 남은 한 해. 관계와 소속을 많이 이야기하는 사람일수록 정서적 회복력이 높다는 연구가 많아요." },
@@ -634,12 +676,14 @@ const canAdvance = () => slides[cur].dataset.kind === "reveal";
 function go(i) {
   if (i < 0 || i >= slides.length || lock) return;
   lock = true; setTimeout(() => lock = false, 650);
+  const prev = slides[cur]; [prev, slides[i]].forEach(x => x.classList.add("anim")); clearTimeout(go.t);
+  go.t = setTimeout(() => slides.forEach(x => x.classList.remove("anim")), 900);
   slides.forEach((s, j) => { s.classList.toggle("active", j === i); s.classList.toggle("past", j < i); });
   cur = i; const s = slides[i];
   document.body.dataset.scene = s.dataset.scene; BG.scene(s.dataset.scene); 
   const survey = slides.filter(x => SURVEY_KINDS.includes(x.dataset.kind)), si = survey.indexOf(s), inSurvey = si >= 0;
   $("#steps").classList.toggle("on", inSurvey);
-  if (inSurvey) { $("#prog").style.transform = `scaleX(${(si + 1) / survey.length})`; $("#stepCount").textContent = `${si + 1} / ${survey.length}`; }
+  if (inSurvey) { $("#prog").style.transform = `scaleX(${(si + 1) / survey.length})`; }
   $("#back").hidden = i === 0 || ["load", "reveal", "end"].includes(s.dataset.kind);
   $("#skipBtn").hidden = s.dataset.kind !== "q";
   $("#nextHint").classList.toggle("on", canAdvance());
@@ -657,6 +701,12 @@ const SURVEY_KINDS = ["write", "pad", "q"];
 const next = () => go(cur + 1);
 $("#skipBtn").onclick = () => { const s = slides[cur]; if (s.dataset.kind === "q") { delete S.ans[s.dataset.q]; next(); } };
 $("#back").onclick = () => go(cur - 1);
+/* 확대 방지: iOS 핀치(gesture*) · 더블탭 */
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+let lastTouch = 0, lastTarget = null;
+document.addEventListener("touchend", e => { const t = e.timeStamp;
+  if (t - lastTouch < 300 && e.target === lastTarget && !e.target.closest("input,textarea")) e.preventDefault(); lastTouch = t; lastTarget = e.target; }, { passive: false });
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
 $("#nextHint").onclick = () => canAdvance() && next();
 
 /* 스와이프/탭 진행 + 탭 리플 */
@@ -725,11 +775,11 @@ async function fetchRecent() {   // 최근 전송곡 회피 (best effort)
 function analyze() {
   let P, pick;
   try {
-    P = ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, QUESTIONS);
+    P = ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, ENG.ALL_QUESTIONS);
     pick = ENG.recommend(P, SONGS, { recent: RECENT.titles, recentArtists: RECENT.artists }).pick;
   } catch (err) {
     console.warn("engine fallback", err);
-    try { P = P || ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, QUESTIONS); pick = ENG.recommend(P, SONGS, { deterministic: true }).pick; }
+    try { P = P || ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, ENG.ALL_QUESTIONS); pick = ENG.recommend(P, SONGS, { deterministic: true }).pick; }
     catch (e2) { const v = S.pad ? S.pad.v : .5, e = S.pad ? S.pad.e : .5;
       P = { type: "explore", th: { explore: 1 }, total: 1, hits: { explore: 0 }, v, e, tgt: { v, e } }; pick = { s: SONGS[0], parts: {} }; }
   }
@@ -755,10 +805,10 @@ function render() {
     deep: "지금 마음 그대로, 더 깊게 잠길 수 있는 곡을 골랐어요", fire: "지금 마음에서 출발해, 심장이 뛰는 쪽으로 끌어올릴 곡을 골랐어요" }[S.ans.need] || "지금 마음과 가까운 좌표의 곡을 골랐어요";
   const s = R.song;
   $("#ostTitle").textContent = s.title; $("#ostArtist").textContent = s.artist;
-  let why; try { why = ENG.explain(R.pick, R.P, { nick: S.nick, typeName: T.name, moodName: moodName(R.v, R.e), need: S.ans.need, soundName: SOUND_NAME[S.ans.sound] || "" }); } catch (e) { why = null; }
-  $("#ostWhy").textContent = why || `${T.name}를 쓴 ${S.nick}님께. ${moodName(R.v, R.e)} 지금의 마음에서 출발해, ${SOUND_NAME[S.ans.sound]} 사운드로 이 시즌의 엔딩 크레딧을 채워줄 곡이에요.`;
+  let why; try { why = ENG.explain(R.pick, R.P, { nick: S.nick, typeName: T.name, moodName: moodName(R.v, R.e) }); } catch (e) { why = null; }
+  $("#ostWhy").textContent = why || `${S.nick}님께. ${moodName(R.v, R.e)} 지금의 마음에서 출발해, 이 시즌의 엔딩 크레딧을 채워줄 곡이에요.`;
   $("#ostYear").textContent = s.y ? s.y : "";
-  $("#ostType").textContent = T.name; $("#ostSound").textContent = SOUND_NAME[S.ans.sound] || "자유로운"; $("#ostNick").textContent = S.nick;
+  $("#ostType").textContent = T.name; $("#ostSound").textContent = optLabel("feel", S.ans.feel) || "비밀"; $("#ostNick").textContent = S.nick;
   $("#ostXY").textContent = `${R.v.toFixed(2)} · ${R.e.toFixed(2)}`;
 }
 
@@ -852,9 +902,10 @@ $("#submitBtn").onclick = async () => {
 };
 $("#againBtn").onclick = () => location.reload();
 /* 한마디 입력 + 키보드 대응 */
-const cleanMsg = v => v.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 60);
+const cleanMsg = v => v.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 20);
 $("#msg").oninput = e => { const el = e.target; if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, " ");
-  const n = el.value.length; $("#msgCnt").textContent = `${n} / 60`; $("#msgCnt").classList.toggle("full", n >= 60); };
+  if (!e.isComposing && el.value.length > 20) el.value = el.value.slice(0, 20);
+  const n = Math.min(20, el.value.length); $("#msgCnt").textContent = `${n} / 20`; $("#msgCnt").classList.toggle("full", n >= 20); };
 $("#msg").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.target.blur(); } };
 $("#msg").onfocus = e => setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
 (function kb() {
