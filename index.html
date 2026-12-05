@@ -657,11 +657,9 @@ function qSlide(Q, scene) {
     <div class="cta rv" style="--d:.35s"><button class="pill qnext" disabled>계속</button></div>`;
   const list = el.querySelector(".list"), cta = el.querySelector(".qnext");
   el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    if (list.classList.contains("chosen")) return;
     el.querySelectorAll(".opt").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-checked", "false"); });
     b.classList.add("sel"); b.setAttribute("aria-checked", "true"); list.classList.add("chosen"); S.ans[Q.id] = b.dataset.k; buzz(12);
     cta.disabled = false; cta.classList.add("ready");
-    setTimeout(() => { if (slides[cur] === el) next(); }, 420);
   });
   cta.onclick = () => S.ans[Q.id] && next();
   return el;
