@@ -86,9 +86,7 @@
     float center=exp(-pow(length((uv-vec2(.5,.5))*vec2(asp.x*.9,1.15))/.36,2.));
     f*=1.-center*.45;
     vec3 col=lut(f);
-    /* 필름 그레인 (프레임마다 바뀜) + 비네트 */
-    float g=h(floor(uv*uRes)+fract(uT*7.3)*91.7)-.5;
-    col+=g*.075;
+    /* 비네트 (그레인은 CSS 고정 레이어에서 처리) */
     col*=smoothstep(1.15,.35,length((uv-.5)*vec2(asp.x,1.)));
     gl_FragColor=vec4(col,1.);
   }`;
