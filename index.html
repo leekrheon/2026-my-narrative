@@ -251,6 +251,119 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 .slide[data-kind="write"]{padding:calc(env(safe-area-inset-top) + 56px) 28px calc(env(safe-area-inset-bottom) + 96px)}
 .title-img{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;filter:drop-shadow(0 0 18px rgba(255,255,255,.12));
   transform:translate3d(calc((var(--lx,.5) - .5)*6px),calc((var(--ly,.5) - .5)*4px),0);transition:transform .6s var(--ease)}
+
+/* ───────── 모션 다듬기 (transform/opacity 위주, 60fps) ───────── */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+.slide{opacity:0;visibility:hidden;transform:translate3d(0,9%,0) scale(.985);
+  transition:transform .75s var(--out),opacity .5s var(--out),visibility 0s linear .75s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:transform .75s var(--out),opacity .55s var(--out) .08s,visibility 0s;will-change:transform,opacity}
+.slide.past{opacity:0;transform:translate3d(0,-7%,0) scale(.965)}
+/* 블러 대신 이동+투명도 (모바일 GPU 부담 감소) */
+.rv{opacity:0;transform:translate3d(0,18px,0);filter:none}
+.slide.active .rv{animation:rv2 .85s var(--out) var(--d,0s) both}
+@keyframes rv2{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+.slide.active .rv.chrome{animation-name:rvc}
+/* 선택지: 눌림 → 팝 → 나머지는 가라앉음 */
+.item{transition:background .35s var(--out),box-shadow .35s var(--out),transform .3s var(--out),opacity .45s var(--out)}
+.item.sel{animation:selpop .5s var(--spring)}
+@keyframes selpop{0%{transform:scale(.97)}55%{transform:scale(1.025)}100%{transform:none}}
+.item.sel .go:after{transition:transform .45s var(--spring)}
+.list.chosen .item:not(.sel){opacity:.28;transform:scale(.975)}
+.item:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),transparent 60%);transform:scale(.4)}
+.item.sel:after{animation:selflash .6s var(--out)}
+@keyframes selflash{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+/* 로딩 */
+.lm{display:inline-block;transition:opacity .26s var(--out),transform .26s var(--out)}
+.lm.swap{opacity:0;transform:translate3d(0,-8px,0)}
+.loadtr{width:120px;height:2px;margin-top:22px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.loadtr i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%;transition:transform 3.3s cubic-bezier(.45,.05,.3,1)}
+body[data-scene="load"] .slide.active .ci img{animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04);opacity:.85}}
+/* 미터: width 대신 scaleX */
+.meter .tr i{width:100%;transform:scaleX(0);transform-origin:0 50%;transition:transform 1.6s var(--out)}
+/* 결과 카드: 딜 → 내부 순차 등장 → 반사광 스윕 */
+.cin{opacity:0}
+.slide.active .cin{animation:rv2 .7s var(--out) var(--d,0s) both}
+.card .shine{position:absolute;z-index:2;inset:-20% auto -20% -60%;width:45%;pointer-events:none;transform:translate3d(-120%,0,0) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);mix-blend-mode:overlay;opacity:0}
+.slide.active .card .shine{animation:sweep 1.4s var(--out) 1.5s both}
+@keyframes sweep{0%{opacity:0;transform:translate3d(0,0,0) skewX(-18deg)}15%{opacity:1}100%{opacity:0;transform:translate3d(420%,0,0) skewX(-18deg)}}
+.slide.active .deal{animation:deal 1.2s var(--out) .2s both}
+/* 전송 버튼 → 완료 */
+.pill .chk{width:18px;height:18px;display:none}
+.pill .chk path{stroke-dasharray:24;stroke-dashoffset:24}
+.pill.sending{animation:sendpulse 1s ease-in-out infinite}
+@keyframes sendpulse{50%{transform:scale(.97);opacity:.75}}
+.pill.sent{background:#fff;color:#000;animation:sentpop .55s var(--spring)}
+.pill.sent .chk{display:block}
+.pill.sent .chk path{animation:draw .5s var(--out) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes sentpop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}
+.pill{position:relative}
+.burst{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 2px rgba(255,255,255,.7);animation:burst .9s var(--out) forwards}
+@keyframes burst{from{transform:scale(.6);opacity:1}to{transform:scale(6);opacity:0}}
+/* 대기열 숫자 변경 */
+.posflip .ci{animation:flip .6s var(--spring) both}
+.posflip .ci:nth-child(2){animation-delay:.06s}.posflip .ci:nth-child(3){animation-delay:.12s}
+@keyframes flip{from{transform:translate3d(0,60%,0);opacity:0}to{transform:none;opacity:1}}
+#endTitle.swapin,#endSub.swapin{animation:swapin .6s var(--out) both}
+@keyframes swapin{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .slide,.slide.past{transform:none}
+  .rv,.cin,.deal{opacity:1!important;transform:none!important}
+}
+
+/* ───────── 설문 리디자인 (레퍼런스: 상단 진행바 + 큰 좌측 헤드라인 + 풀폭 필 선택지 + 하단 CTA) ───────── */
+.top{height:calc(env(safe-area-inset-top) + 60px);padding:calc(env(safe-area-inset-top) + 10px) 16px 0;gap:14px}
+.top .icon{flex:none;background:rgba(255,255,255,.07)}
+.steps{flex:1;display:flex;align-items:center;gap:10px;opacity:0;transform:translate3d(0,-6px,0);transition:opacity .4s var(--out),transform .4s var(--out)}
+.steps.on{opacity:1;transform:none}
+.steps .track{flex:1;max-width:180px;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.steps .track b{display:block;height:100%;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);transition:transform .7s var(--out);
+  background:linear-gradient(90deg,#9aa2ac,#fff)}
+.steps .count{font-size:12px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.skip{flex:none;height:40px;padding:0 4px;font-size:13px;font-weight:600;color:var(--mute)}
+.skip[hidden]{display:inline-block;visibility:hidden}
+.glow{position:fixed;z-index:1;left:50%;bottom:-38vh;width:140vw;height:70vh;translate:-50% 0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(214,220,228,.22),rgba(150,160,175,.1) 45%,transparent 75%);filter:blur(10px);opacity:0;transition:opacity 1.2s var(--out)}
+body[data-scene="write"] .glow,body[data-scene="q"] .glow,body[data-scene="q2"] .glow,body[data-scene="end"] .glow{opacity:1}
+/* 레이아웃: 좌측 정렬, 넉넉한 여백 */
+.slide[data-kind="q"],.slide[data-kind="write"],.slide[data-kind="pad"]{justify-content:flex-start;align-items:stretch;text-align:left;
+  padding:calc(env(safe-area-inset-top) + 84px) 22px calc(env(safe-area-inset-bottom) + 132px);max-width:480px;margin:0 auto}
+.qh{margin-bottom:26px}
+.qt{font-size:clamp(26px,7.6vw,32px);font-weight:800;line-height:1.3;letter-spacing:-.035em}
+.qs{font-size:14px;line-height:1.5;color:var(--mute);margin-top:10px}
+.slide[data-kind="pad"] .pad{align-self:center;margin-top:30px!important}
+.slide[data-kind="write"] .chips{justify-content:flex-start;margin:0 0 12px}
+.slide[data-kind="write"] .story{height:34vh}
+/* 선택지: 풀폭 필 */
+.opts{display:flex;flex-direction:column;gap:10px;margin:0}
+.opt{position:relative;width:100%;min-height:58px;padding:9px 22px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:rgba(20,20,22,.55);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);text-align:center;cursor:pointer;
+  transition:background .3s var(--out),box-shadow .3s var(--out),transform .25s var(--out),opacity .4s var(--out),color .3s}
+.opt .ol{font-size:16px;font-weight:700;line-height:1.25}
+.opt .os{font-size:12px;font-weight:500;color:var(--mute);line-height:1.3;transition:color .3s}
+.opt:active{transform:scale(.97);background:rgba(255,255,255,.08)}
+.opt.sel{background:linear-gradient(162deg,#fff 0%,#e6e9ec 55%,#c9ced4 100%);color:#000;box-shadow:0 8px 30px rgba(255,255,255,.18);animation:selpop .45s var(--spring)}
+.opt.sel .os{color:#4a4f56}
+.list.chosen .opt:not(.sel){opacity:.3;transform:scale(.98)}
+.opt:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 60%)}
+.opt.sel:after{animation:selflash .55s var(--out)}
+/* 짧은 선택지: 왼쪽 정렬 칩 스택 */
+.chips-stack{align-items:flex-start}
+.chips-stack .opt{width:auto;min-height:52px;flex-direction:row;gap:8px;padding:0 22px}
+.chips-stack .opt .os{font-size:12.5px}
+.foot{font-size:12px;color:var(--dim);margin-top:16px;text-align:center}
+.chips-stack + .foot{text-align:left}
+.cta{left:22px;right:22px;max-width:436px;margin:0 auto}
+.cta .pill{height:56px;font-size:16px}
+/* 접근성 */
+button:focus-visible,.opt:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.opt:focus-visible{outline-offset:2px}
+@media (max-height:700px){.opt{min-height:50px;padding:6px 20px}.opt .os{display:none}.qh{margin-bottom:18px}.qt{font-size:24px}}
 </style>
 </head>
 <body data-scene="intro">
@@ -260,9 +373,11 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 
 <div class="top">
   <button class="icon" id="back" aria-label="이전" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <span></span>
+  <div class="steps" id="steps" aria-hidden="true"><div class="track"><b id="prog"></b></div><span class="count en" id="stepCount"></span></div>
+  <button class="skip" id="skipBtn" hidden>건너뛰기</button>
 </div>
-<div class="progress"><b id="prog"></b></div>
+<div class="progress" hidden></div>
+<div class="glow" aria-hidden="true"></div>
 <button class="next" id="nextHint"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>탭해서 계속</button>
 
 <main class="stage" id="stage">
@@ -279,35 +394,35 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 
   <!-- 서사 쓰기 -->
   <section class="slide" data-scene="write" data-kind="write">
-    <h2 class="h rv" style="--d:.1s"><span id="nickEcho"></span>님의 2026년은<br>어떤 이야기였나요?</h2>
+    <header class="qh"><h2 class="qt rv" style="--d:.1s"><span id="nickEcho"></span>님의 2026년은<br>어떤 이야기였나요?</h2><p class="qs rv" style="--d:.18s">떠오르는 장면, 사람, 감정을 그대로 적어보세요</p></header>
     <div class="chips rv" style="--d:.25s" id="prompts">
       <button class="chip" data-p="올해의 시작은 ">시작은</button>
       <button class="chip" data-p="그러다 ">전환점</button>
       <button class="chip" data-p="지금의 나는 ">지금은</button>
     </div>
     <div class="rv" style="--d:.35s;width:100%">
-      <textarea class="story" id="story" maxlength="600" placeholder="떠오르는 장면, 사람, 감정을 그대로 적어보세요"></textarea>
+      <textarea class="story" id="story" maxlength="600" placeholder="예) 올해의 시작은 이직이었다. 그러다…"></textarea>
       <div class="meta-row"><span>최소 20자</span><span class="en" id="cnt">0 / 600</span></div>
     </div>
-    <div class="rv" style="--d:.5s;margin-top:22px"><button class="pill" id="writeNext" disabled>다음</button></div>
+    <div class="rv cta" style="--d:.5s"><button class="pill" id="writeNext" disabled>계속</button></div>
   </section>
 
   <!-- 감정 좌표 -->
   <section class="slide" data-scene="q2" data-kind="pad" id="padSlide">
-    <h2 class="h rv" style="--d:.1s">지금 이 순간,<br>마음은 어디쯤 있나요?</h2>
-    <p class="p rv" style="--d:.2s">원을 끌어서 옮겨보세요</p>
+    <header class="qh"><h2 class="qt rv" style="--d:.1s">지금 이 순간,<br>마음은 어디쯤 있나요?</h2><p class="qs rv" style="--d:.18s">원을 끌어서 옮겨보세요</p></header>
     <div class="pad rv" style="--d:.3s;margin-top:44px" id="pad">
       <div class="halo"></div><div class="ax v"></div><div class="ax h"></div>
       <span class="lb t">격렬한</span><span class="lb b">차분한</span><span class="lb l">무거운</span><span class="lb r">가벼운</span>
       <div class="orb" id="orb"></div>
     </div>
-    <div class="rv cta" style="--d:.45s"><button class="pill" id="padNext" disabled>여기예요</button></div>
+    <div class="rv cta" style="--d:.45s"><button class="pill" id="padNext" disabled>계속</button></div>
   </section>
 
   <!-- 로딩 -->
   <section class="slide" data-scene="load" data-kind="load">
     <p class="rv" style="--d:.1s" aria-label="Reading"><span class="ci" style="--h:clamp(34px,10vw,48px);--m:url(assets/reading.png)"><img src="assets/reading.png" alt=""></span></p>
-    <p class="p rv" style="--d:.35s;transition:opacity .2s" id="loadMsg">문장 속 감정 단어를 세고 있어요</p>
+    <p class="p rv" style="--d:.35s"><span class="lm" id="loadMsg">문장 속 감정 단어를 세고 있어요</span></p>
+    <div class="loadtr rv" style="--d:.45s"><i id="loadBar"></i></div>
   </section>
 
   <!-- 리빌: 글자 수 -->
@@ -346,11 +461,12 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
   <section class="slide" data-scene="ost" data-kind="reveal">
     <p class="label rv" style="--d:.05s">이 서사의 OST</p>
     <div class="cardwrap"><div class="card deal" id="card">
-      <p class="k"><span>2026 MY NARRATIVE</span><span>OST</span></p>
-      <p class="song" id="ostTitle"></p>
-      <p class="artist" id="ostArtist"></p>
-      <hr><p class="why" id="ostWhy"></p><hr>
-      <div class="grid">
+      <p class="k"><span>2026 MY NARRATIVE</span><span>OST <i id="ostYear" style="font-style:normal;opacity:.6"></i></span></p>
+      <i class="shine" aria-hidden="true"></i>
+      <p class="song cin" style="--d:.9s" id="ostTitle"></p>
+      <p class="artist cin" style="--d:1.05s" id="ostArtist"></p>
+      <hr class="cin" style="--d:1.15s"><p class="why cin" style="--d:1.25s" id="ostWhy"></p><hr class="cin" style="--d:1.35s">
+      <div class="grid cin" style="--d:1.45s">
         <div><b>서사 유형</b><span id="ostType"></span></div>
         <div><b>사운드</b><span id="ostSound"></span></div>
         <div><b>주인공</b><span id="ostNick"></span></div>
@@ -375,61 +491,12 @@ body[data-scene="load"] .rings i{animation-duration:2.4s}
 <div class="toast" id="toast"></div>
 
 <script src="songs.js"></script>
+<script src="engine.js"></script>
 <script src="chrome.js"></script>
 <script>
-/* ───────────── 질문 ───────────── */
-const QUESTIONS = [
-  { id: "genre", q: "올해를 한 편의 작품으로<br>만든다면, 장르는?", opts: [
-    { k: "growth", t: "성장물", s: "넘어지면서도 레벨업한 해", fx: { agency: 2, redemption: 1 }, ve: [.15, .1] },
-    { k: "romance", t: "로맨스·우정물", s: "결국 사람이 남은 해", fx: { communion: 2 }, ve: [.2, 0] },
-    { k: "thriller", t: "스릴러", s: "매일이 반전이던 해", fx: { agency: 1, contamination: 1 }, ve: [-.1, .3] },
-    { k: "slice", t: "일상물", s: "잔잔하게 흘러간 해", fx: { rest: 2 }, ve: [.05, -.25] },
-    { k: "road", t: "로드무비", s: "새로운 나를 찾아다닌 해", fx: { explore: 2 }, ve: [.1, .1] },
-    { k: "disaster", t: "재난물", s: "솔직히 좀 무너졌던 해", fx: { contamination: 2 }, ve: [-.3, .15] },
-  ]},
-  { id: "force", q: "이 이야기를<br>끌고 간 힘은?", opts: [
-    { k: "me", t: "내 선택과 결심", s: "주인공이 직접 움직였다", fx: { agency: 2 } },
-    { k: "people", t: "곁에 있던 사람들", s: "조연들이 다 했다", fx: { communion: 2 } },
-    { k: "chance", t: "우연과 타이밍", s: "운명 같은 사건들", fx: { explore: 1, communion: 1 } },
-    { k: "endure", t: "그냥 버티는 힘", s: "하루하루를 견딘 것", fx: { redemption: 1, rest: 1 } },
-  ]},
-  { id: "ending", q: "2026 시즌의 엔딩은<br>어떤 모양인가요?", opts: [
-    { k: "happy", t: "해피엔딩", s: "잘 마무리됐다", fx: { redemption: 1, agency: 1 }, ve: [.2, 0] },
-    { k: "turn", t: "고생 끝에 반전", s: "힘들었지만 결국 나아졌다", fx: { redemption: 3 }, ve: [.15, .05] },
-    { k: "open", t: "열린 결말", s: "아직 진행 중이다", fx: { explore: 2 }, ve: [0, 0] },
-    { k: "cliff", t: "다음 화에 계속", s: "해결 못 한 일이 남았다", fx: { contamination: 2 }, ve: [-.15, .1] },
-  ]},
-];
-const QUESTIONS_AFTER = [
-  { id: "need", q: "엔딩 크레딧에 흐를 곡,<br>어떤 역할이면 좋을까요?", opts: [
-    { k: "stay", t: "그대로 안아주기", s: "위로받고 싶어요" },
-    { k: "lift", t: "한 걸음 끌어올리기", s: "기운을 얻고 싶어요" },
-    { k: "deep", t: "깊이 잠겨 정리하기", s: "생각에 빠지고 싶어요" },
-    { k: "fire", t: "다음 시즌 오프닝처럼", s: "심장이 뛰고 싶어요" },
-  ]},
-  { id: "sound", q: "평소 끌리는<br>사운드 결은?", opts: [
-    { k: "M", t: "잔잔하고 따뜻한", s: "어쿠스틱 · 발라드 · 재즈" },
-    { k: "U", t: "담백하고 솔직한", s: "포크 · 인디 · 밴드" },
-    { k: "S", t: "섬세하고 몽환적인", s: "클래식 · 앰비언트 · 아트팝" },
-    { k: "I", t: "강렬하고 뜨거운", s: "록 · 얼터너티브" },
-    { k: "C", t: "트렌디하고 리드미컬한", s: "K-팝 · R&B · 힙합" },
-  ]},
-];
+/* ───────────── 질문 · 분석 사전은 engine.js 에 (scripts/sim.js 와 공유) ───────────── */
+const ENG = window.NarrativeEngine, QUESTIONS = ENG.QUESTIONS, QUESTIONS_AFTER = ENG.QUESTIONS_AFTER;
 const SOUND_NAME = { M: "잔잔한", U: "담백한", S: "섬세한", I: "강렬한", C: "트렌디한" };
-
-/* ───────────── 텍스트 분석 사전 (LIWC식 단어 빈도) ───────────── */
-const LEX = {
-  agency: ["도전","시작","선택","결심","해냈","성취","이직","창업","성장","배우","배웠","목표","이뤘","이루","독립","시도","런칭","합격","승진","만들었","해보","용기","주도"],
-  communion: ["친구","가족","사랑","함께","연애","결혼","동료","팀","엄마","아빠","고마","만남","만났","사람","우정","연인","애인","동생","언니","오빠","형","누나","곁","같이"],
-  redemption: ["덕분","결국","그래도","이겨","다시","회복","깨달","나아","버텼","견뎠","극복","괜찮아","좋아졌","일어","단단","감사"],
-  contamination: ["잃","망했","끝났","무너","실패","상처","후회","이별","헤어","아팠","힘들","지쳤","번아웃","퇴사","포기","놓쳤"],
-  explore: ["여행","새로운","처음","찾","고민","모르","궁금","질문","방황","탐색","이사","떠났","낯선"],
-  rest: ["쉬었","쉼","휴식","느긋","조용","천천히","멈춤","멈췄","산책","평온","여유"],
-  pos: ["행복","기뻤","기쁨","설렜","설렘","좋았","웃","즐거","신났","뿌듯","감사","사랑","따뜻","행운","편안"],
-  neg: ["슬펐","슬픔","외로","화가","불안","우울","지쳤","힘들","괴로","눈물","울었","무서","걱정","답답","아팠"],
-  hi: ["바빴","달렸","정신없","폭풍","미친","열정","뜨거","치열","전쟁","쉴 틈"],
-  lo: ["쉬었","느긋","조용","천천히","멈","잔잔","평범","무기력","여유","심심"],
-};
 const TYPES = {
   agency:       { name: "성장 서사",   desc: "이야기의 핸들을 직접 잡은 한 해. 스스로 선택하고 움직였다는 감각은 삶의 만족감을 꾸준히 예측하는 서사 테마예요." },
   communion:    { name: "연결 서사",   desc: "결국 사람이 남은 한 해. 관계와 소속을 많이 이야기하는 사람일수록 정서적 회복력이 높다는 연구가 많아요." },
@@ -444,20 +511,26 @@ const THEME_LABEL = { agency: "주체성", communion: "연결", redemption: "구
 const S = { nick: "", story: "", ans: {}, pad: null, result: null };
 const $ = s => document.querySelector(s);
 const stage = $("#stage");
-const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
+const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 
 function qSlide(Q, scene) {
   const el = document.createElement("section");
   el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = "q"; el.dataset.q = Q.id;
-  el.innerHTML = `<h2 class="h rv" style="--d:.1s">${Q.q}</h2>
-    <div class="list">${Q.opts.map((o, i) => `<button class="item rv" style="--d:${.25 + i * .07}s" data-k="${o.k}">
-      <span class="n">${i + 1}</span><span class="t">${o.t}<small>${o.s}</small></span><span class="go"></span></button>`).join("")}</div>`;
-  const list = el.querySelector(".list");
-  el.querySelectorAll(".item").forEach(b => b.onclick = () => {
-    el.querySelectorAll(".item").forEach(x => x.classList.remove("sel"));
-    b.classList.add("sel"); list.classList.add("chosen"); S.ans[Q.id] = b.dataset.k; buzz(12);
-    setTimeout(next, 520);
+  const chips = Q.chips;
+  el.innerHTML = `<header class="qh"><h2 class="qt rv" style="--d:.08s">${Q.q}</h2><p class="qs rv" style="--d:.16s">${Q.sub || "가장 가까운 하나를 골라주세요"}</p></header>
+    <div class="list opts${chips ? " chips-stack" : ""}" role="radiogroup">${Q.opts.map((o, i) => `<button class="opt rv" role="radio" aria-checked="false" style="--d:${.22 + i * .05}s" data-k="${o.k}">
+      <span class="ol">${o.t}</span>${o.s ? `<span class="os">${o.s}</span>` : ""}</button>`).join("")}</div>
+    <p class="foot rv" style="--d:${.3 + Q.opts.length * .05}s">선택에 정답은 없어요</p>
+    <div class="cta rv" style="--d:.35s"><button class="pill qnext" disabled>계속</button></div>`;
+  const list = el.querySelector(".list"), cta = el.querySelector(".qnext");
+  el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if (list.classList.contains("chosen")) return;
+    el.querySelectorAll(".opt").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-checked", "false"); });
+    b.classList.add("sel"); b.setAttribute("aria-checked", "true"); list.classList.add("chosen"); S.ans[Q.id] = b.dataset.k; buzz(12);
+    cta.disabled = false; cta.classList.add("ready");
+    setTimeout(() => { if (slides[cur] === el) next(); }, 420);
   });
+  cta.onclick = () => S.ans[Q.id] && next();
   return el;
 }
 const padSlide = $("#padSlide"), loadSlide = stage.querySelector('[data-kind="load"]');
@@ -473,16 +546,25 @@ function go(i) {
   slides.forEach((s, j) => { s.classList.toggle("active", j === i); s.classList.toggle("past", j < i); });
   cur = i; const s = slides[i];
   document.body.dataset.scene = s.dataset.scene; BG.scene(s.dataset.scene); 
-  $("#prog").style.width = (i / (slides.length - 1)) * 100 + "%";
+  const survey = slides.filter(x => SURVEY_KINDS.includes(x.dataset.kind)), si = survey.indexOf(s), inSurvey = si >= 0;
+  $("#steps").classList.toggle("on", inSurvey);
+  if (inSurvey) { $("#prog").style.transform = `scaleX(${(si + 1) / survey.length})`; $("#stepCount").textContent = `${si + 1} / ${survey.length}`; }
   $("#back").hidden = i === 0 || ["load", "reveal", "end"].includes(s.dataset.kind);
+  $("#skipBtn").hidden = s.dataset.kind !== "q";
   $("#nextHint").classList.toggle("on", canAdvance());
-  s.querySelectorAll(".rv,.deal").forEach(e => { e.style.animation = "none"; e.offsetHeight; e.style.animation = ""; });
-  if (s.dataset.kind === "q") { s.querySelector(".list").classList.remove("chosen"); }
+  const anim = s.querySelectorAll(".rv,.deal,.cin"); anim.forEach(e => e.style.animation = "none"); void s.offsetHeight; anim.forEach(e => e.style.animation = "");
+  if (s.dataset.kind === "q") {   // 뒤로 왔을 때 이전 답 복원
+    s.querySelector(".list").classList.remove("chosen"); const k = S.ans[s.dataset.q];
+    s.querySelectorAll(".opt").forEach(b => { const on = b.dataset.k === k; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on); });
+    const c = s.querySelector(".qnext"); c.disabled = !k; c.classList.toggle("ready", !!k);
+  }
   if (s.dataset.kind === "load") runLoad();
   s.querySelectorAll("[data-count]").forEach(countUp);
-  s.querySelectorAll(".meter .tr i").forEach(b => { b.style.width = 0; setTimeout(() => b.style.width = b.dataset.w + "%", 900); });
+  s.querySelectorAll(".meter .tr i").forEach(b => { b.style.transform = "scaleX(0)"; setTimeout(() => b.style.transform = `scaleX(${b.dataset.w / 100})`, 900); });
 }
+const SURVEY_KINDS = ["write", "pad", "q"];
 const next = () => go(cur + 1);
+$("#skipBtn").onclick = () => { const s = slides[cur]; if (s.dataset.kind === "q") { delete S.ans[s.dataset.q]; next(); } };
 $("#back").onclick = () => go(cur - 1);
 $("#nextHint").onclick = () => canAdvance() && next();
 
@@ -542,30 +624,25 @@ pad.addEventListener("pointerup", () => pad.classList.remove("drag"));
 $("#padNext").onclick = next;
 
 /* ───────────── 분석 ───────────── */
-function countHits(text, words) { let n = 0; words.forEach(w => { let i = 0; while ((i = text.indexOf(w, i)) !== -1) { n++; i += w.length; } }); return n; }
+let RECENT = { titles: [], artists: [] };
+async function fetchRecent() {   // 최근 전송곡 회피 (best effort)
+  try { const c = await client(); if (!c) return;
+    const { data } = await c.from(window.NARRATIVE_CONFIG.TABLE).select("song_title,artist").order("id", { ascending: false }).limit(30);
+    if (data) RECENT = { titles: data.map(r => r.song_title), artists: data.slice(0, 6).map(r => r.artist) };
+  } catch (e) { console.warn("recent fetch skipped", e); }
+}
 function analyze() {
-  const txt = S.story.replace(/\s+/g, " ");
-  const th = { agency: 0, communion: 0, redemption: 0, contamination: 0, explore: 0, rest: 0 }, hits = {};
-  Object.keys(th).forEach(k => { hits[k] = countHits(txt, LEX[k]); th[k] += hits[k] * 1.2; });
-  let dv = 0, de = 0;
-  QUESTIONS.forEach(Q => { const o = Q.opts.find(x => x.k === S.ans[Q.id]); if (!o) return;
-    Object.entries(o.fx || {}).forEach(([k, v]) => th[k] += v * 1.5); if (o.ve) { dv += o.ve[0]; de += o.ve[1]; } });
-  const pos = countHits(txt, LEX.pos), neg = countHits(txt, LEX.neg), hi = countHits(txt, LEX.hi), lo = countHits(txt, LEX.lo);
-  const tv = (pos + neg) ? pos / (pos + neg) : .5, te = (hi + lo) ? hi / (hi + lo) : .5;
-  const clamp = x => Math.max(0, Math.min(1, x)), pd = S.pad || { v: .5, e: .5 };
-  const v = clamp(pd.v * .6 + tv * .25 + (.5 + dv) * .15), e = clamp(pd.e * .6 + te * .25 + (.5 + de) * .15);
-  const sorted = Object.entries(th).sort((a, b) => b[1] - a[1]), type = sorted[0][0];
-  const need = S.ans.need, tgt = { v, e };
-  if (need === "lift") { tgt.v = clamp(v + .25); tgt.e = clamp(e + .1); }
-  if (need === "fire") { tgt.v = clamp(v + .2); tgt.e = clamp(e + .35); }
-  if (need === "deep") { tgt.e = clamp(e - .1); }
-  const wantDepth = need === "deep" ? .9 : need === "stay" ? .7 : .5;
-  const song = SONGS.map(s => {
-    let sc = -Math.hypot(s.v - tgt.v, s.e - tgt.e) * 3 - Math.abs(s.d - wantDepth) * .8;
-    if (s.m === S.ans.sound) sc += .9; if (s.t.includes(sorted[0][0])) sc += .7; if (s.t.includes(sorted[1][0])) sc += .35;
-    return { s, sc: sc + Math.random() * .15 };
-  }).sort((a, b) => b.sc - a.sc)[0].s;
-  S.result = { type, th, total: Object.values(th).reduce((a, b) => a + b, 0) || 1, v, e, tgt, song, hits };
+  let P, pick;
+  try {
+    P = ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, QUESTIONS);
+    pick = ENG.recommend(P, SONGS, { recent: RECENT.titles, recentArtists: RECENT.artists }).pick;
+  } catch (err) {
+    console.warn("engine fallback", err);
+    try { P = P || ENG.profile({ story: S.story, ans: S.ans, pad: S.pad }, QUESTIONS); pick = ENG.recommend(P, SONGS, { deterministic: true }).pick; }
+    catch (e2) { const v = S.pad ? S.pad.v : .5, e = S.pad ? S.pad.e : .5;
+      P = { type: "explore", th: { explore: 1 }, total: 1, hits: { explore: 0 }, v, e, tgt: { v, e } }; pick = { s: SONGS[0], parts: {} }; }
+  }
+  S.result = { type: P.type, th: P.th, total: P.total, v: P.v, e: P.e, tgt: P.tgt, song: pick.s, hits: P.hits, P, pick };
   render();
 }
 const moodName = (v, e) => v >= .5 ? (e >= .5 ? "들뜨고 설레는" : "평온하고 따뜻한") : (e >= .5 ? "긴장되고 뜨거운" : "가라앉고 고요한");
@@ -584,19 +661,24 @@ function render() {
   $("#miniTgt").style.left = px(R.tgt.v); $("#miniTgt").style.top = px(1 - R.tgt.e);
   const L = $("#miniLine"); L.setAttribute("x1", px(R.v)); L.setAttribute("y1", px(1 - R.e)); L.setAttribute("x2", px(R.tgt.v)); L.setAttribute("y2", px(1 - R.tgt.e));
   $("#rvMoodSub").textContent = { stay: "지금 마음과 같은 온도의 곡으로 먼저 안아드릴게요", lift: "지금 마음에서 출발해, 조금 더 밝은 쪽으로 데려갈 곡을 골랐어요",
-    deep: "지금 마음 그대로, 더 깊게 잠길 수 있는 곡을 골랐어요", fire: "지금 마음에서 출발해, 심장이 뛰는 쪽으로 끌어올릴 곡을 골랐어요" }[S.ans.need];
+    deep: "지금 마음 그대로, 더 깊게 잠길 수 있는 곡을 골랐어요", fire: "지금 마음에서 출발해, 심장이 뛰는 쪽으로 끌어올릴 곡을 골랐어요" }[S.ans.need] || "지금 마음과 가까운 좌표의 곡을 골랐어요";
   const s = R.song;
   $("#ostTitle").textContent = s.title; $("#ostArtist").textContent = s.artist;
-  $("#ostWhy").textContent = `${T.name}를 쓴 ${S.nick}님께. ${moodName(R.v, R.e)} 지금의 마음에서 출발해, ${SOUND_NAME[S.ans.sound]} 사운드로 이 시즌의 엔딩 크레딧을 채워줄 곡이에요.`;
-  $("#ostType").textContent = T.name; $("#ostSound").textContent = SOUND_NAME[S.ans.sound]; $("#ostNick").textContent = S.nick;
+  let why; try { why = ENG.explain(R.pick, R.P, { nick: S.nick, typeName: T.name, moodName: moodName(R.v, R.e), need: S.ans.need, soundName: SOUND_NAME[S.ans.sound] || "" }); } catch (e) { why = null; }
+  $("#ostWhy").textContent = why || `${T.name}를 쓴 ${S.nick}님께. ${moodName(R.v, R.e)} 지금의 마음에서 출발해, ${SOUND_NAME[S.ans.sound]} 사운드로 이 시즌의 엔딩 크레딧을 채워줄 곡이에요.`;
+  $("#ostYear").textContent = s.y ? s.y : "";
+  $("#ostType").textContent = T.name; $("#ostSound").textContent = SOUND_NAME[S.ans.sound] || "자유로운"; $("#ostNick").textContent = S.nick;
   $("#ostXY").textContent = `${R.v.toFixed(2)} · ${R.e.toFixed(2)}`;
 }
 
 const LOAD_MSGS = ["문장 속 감정 단어를 세고 있어요", "서사의 테마를 분류하고 있어요", "마음의 좌표를 찍고 있어요", "OST를 고르고 있어요"];
 function runLoad() {
-  analyze(); let i = 0; const m = $("#loadMsg");
-  const t = setInterval(() => { if (++i < LOAD_MSGS.length) { m.style.opacity = 0; setTimeout(() => { m.textContent = LOAD_MSGS[i]; m.style.opacity = 1; }, 200); } }, 850);
-  setTimeout(() => { clearInterval(t); lock = false; next(); }, 3600);
+  let i = 0, done = false; const m = $("#loadMsg");
+  const finish = () => { if (done) return; done = true; analyze(); };
+  Promise.race([fetchRecent(), new Promise(r => setTimeout(r, 1500))]).then(finish, finish);
+  const ld = $("#loadBar"); if (ld) { ld.style.transition = "none"; ld.style.transform = "scaleX(0)"; ld.offsetWidth; ld.style.transition = ""; requestAnimationFrame(() => ld.style.transform = "scaleX(1)"); }
+  const t = setInterval(() => { if (++i < LOAD_MSGS.length) { m.classList.add("swap"); setTimeout(() => { m.textContent = LOAD_MSGS[i]; m.classList.remove("swap"); }, 260); } }, 850);
+  setTimeout(() => { clearInterval(t); finish(); lock = false; next(); }, 3600);
 }
 
 /* ───────────── 제출 (Supabase) ───────────── */
@@ -612,15 +694,27 @@ function deviceToken() {
   if (!t) { t = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("narrative_device", t); }
   return t;
 }
+let lastPos = null;
+function setTitle(html, key) {   // 같은 내용이면 건드리지 않고, 바뀔 때만 부드럽게 교체
+  const el = $("#endTitle"); if (el.dataset.key === key) return false;
+  el.dataset.key = key; el.innerHTML = html; el.classList.remove("swapin"); void el.offsetWidth; el.classList.add("swapin"); return true;
+}
 function showPos(pos, played) {
-  if (played) { $("#endTitle").innerHTML = `지금 재생 중이에요`; return; }
-  $("#endTitle").innerHTML = `대기열 <span class="digits" style="--h:96px;display:flex;margin:0 auto 14px" id="posNum">${digitsHTML(pos || 1)}</span>번째로 재생돼요`;
+  if (played) { lastPos = 0; setTitle(`지금 재생 중이에요`, "playing"); return; }
+  pos = pos || 1;
+  const el = $("#endTitle"), num = el.querySelector("#posNum");
+  if (num && lastPos != null && lastPos > 0) {   // 숫자만 플립
+    if (pos === lastPos) return;
+    num.innerHTML = digitsHTML(pos); num.classList.remove("posflip"); void num.offsetWidth; num.classList.add("posflip"); lastPos = pos; buzz(8); return;
+  }
+  lastPos = pos;
+  setTitle(`대기열 <span class="digits posflip" style="--h:96px;display:flex;margin:0 auto 14px" id="posNum">${digitsHTML(pos)}</span>번째로 재생돼요`, "queue");
 }
 let myId = null, posTimer = null;
 async function refreshPos(c) {
   const T = window.NARRATIVE_CONFIG.TABLE;
   const { data: me } = await c.from(T).select("status").eq("id", myId).maybeSingle();
-  if (me && (me.status === "done" || me.status === "skipped")) { $("#endTitle").innerHTML = `재생이 끝났어요`; return true; }
+  if (me && (me.status === "done" || me.status === "skipped")) { setTitle(`재생이 끝났어요`, "done"); return true; }
   if (me && me.status === "playing") { showPos(0, true); return false; }
   const { count } = await c.from(T).select("id", { count: "exact", head: true }).in("status", ["queued", "playing"]).lte("id", myId);
   if (count != null) showPos(count);
@@ -634,7 +728,8 @@ function watchPos(c) {
   const stop = () => { clearInterval(posTimer); c.removeChannel(ch); };
 }
 $("#submitBtn").onclick = async () => {
-  const btn = $("#submitBtn"); btn.disabled = true; btn.classList.remove("ready"); btn.textContent = "올리는 중…";
+  const btn = $("#submitBtn"); if (btn.classList.contains("sent")) return;
+  btn.disabled = true; btn.classList.remove("ready"); btn.classList.add("sending"); btn.textContent = "올리는 중…";
   const R = S.result;
   const row = { nickname: S.nick.slice(0, 20), song_title: R.song.title, artist: R.song.artist, spotify_uri: R.song.uri || null,
     narrative_type: TYPES[R.type].name, valence: +R.v.toFixed(3), energy: +R.e.toFixed(3), answers: S.ans, story: S.story,
@@ -650,11 +745,15 @@ $("#submitBtn").onclick = async () => {
     }
     showPos(pos || 1);
     $("#endSub").innerHTML = `계단을 내려가 지하 상영관에서<br>${S.nick}님의 OST를 기다려주세요`;
-    btn.textContent = "올라갔어요"; buzz([10, 40, 10]);
+    btn.classList.remove("sending"); btn.disabled = false; btn.classList.add("sent");
+    btn.innerHTML = `<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>올라갔어요`;
+    const b = document.createElement("i"); b.className = "burst"; btn.appendChild(b); setTimeout(() => b.remove(), 900);
+    $("#endSub").classList.remove("swapin"); void $("#endSub").offsetWidth; $("#endSub").classList.add("swapin");
+    buzz([10, 40, 10]);
     if (c) { refreshPos(c).catch(console.warn); watchPos(c); }
     else toast("데모 모드 · 이 기기에만 저장됐어요");
   } catch (err) {
-    console.error(err); btn.disabled = false; btn.textContent = "다시 시도하기";
+    console.error(err); btn.classList.remove("sending"); btn.disabled = false; btn.textContent = "다시 시도하기";
     const msg = String(err && (err.message || err.details || err.hint) || "");
     toast(msg.includes("rate_limited") ? "방금 보냈어요! 1분 뒤에 다시 보낼 수 있어요" : "전송에 실패했어요. 다시 눌러주세요");
   }
