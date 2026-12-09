@@ -621,6 +621,12 @@ async function kick() {
   busy = true;
   try {
     const { data, error } = await sb.rpc("claim_next", { p_key: KEY });
+    if (error && /forbidden/.test(error.message)) {   // 저장된 화면 키가 틀림 → 지우고 다시 입력받기
+      localStorage.removeItem("narrative_screen_key"); KEY = null; running = false;
+      $("#keyIn").value = ""; $("#keyIn").placeholder = "화면 키가 맞지 않아요. 다시 입력해 주세요";
+      $("#gate").style.display = "flex"; $("#keyIn").focus(); status("화면 키를 다시 입력한 뒤 시작을 눌러주세요");
+      $("#startBtn").disabled = false; $("#startBtn").textContent = "시작"; return;
+    }
     if (error) { console.error(error); status("claim 실패: " + error.message); return; }
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) { showNow(null); return; }
