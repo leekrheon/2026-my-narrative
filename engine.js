@@ -20,6 +20,7 @@ const LEX = {
  * 선택지 → fx: 서사 테마 가중치, ve: [정서가 Δ, 각성도 Δ], d: 깊이 Δ, role: 곡의 역할, up/low: 밝은/무거운 감정 표시
  * (구 Q4 '기억하고 싶은 순간'은 Q3·Q5와 겹쳐 삭제 → 그 테마 신호를 Q2·Q3 가중치에 옮겼어요) */
 const STEPS = [
+  /* 1부: 노래를 고르는 질문 (약 2분) */
   { id: "prologue", type: "single", eb: "PROLOGUE", q: "올해를 시작할 때의 당신은<br>어떤 사람이었나요?", sub: "떠오르는 대로 골라주세요. 고르는 속도와 망설임도 리포트에 담겨요.", opts: [
     { k: "hope", t: "새로운 시작에 부풀어 있던 사람", fx: { explore: 1.5, agency: 1 }, ve: [.2, .2], d: -.05 },
     { k: "run", t: "무언가를 이루기 위해 달려가던 사람", fx: { agency: 2.5 }, ve: [.1, .25] },
@@ -70,32 +71,31 @@ const STEPS = [
     { k: "ease", t: "잃어버린 여유를 되찾는 이야기", fx: { rest: 2 }, ve: [.05, -.15], role: "stay" },
     { k: "free", t: "정해진 결말 없이 자유롭게 흘러가는 이야기", fx: { explore: 1.5, rest: .5 }, ve: [.05, 0], role: "deep" },
   ]},
-  { id: "untold", type: "text", eb: "UNTOLD STORY", q: "아직 들려주지 못한<br>당신의 이야기가 있나요?",
-    sub: "앞선 질문에 담지 못한 올해의 이야기를 자유롭게 남겨주세요. 기억에 남는 장면, 사람, 사건, 감정 등 무엇이든 좋습니다.",
-    ph: "당신만의 이야기를 들려주세요.", max: 600, note: "행사장 화면에 공개되지 않는 답변" },
-  { id: "place", type: "text", line: 1, eb: "SCENE", q: "올해 가장 자주<br>머물렀던 곳은<br>어디인가요?",
-    sub: "동네, 카페, 사무실, 도시 어디든 좋아요.", ph: "예) 합정동 단골 카페", max: 40 },
-  { id: "first", type: "text", line: 1, eb: "FIRST TIME", q: "올해 처음<br>해본 일이 있나요?",
-    sub: "작은 것이어도 괜찮아요. 처음은 늘 이야기가 되니까요.", ph: "예) 혼자 떠난 첫 해외여행", max: 50 },
-  { id: "thanks", type: "text", line: 1, eb: "SUPPORTING CAST", q: "올해 가장 고마웠던<br>사람은 누구인가요?",
-    sub: "이름 대신 관계로 적어도 좋아요.", ph: "예) 늘 먼저 연락해 준 대학 동기", max: 40 },
-  { id: "photo", type: "photo", eb: "STILL CUT", q: "올해를 담은<br>사진 한 장을<br>골라주세요",
-    sub: "가장 오래 들여다본 사진이면 좋아요. 리포트를 쓰는 데만 쓰이고 저장되지 않아요." },
-  { id: "pad", type: "pad", eb: "EMOTION MAP", q: "한 해의 끝에 선 지금,<br>당신의 마음은<br>어디쯤 있나요?", sub: "지금의 마음과 가장 가까운 곳에 원을 옮겨보세요." },
   { id: "genre", type: "multi", max: 3, eb: "YOUR MUSIC TASTE", q: "평소 어떤 음악을<br>즐겨 듣나요?", sub: "당신의 취향을 더해, 올해의 OST를 찾아드릴게요.", opts: [
     { k: "pop", t: "Pop" }, { k: "kpop", t: "K-Pop" }, { k: "rnb", t: "R&B" }, { k: "soul", t: "Soul" }, { k: "hiphop", t: "Hip-Hop" },
     { k: "indie", t: "Indie" }, { k: "rock", t: "Rock" }, { k: "band", t: "Band" }, { k: "jazz", t: "Jazz" }, { k: "electronic", t: "Electronic" },
     { k: "ballad", t: "Ballad" }, { k: "classical", t: "Classical" }, { k: "ost", t: "OST" }, { k: "any", t: "장르에 상관없이 추천받을래요", only: 1 },
   ]},
-  { id: "future", type: "text", eb: "NEXT NARRATIVE", q: "내년 이맘때쯤,<br>당신이 성취해 내고<br>싶은 것은 무엇인가요?",
+  { id: "nick", type: "nick", eb: "YOUR SIGNATURE", q: "이 이야기의 주인공을<br>어떤 이름으로 기억할까요?", sub: "행사장 스크린에 표시될 닉네임을 입력해 주세요.", ph: "닉네임", max: 10 },
+  /* 2부: 노래를 올린 뒤, 들으면서 쓰는 질문 (약 4분) */
+  { id: "future", part: 2, type: "text", eb: "NEXT NARRATIVE", q: "내년 이맘때쯤,<br>당신이 성취해 내고<br>싶은 것은 무엇인가요?",
     sub: "거창한 목표가 아니어도 좋아요. 1년 뒤, 당신이 되어 있기를 바라는 모습을 남겨주세요.", ph: "1년 뒤의 나는…", max: 60, line: 1,
-    note: "당신이 꿈꾸는 내년의 모습은 추천받은 음악과 함께 오늘의 행사장 스크린에 공개됩니다." },
-  { id: "birth", type: "birth", eb: "CHAPTER ONE", q: "당신의 이야기가<br>처음 시작된 날은<br>언제인가요?",
-    sub: "태어난 날을 알려주세요. 시간까지 알면 이야기가 더 선명해져요.", note: "리포트에만 반영되고 화면에는 공개되지 않아요." },
-  { id: "insta", type: "text", line: 1, eb: "YOUR FEED", q: "인스타그램을<br>쓰고 있나요?",
+    note: "내 노래가 나올 때 행사장 화면에 함께 떠요." },
+  { id: "insta", part: 2, type: "text", line: 1, eb: "YOUR FEED", q: "인스타그램을<br>쓰고 있나요?",
     sub: "오늘 비슷한 한 해를 보낸 사람과 연결해 드리고, 공개 게시물 속 올해의 장면도 리포트에 담아볼게요.", ph: "@아이디", max: 30, at: 1,
     note: "오늘 연결된 사람들에게 아이디가 보여요. 게시물은 리포트에만 참고하고 따로 저장하지 않아요." },
-  { id: "nick", type: "nick", eb: "YOUR SIGNATURE", q: "이 이야기의 주인공을<br>어떤 이름으로 기억할까요?", sub: "행사장 스크린에 표시될 닉네임을 입력해 주세요.", ph: "닉네임", max: 10 },
+  { id: "place", part: 2, type: "text", line: 1, eb: "SCENE", q: "올해 가장 자주<br>머물렀던 곳은<br>어디인가요?",
+    sub: "동네, 카페, 사무실, 도시 어디든 좋아요.", ph: "예) 합정동 단골 카페", max: 40 },
+  { id: "first", part: 2, type: "text", line: 1, eb: "FIRST TIME", q: "올해 처음<br>해본 일이 있나요?",
+    sub: "작은 것이어도 괜찮아요. 처음은 늘 이야기가 되니까요.", ph: "예) 혼자 떠난 첫 해외여행", max: 50 },
+  { id: "thanks", part: 2, type: "text", line: 1, eb: "SUPPORTING CAST", q: "올해 가장 고마웠던<br>사람은 누구인가요?",
+    sub: "이름 대신 관계로 적어도 좋아요.", ph: "예) 늘 먼저 연락해 준 대학 동기", max: 40 },
+  { id: "untold", part: 2, type: "text", eb: "UNTOLD STORY", q: "아직 들려주지 못한<br>당신의 이야기가 있나요?",
+    sub: "앞선 질문에 담지 못한 올해의 이야기를 자유롭게 남겨주세요. 기억에 남는 장면, 사람, 사건, 감정 등 무엇이든 좋습니다.",
+    ph: "당신만의 이야기를 들려주세요.", max: 600, note: "행사장 화면에 공개되지 않는 답변" },
+  { id: "pad", part: 2, type: "pad", eb: "EMOTION MAP", q: "한 해의 끝에 선 지금,<br>당신의 마음은<br>어디쯤 있나요?", sub: "지금의 마음과 가장 가까운 곳에 원을 옮겨보세요." },
+  { id: "birth", part: 2, type: "birth", eb: "CHAPTER ONE", q: "당신의 이야기가<br>처음 시작된 날은<br>언제인가요?",
+    sub: "태어난 날을 알려주세요. 시간까지 알면 이야기가 더 선명해져요.", note: "리포트에만 반영되고 화면에는 공개되지 않아요." },
 ];
 const QUESTIONS = STEPS.filter(s => s.opts && s.id !== "genre");   // 프로필에 쓰이는 선택형 문항
 const ALL_QUESTIONS = QUESTIONS;
@@ -126,7 +126,8 @@ function profile(input, questions) {
   const pos = countHits(txt, LEX.pos), neg = countHits(txt, LEX.neg), hi = countHits(txt, LEX.hi), lo = countHits(txt, LEX.lo);
   const tv = (pos + neg) ? pos / (pos + neg) : .5, te = (hi + lo) ? hi / (hi + lo) : .5;
   const pd = input.pad || { v: .5, e: .5 };
-  const v = clamp(pd.v * .55 + tv * .1 + (.5 + dv) * .35), e = clamp(pd.e * .55 + te * .1 + (.5 + de) * .35);
+  // 감정 지도를 아직 안 찍었으면(노래를 먼저 고를 때) 고른 답만으로 더 뚜렷하게 잡아요
+  const v = input.pad ? clamp(pd.v * .55 + tv * .1 + (.5 + dv) * .35) : clamp(.36 + dv + tv * .1), e = input.pad ? clamp(pd.e * .55 + te * .1 + (.5 + de) * .35) : clamp(.4 + de + te * .1);
   const sorted = Object.entries(th).sort((a, b) => b[1] - a[1]);
   const total = Object.values(th).reduce((a, b) => a + b, 0) || 1;
   const w = {}; THEMES.forEach(k => w[k] = th[k] / total);
@@ -149,10 +150,14 @@ function profile(input, questions) {
 }
 
 let GENRE_BOOST = 1.1;
+const VIBE = new Set(["indie", "kindie", "classical", "jazz"]);
 /* 곡 하나 점수 + 기여 요소(설명용) */
 function scoreSong(s, P) {
   const parts = {};
-  parts.mood = -Math.hypot(s.v - P.tgt.v, s.e - P.tgt.e) * 3;
+  // 곡 목록이 감상용(차분~중간)이라, 사람의 좌표를 곡들이 있는 범위로 옮겨서 비교해요
+  parts.mood = -Math.hypot(s.v - (.2 + P.tgt.v * .42), s.e - (.1 + P.tgt.e * .36)) * 3.6;
+  // 행사장 분위기: 인디·클래식·재즈가 조금 더 자주 나오게
+  parts.vibe = songTags(s).some(t => VIBE.has(t)) ? .3 : 0;
   parts.depth = -Math.abs(s.d - P.depth) * .8;
   // 테마: 곡의 1·2순위 테마 × 사용자의 테마 비중
   parts.theme = s.t.reduce((a, t, i) => a + (P.w[t] || 0) * (i ? .9 : s.t.length === 1 ? 2 : 1.5), 0)
@@ -194,6 +199,29 @@ const SONG_THEME_PHRASE = { agency: "스스로 길을 내는", communion: "곁�
 const NEED_PHRASE = { stay: "지금 마음과 거의 같은 온도로 안아주는", lift: "지금에서 한 뼘 더 밝은 쪽으로 데려가는",
   deep: "그 마음 그대로 더 깊이 잠길 수 있는", fire: "다음 시즌의 첫 장면처럼 심장을 끌어올리는" };
 
+/* 여덟 가지 유형. 답마다 어울리는 유형에 점수를 주고, 유형별 평균·편차(KIND_NORM)로 맞춰 고르게 비교해요
+ * KIND_NORM 은 scripts/sim.js 로 다시 계산할 수 있어요 (점수를 바꾸면 함께 갱신) */
+const KIND_FX = {
+  prologue: { hope: { link: .6, seek: .6 }, run: { drive: 1.5 }, change: { loop: 1.2 }, calm: { calm: 1.5 }, lost: { seek: .7, write: .7 }, plain: { deep: 1.2 } },
+  storyline: { steady: { drive: 2 }, chance: { link: 1, seek: 1 }, rise: { loop: 3 }, restart: { loop: 1, seek: 1 }, solid: { deep: 2.5, calm: .5 }, search: { seek: 1, write: 1.5 } },
+  theme: { challenge: { drive: 2 }, growth: { loop: 1, drive: .7, deep: .5 }, love: { warm: 3 }, parting: { write: 3 }, bond: { link: 3 }, achieve: { drive: 3 }, wander: { write: 1.5, seek: 1 },
+    recover: { loop: 3 }, discover: { seek: 3 }, rest: { calm: 3 }, change: { loop: 1, seek: 1 }, courage: { drive: 1, link: .7, loop: .7 } },
+  emotion: { flutter: { warm: 1, seek: 1 }, happy: { warm: 2 }, thanks: { link: 1.5, warm: 1 }, proud: { drive: 2 }, peace: { calm: 2.5 }, miss: { write: 2.5, warm: .5 }, lonely: { deep: 2.2 }, anxious: { deep: 1.2, drive: .5 }, regret: { write: 1.5, loop: .6 }, stuck: { seek: .8, deep: .8, loop: .5 } },
+  next: { wider: { seek: 2 }, self: { calm: .8, warm: .8, deep: .8 }, dream: { drive: 1.5, loop: .5 }, people: { link: 2, warm: .8 }, ease: { calm: 2 }, free: { write: 1, seek: .7 } },
+};
+const KINDS = ["drive", "warm", "link", "loop", "seek", "deep", "write", "calm"];
+const KIND_NORM = { drive: [2.24, 1.56], warm: [1.58, 1.1], link: [1.18, 1.24], loop: [1.88, 1.47], seek: [1.89, 1.28], deep: [1.68, 1.3], write: [1.52, 1.36], calm: [1.78, 1.44] };
+function kindScores(input) {
+  const ans = input.ans || {}, sc = Object.fromEntries(KINDS.map(k => [k, 0]));
+  Object.entries(KIND_FX).forEach(([q, m]) => { const ks = arr(ans[q]); ks.forEach(k => Object.entries(m[k] || {}).forEach(([t, v]) => sc[t] += v / Math.sqrt(ks.length))); });
+  const p = input.pad; if (p) { sc.drive += p.e * p.v * 1.5; sc.warm += p.v * .8; sc.calm += (1 - p.e) * p.v * 1.5; sc.deep += (1 - p.e) * (1 - p.v) * 1.5; sc.loop += p.e * (1 - p.v) * .8; }
+  if (String(input.story || "").replace(/\s/g, "").length > 80) sc.write += 1;
+  return sc;
+}
+function kindOf(input) {
+  const sc = kindScores(input), z = k => { const [m, d] = KIND_NORM[k] || [0, 1]; return (sc[k] - m) / d; };
+  return KINDS.slice().sort((a, b) => z(b) - z(a))[0];
+}
 const labels = (id, ks) => { const Q = STEPS.find(q => q.id === id); return arr(ks).map(k => (Q.opts.find(o => o.k === k) || {}).t).filter(Boolean); };
 const ROLE_PHRASE = { stay: "지금의 마음을 그대로 안아주는", lift: "한 뼘 더 밝은 쪽으로 데려가는",
   deep: "천천히 곱씹으며 정리하게 하는", fire: "새 챕터의 첫 장면처럼 앞으로 밀어주는" };
@@ -213,42 +241,7 @@ function explain(pick, P, ctx) {
 }
 
 
-/* ───────── 비슷한 한 해 매칭: 대기열의 다른 참가자와 곡을 겹쳐 2~3명이 한 곡을 함께 들어요 ─────────
- * me / other: { type, ans:{theme[],emotion[],next,storyline,prologue}, pad:{e,v} }
- * 0~1 점수. 키워드·감정 겹침이 가장 크고, 마음 좌표 거리·서사 유형·다음 챕터가 보조. */
-const jac = (a, b) => { a = arr(a); b = arr(b); if (!a.length || !b.length) return 0; const B = new Set(b), n = a.filter(x => B.has(x)).length; return n / (a.length + b.length - n); };
-function similarity(me, o) {
-  const A = me.ans || {}, B = o.ans || {};
-  const kw = jac(A.theme, B.theme), em = jac(A.emotion, B.emotion);
-  const pd = me.pad && o.pad ? Math.max(0, 1 - Math.hypot(me.pad.e - o.pad.e, me.pad.v - o.pad.v) / .6) : .4;
-  const ty = me.type && me.type === o.type ? 1 : 0;
-  const nx = A.next && A.next === B.next ? 1 : 0, sl = A.storyline && A.storyline === B.storyline ? 1 : 0;
-  return .3 * kw + .25 * em + .2 * pd + .12 * ty + .08 * nx + .05 * sl;
-}
-/* 함께 겹친 키워드·감정 (화면 문구용) */
-function sharedLabels(me, o) {
-  const A = me.ans || {}, B = o.ans || {}, inter = (a, b) => arr(a).filter(x => arr(b).includes(x));
-  return { theme: labels("theme", inter(A.theme, B.theme)), emotion: labels("emotion", inter(A.emotion, B.emotion)) };
-}
-/* rows: 대기 중(queued) 참가자들 { id, nickname, song_title, artist, spotify_uri, type, ans, pad }
- * 같은 곡끼리 그룹 → 정원(max, 기본 3) 미만이고 평균 유사도가 기준(min) 이상인 그룹 중 최고점 */
-function findMatch(me, rows, opts) {
-  opts = opts || {}; const max = opts.max || 3, min = opts.min != null ? opts.min : .45;
-  const groups = new Map();
-  (rows || []).forEach(r => { if (!r || !r.song_title) return; const k = norm(r.song_title) + "|" + norm(r.artist);
-    if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
-  let best = null;
-  for (const members of groups.values()) {
-    if (members.length >= max) continue;
-    const sims = members.map(r => similarity(me, r)), score = sims.reduce((a, b) => a + b, 0) / sims.length;
-    if (score >= min && (!best || score > best.score)) best = { score, members, sims };
-  }
-  if (!best) return null;
-  const top = best.members[best.sims.indexOf(Math.max(...best.sims))];
-  return { score: best.score, members: best.members, song: { title: top.song_title, artist: top.artist, uri: top.spotify_uri || "" }, shared: sharedLabels(me, top) };
-}
-
-const Engine = { STEPS, QUESTIONS, ALL_QUESTIONS, GENRE_TAGS, songTags, labels, NEED_THEME, setGenreBoost: b => GENRE_BOOST = b, THEMES, LEX, profile, scoreSong, recommend, explain, countHits, similarity, sharedLabels, findMatch };
+const Engine = { KINDS, KIND_NORM, kindScores, kindOf, STEPS, QUESTIONS, ALL_QUESTIONS, GENRE_TAGS, songTags, labels, NEED_THEME, setGenreBoost: b => GENRE_BOOST = b, THEMES, LEX, profile, scoreSong, recommend, explain, countHits };
 if (typeof module !== "undefined" && module.exports) module.exports = Engine;
 if (root) root.NarrativeEngine = Engine;
 })(typeof window !== "undefined" ? window : null);

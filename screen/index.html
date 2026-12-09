@@ -179,6 +179,7 @@ function groupsOf(rows) {
 }
 function sharedKw(g) {
   const E = window.NarrativeEngine; if (!E || g.length < 2) return [];
+  const own = g.map(r => r.answers && r.answers.match && r.answers.match.shared).find(x => x && x.length); if (own) return own.slice(0, 3);
   const inter = id => g.map(r => (r.answers || {})[id] || []).reduce((a, b) => a.filter(x => [].concat(b).includes(x)));
   try { return [...E.labels("theme", inter("theme")), ...E.labels("emotion", inter("emotion"))].slice(0, 3); } catch { return []; }
 }
@@ -325,6 +326,8 @@ async function loadQueue() {
     const queued = a.data.filter(r => r.status === "queued" && r.id !== current?.id);
     // 재생 중인 곡에 늦게 합류한 사람도 함께 재생된 것으로 묶음
     if (current) { const ck = skey(current); queued.filter(r => skey(r) === ck && !curGroup.some(x => x.id === r.id)).forEach(r => { curGroup.push(r); showGroup(true); }); }
+    // 재생 중에 '내년의 나'를 적으면 화면 문구도 바꿔요
+    const fresh = current && a.data.find(r => r.id === current.id); if (fresh && (fresh.message || "") !== (current.message || "")) { current.message = fresh.message; showNow(current, cachedArt(current)); }
     queue = groupsOf(queued);
     dbPlaying = a.data.find(r => r.status === "playing") || null;
     if (!b.error) hist = b.data;
@@ -355,7 +358,7 @@ function fillRow(li, r, tx) {
   tx.replaceChildren(h("div", "t", r.song_title));
   if (g.length > 1) {
     const w = h("div", "with"); w.innerHTML = `<span class="avs">${g.map(x => avHTML(x.nickname)).join("")}</span>`;
-    w.append(`${names(g)} · 비슷한 한 해를 보낸 ${g.length}명`); tx.append(h("div", "a", r.artist), w);
+    w.append(`${names(g)} · 같은 취향을 가진 ${g.length}명`); tx.append(h("div", "a", r.artist), w);
   } else {
     tx.append(h("div", "a", [r.artist, r.nickname].filter(Boolean).join(" · ")));
     if (r.message) tx.append(h("div", "m", "“" + r.message + "”"));
@@ -376,7 +379,7 @@ function paint() {
     } else if (el._i !== i) { el.style.setProperty("--i", i); }
     if (el._n !== (r.members || [r]).length) {   // 누군가 이 곡에 합류 → 프로필이 겹쳐 들어옴
       el._r = r; fillRow(el, r, el._tx); el.classList.remove("joined"); void el.offsetWidth; el.classList.add("joined");
-      const m = r.members[r.members.length - 1]; toastText(`${m.nickname || "누군가"}님이 비슷한 한 해를 보낸 사람과 같은 노래로 합류했어요`);
+      const m = r.members[r.members.length - 1]; toastText(`${m.nickname || "누군가"}님이 같은 취향을 가진 사람과 같은 노래로 합류했어요`);
     }
     el._i = i;
   });
@@ -444,7 +447,7 @@ if (DEMO) window.__screen = {
 /* ── Now Playing 렌더 (크로스페이드) ── */
 let nowKey = "", ambIdx = 0;
 function showNow(row, art) {
-  const k = row ? row.id + "|" + (art || "") : "idle";
+  const k = row ? row.id + "|" + (art || "") + "|" + (row.message || "") : "idle";
   if (k === nowKey) return;
   const sameRow = row && nowKey.split("|")[0] === String(row.id); nowKey = k;
   setArt(row, art);
@@ -477,8 +480,8 @@ function showGroup(anim) {
   box.classList.remove("plain");
   $("#tgAv").innerHTML = g.map(r => avHTML(r.nickname)).join("");
   const kw = sharedKw(g);
-  $("#tgLabel").innerHTML = `함께한 노래<span>비슷한 한 해를 보낸 ${g.length}명</span>`;
-  $("#msgText").textContent = kw.length ? `‘${kw.join("’ ‘")}’의 한 해를 보낸 사람들` : "비슷한 마음의 좌표에서 만난 사람들";
+  $("#tgLabel").innerHTML = `함께한 노래<span>같은 취향을 가진 ${g.length}명</span>`;
+  $("#msgText").textContent = kw.length ? `‘${kw.join("’ ‘")}’ 취향이 통한 사람들` : "같은 노래로 이어진 사람들";
   $("#msgMeta").textContent = names(g) + " — 서로 인사해 보세요";
   const tg = $("#tg"); tg.classList.remove("go"); void tg.offsetWidth; tg.classList.add("go");
 }

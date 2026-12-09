@@ -7,6 +7,8 @@ window.NARRATIVE_CONFIG = {
   SPOTIFY_CLIENT_ID: "9ca8c98fe0d84ddaae6c2e34419954e3",
   SPOTIFY_REDIRECT: location.origin + "/screen/",   // 운영: https://www.imby.team/screen/
   SITE_URL: "https://www.imby.team/",
-  MATCH_MIN: 0.4,   // 비슷한 한 해 매칭 기준(0~1). 낮출수록 더 자주 곡이 겹쳐 재생 시간이 줄어요
+  /* 같은 취향을 가진 사람과 한 곡 묶기 (비교와 규칙은 Supabase 의 narrative_match)
+   *   대기 0곡, 또는 대기 1곡 + 지금 곡이 절반쯤 지남 → 새 곡 (아주 닮았을 때만 묶음)
+   *   대기 2곡~ → 어지간히 다르지 않으면 묶음 / 5곡~ → 무조건 묶음 / 6곡~ 4명, 9곡~ 5명까지 */
   MATCH_MAX: 3,     // 한 곡을 함께 듣는 최대 인원
 };

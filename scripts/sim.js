@@ -68,3 +68,12 @@ for (const [name, p] of Object.entries(PERSONAS)) {
   console.log(`  ${name} [role ${P.need}] tgt v${P.tgt.v.toFixed(2)} e${P.tgt.e.toFixed(2)} d${P.depth.toFixed(2)} → songs v${(sv / 200).toFixed(2)} e${(se / 200).toFixed(2)} d${(sd / 200).toFixed(2)}\n    ${top}`);
   console.log("    why:", E.explain(E.recommend(P, SONGS, { deterministic: true }).pick, P, { nick: "test" }));
 }
+
+/* 여덟 유형: 유형별 점수의 평균·편차(engine.js 의 KIND_NORM 에 넣는 값)와 분포 (목표: 각 8~17%) */
+const runs = Array.from({ length: 20000 }, () => ({ ans: randomAns(), pad: padR(), story: randomStory() }));
+const norm = Object.fromEntries(E.KINDS.map(k => { const v = runs.map(r => E.kindScores(r)[k]), m = v.reduce((a, b) => a + b, 0) / v.length;
+  return [k, [+m.toFixed(2), +Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length).toFixed(2)]]; }));
+console.log("\nKIND_NORM =", JSON.stringify(norm));
+const dist = {}; runs.forEach(r => { const k = E.kindOf(r); dist[k] = (dist[k] || 0) + 1; });
+console.log("kinds:", E.KINDS.map(k => `${k} ${pct(dist[k] || 0, runs.length)}`).join(" · "));
+console.log("personas:", Object.entries(PERSONAS).map(([n, p]) => `${n} → ${E.kindOf(p)}`).join("\n          "));

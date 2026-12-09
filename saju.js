@@ -125,7 +125,26 @@ function summary(r) {
   ].join("\n");
 }
 
-const Saju = { calc, summary, tenGod, sunLon, STEM, BRANCH };
+/* 별자리: 태양·달 황경(Meeus 간이식, 달 오차 약 0.3°)과 2026~2027년 목성·토성의 자리
+ * 목성: 게자리 → 2026-06-30 사자자리 → 2027-07-26 처녀자리 / 토성: 2026-02-14부터 양자리 */
+const SIGN = ["양자리", "황소자리", "쌍둥이자리", "게자리", "사자자리", "처녀자리", "천칭자리", "전갈자리", "사수자리", "염소자리", "물병자리", "물고기자리"];
+const HOUSE = ["나 자신과 새 출발", "돈과 내가 아끼는 가치", "배움과 말, 가까운 사람", "집과 뿌리, 마음의 안식처", "창작과 사랑, 즐거움", "일하는 방식과 생활 리듬", "파트너와 일대일 관계", "깊은 변화와 함께 나누는 것", "먼 곳과 공부, 넓은 시야", "일과 사회적 자리", "친구와 모임, 앞으로의 계획", "쉼과 정리, 내면"];
+function moonLon(jd) {
+  const T = (jd - 2451545) / 36525, s = x => Math.sin(rad(x));
+  const D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T, N = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T;
+  return mod(218.3164477 + 481267.88123421 * T + 6.288774 * s(N) + 1.274027 * s(2 * D - N) + .658314 * s(2 * D) + .213618 * s(2 * N) - .185116 * s(M) - .114332 * s(2 * F)
+    + .058793 * s(2 * D - 2 * N) + .057066 * s(2 * D - M - N) + .053322 * s(2 * D + N) + .045758 * s(2 * D - M) - .040923 * s(M - N) - .03472 * s(D) - .030383 * s(M + N), 360);
+}
+function sky(b) {
+  if (!b || !+b.y || !+b.m || !+b.d) return null;
+  const know = b.h != null && b.h !== "", at = h => jdUT(+b.y, +b.m, +b.d, h - 9 - (know && inDST(+b.y, +b.m, +b.d) ? 1 : 0)), h = know ? +b.h + (+b.mi || 0) / 60 : 12;
+  const sg = x => Math.floor(x / 30), sun = sg(sunLon(at(h))), moon = know || sg(moonLon(at(0))) === sg(moonLon(at(24))) ? sg(moonLon(at(h))) : null;   // 시각을 모르고 달이 자리를 옮긴 날이면 말하지 않아요
+  const house = p => HOUSE[mod(p - sun, 12)];
+  return { sun: SIGN[sun], moon: moon == null ? null : SIGN[moon], jup26a: house(3), jup26b: house(4), jup27b: house(5), saturn: house(0) };
+}
+const skyText = k => !k ? "" : `태양 ${k.sun}${k.moon ? `, 달 ${k.moon}` : ""} / 2026년 상반기 목성: ${k.jup26a}의 자리 / 2026년 7월~2027년 7월 목성: ${k.jup26b}의 자리 / 2027년 8월부터 목성: ${k.jup27b}의 자리 / 2026~2027년 토성(과제와 단련): ${k.saturn}의 자리`;
+
+const Saju = { sky, skyText, moonLon, calc, summary, tenGod, sunLon, STEM, BRANCH };
 if (typeof module !== "undefined" && module.exports) module.exports = Saju;
 if (root) root.Saju = Saju;
 })(typeof window !== "undefined" ? window : null);

@@ -60,3 +60,10 @@ end $$;
 grant execute on function claim_next(text), finish_song(text, bigint, boolean) to anon;
 
 alter publication supabase_realtime add table narrative_queue;
+
+-- 2026-12-10 추가 (마이그레이션 narrative_match_people_update, 원문은 Supabase 마이그레이션 기록)
+--   설문 답은 narrative_private 에만 있고 anon 은 읽을 수 없어요. 아래 함수가 서버 안에서 비교해 겹친 것만 돌려줘요.
+--   narrative_match(p_ans, p_token, p_max) : 같은 취향인 대기 그룹. 대기 곡 수에 따라 기준과 인원이 달라져요 (규칙은 config.js MATCH_MAX 설명, 마이그레이션 narrative_match_by_queue_length)
+--   narrative_people(p_ans, p_token, p_title, p_artist)    : 최근 12시간 참가자 중 닮은 3명
+--   narrative_update(p_id, p_key, p_message, p_type, p_story, p_answers) : 노래를 올린 뒤 쓴 답 덧붙이기 (p_key 는 올릴 때 answers.key 로 보낸 값)
+--   narrative_split_private : answers 중 match(겹친 키워드)만 공개 표에 남겨요

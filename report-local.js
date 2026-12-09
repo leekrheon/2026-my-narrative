@@ -4,22 +4,39 @@
  */
 (function (root) {
 const has = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 ? (c % 28 ? a : b) : b; };
-const sec = ms => Math.max(1, Math.round(ms / 1000));
 
 /* 고르는 패턴: 남과 비교하지 않고, 본인의 평소 속도와 비교해요 */
 const Q_NAME = { prologue: "올해를 시작할 때의 나", storyline: "올해의 흐름", theme: "올해의 키워드", emotion: "자주 찾아온 감정", next: "새해에 쓰고 싶은 이야기", pad: "지금 마음의 위치", genre: "음악 취향" };
+/* 선택지가 많은 질문은 원래 오래 걸리니, 질문마다 무게를 나눠 공평하게 비교해요 */
+const Q_LOAD = { prologue: 1.2, storyline: 1, theme: 1.6, emotion: 1.5, next: 1, pad: .9, genre: 1.5 };
 function pattern(track) {
   const ids = Object.keys(Q_NAME).filter(k => track && track[k] && track[k].ms > 300);
   if (ids.length < 3) return null;
-  const by = ids.slice().sort((a, b) => track[a].ms - track[b].ms), med = track[by[Math.floor(by.length / 2)]].ms;
-  const slow = by[by.length - 1], fast = by[0], sum = f => Object.values(track).reduce((n, t) => n + (t[f] || 0), 0);
-  const changes = sum("changes"), backs = sum("backs");
-  return { med, style: med < 6000 ? "fast" : med < 13000 ? "mid" : "slow", changes, backs,
-    slow: { id: slow, name: Q_NAME[slow], s: sec(track[slow].ms) }, fast: { id: fast, name: Q_NAME[fast], s: sec(track[fast].ms) }, ratio: track[slow].ms / Math.max(1, med) };
+  const t = k => track[k].ms / Q_LOAD[k], by = ids.slice().sort((a, b) => t(a) - t(b)), med = t(by[Math.floor(by.length / 2)]);
+  const slow = by[by.length - 1], fast = by[0], sum = f => Object.values(track).reduce((n, x) => n + (x[f] || 0), 0);
+  const sure = Object.fromEntries(ids.map(k => [k, t(k) < med * .7 ? "분명함" : t(k) > med * 1.5 ? "많이 엇갈림" : "보통"]));
+  return { style: med < 6000 ? "fast" : med < 13000 ? "mid" : "slow", changes: sum("changes"), backs: sum("backs"), sure,
+    slow: { id: slow, name: Q_NAME[slow] }, fast: { id: fast, name: Q_NAME[fast] } };
 }
-function patternText(p) {   // AI 에 넘기는 요약
+/* AI 에는 숫자 없이, 미루어 알 수 있는 단서만 넘겨요. L(질문, 키) → 선택지 글 */
+function patternText(p, track, ans, L) {
   if (!p) return "";
-  return `질문 하나에 보통 ${sec(p.med)}초 / 가장 오래 고민한 질문: ${p.slow.name}(${p.slow.s}초) / 가장 빨리 고른 질문: ${p.fast.name}(${p.fast.s}초) / 답을 바꾼 횟수 ${p.changes}번 / 앞 질문으로 돌아간 횟수 ${p.backs}번 / 초와 횟수는 PACE 문단에만 쓰이는 정보이고, TIP 등 다른 항목에는 숫자 없이 성향만 반영`;
+  const out = [{ fast: "직감을 믿고 바로 정하는 편", mid: "느낌을 확인하고 정하는 편", slow: "차이를 세심하게 따져 정하는 편" }[p.style]];
+  const names = f => Object.keys(Q_NAME).filter(k => track[k] && f(track[k], k)).map(k => Q_NAME[k]).join(", ");
+  const add = (label, v) => v && out.push(`${label}: ${v}`);
+  add("이미 마음이 분명한 주제", names((t, k) => p.sure[k] === "분명함") || p.fast.name);
+  add("마음이 엇갈린 주제", names((t, k) => p.sure[k] === "많이 엇갈림") || p.slow.name);
+  Object.keys(Q_NAME).forEach(k => {
+    const t = track[k], fin = [].concat((ans || {})[k] || []), drop = [...new Set((t && t.dropped) || [])].filter(x => !fin.includes(x));
+    if (drop.length && L) add(`${Q_NAME[k]}에서 마음에 두었다가 내려놓은 말`, `${L(k, drop).map(x => `'${x}'`).join(", ")} (남긴 말 ${L(k, fin).map(x => `'${x}'`).join(", ")})`);
+  });
+  add("첫 마음이 오기까지 시간이 필요했던 주제", names(t => t.first > 4000 && t.first > t.ms * .7));
+  add("정하고 나서도 다시 확인한 주제", names(t => t.last && t.ms - t.last > 5000));
+  add("다시 돌아가 본 주제", names(t => t.backs > 0));
+  const T = { untold: "올해 이야기", future: "1년 뒤 바라는 모습", thanks: "고마운 사람", first: "처음 해 본 일", place: "자주 머문 곳" };
+  add("썼다가 고쳐 쓴 글", Object.keys(T).filter(k => track[k] && track[k].erased > 6).map(k => T[k]).join(", "));
+  if (out.some(x => x.includes("내려놓은 말"))) out.push("내려놓은 말은 글에 인용하지 않고, 떠올렸거나 쓰려 했다고도 하지 않으며, 그 뒤의 마음만 생활 속 모습으로 풀어 쓰기");
+  return out.join(" / ");
 }
 
 const SELF = {
@@ -31,18 +48,28 @@ const SELF = {
   rest: ["자기 리듬을 아는 사람", "당신은 조용해 보이지만 생각까지 조용한 사람은 아니에요. 사람들과 잘 어울리다가도 혼자만의 시간이 있어야 다시 채워져요. 남들의 속도에 맞추려다 지친 경험이 있어서, 이제는 나에게 맞는 속도가 무엇인지 조금씩 알아가고 있어요. 눈에 띄는 변화가 없어도 당신 안에서는 중심이 단단해지고 있어요."],
 };
 const PACE = {
-  fast: ["마음이 먼저 아는 사람", "망설이기보다 먼저 떠오른 답을 믿는 편이에요. 이미 여러 번 생각해 둔 주제일수록 손이 빨리 움직여요. 다만 빠르게 고른 뒤 '그게 최선이었나' 하고 혼자 되짚어 볼 때가 있을 거예요."],
-  mid: ["느낌과 생각을 함께 쓰는 사람", "첫 느낌을 알아챈 다음, 그것이 정말 내 마음인지 한 번 더 확인하고 골랐어요. 급하게 정하지도, 끝없이 미루지도 않는 균형이 있어요. 중요한 일일수록 마음속 기준이 분명해져야 움직이는 편이에요."],
-  slow: ["쉽게 답하지 않는 사람", "비슷해 보이는 말 사이의 차이를 가볍게 넘기지 않았어요. 결정이 느린 게 아니라, 나중에 후회하지 않을 답을 찾는 편이에요. 그래서 한번 정한 일은 쉽게 놓지 않아요."],
+  fast: ["마음이 먼저 아는 사람", "망설이기보다 먼저 떠오른 답을 믿는 편이에요. 이미 여러 번 생각해 둔 일이라서 그래요. 다만 정하고 난 뒤 '그게 최선이었나' 하고 혼자 되짚어 볼 때가 있을 거예요."],
+  mid: ["느낌과 생각을 함께 쓰는 사람", "첫 느낌을 알아챈 다음, 그것이 정말 내 마음인지 한 번 더 확인하는 편이에요. 급하게 정하지도, 끝없이 미루지도 않는 균형이 있어요. 중요한 일일수록 마음속 기준이 분명해져야 움직이는 편이에요."],
+  slow: ["쉽게 답하지 않는 사람", "비슷해 보이는 말 사이의 차이를 가볍게 넘기지 않는 편이에요. 결정이 느린 게 아니라, 나중에 후회하지 않을 답을 찾는 편이에요. 그래서 한번 정한 일은 쉽게 놓지 않아요."],
 };
+/* 오래 걸린 주제 → 아직 정리 중인 마음, 빨리 정한 주제 → 이미 분명한 마음 (시간은 말하지 않아요) */
 const SLOW_MEANING = {
-  prologue: "올해 초의 나를 한 문장으로 정하기가 쉽지 않았다는 건, 그때와 지금의 당신이 꽤 달라졌다는 신호예요.",
-  storyline: "올해가 한 가지 방향으로만 흐르지 않았다는 뜻이에요. 좋았던 장면과 버거웠던 장면이 함께 떠올랐을 거예요.",
-  theme: "버리기 아까운 단어가 많았던 한 해였어요. 고르지 않은 단어에도 당신의 올해가 남아 있을 거예요.",
-  emotion: "한 가지 감정으로 정리되지 않는 해였다는 뜻이에요. 기쁜 순간에도 다른 마음이 함께 있었을 거예요.",
-  next: "원하는 것이 없어서가 아니라, 마음이 가는 길이 하나가 아니어서 멈춘 시간이에요.",
-  pad: "지금 마음이 한 점에 가만히 있지 않다는 뜻이에요. 정리되는 중인 마음은 원래 조금씩 움직여요.",
-  genre: "그날의 기분에 따라 듣는 음악이 달라지는 사람이에요. 취향이 없는 게 아니라 결이 여러 개인 거예요.",
+  prologue: "올해 초의 당신과 지금의 당신은 꽤 달라져 있어요. 그래서 그때의 나를 한마디로 부르기가 조금 낯설 거예요.",
+  storyline: "올해는 한 가지 방향으로만 흐르지 않았어요. 좋았던 장면과 버거웠던 장면이 아직 나란히 떠오를 거예요.",
+  theme: "한 단어로 줄이기에는 아까운 것이 많은 해였어요. 입 밖에 꺼내지 않은 이야기에도 당신의 올해가 남아 있을 거예요.",
+  emotion: "기쁜 순간에도 다른 마음이 함께 있었을 거예요. 감정을 하나로 정리하지 않고 있는 그대로 두는 쪽이 당신답기도 해요.",
+  next: "원하는 것이 없는 게 아니라, 마음이 가는 길이 하나가 아니에요. 어느 쪽을 골라도 다른 한쪽이 조금 아쉬울 만큼요.",
+  pad: "지금의 마음은 아직 한자리에 가만히 있지 않아요. 정리되는 중인 마음은 원래 조금씩 움직여요.",
+  genre: "그날의 기분에 따라 곁에 두는 것이 달라지는 사람이에요. 취향이 없는 게 아니라 결이 여러 개예요.",
+};
+const FAST_MEANING = {
+  prologue: "올해를 어떤 마음으로 시작했는지는 지금도 또렷하게 기억하고 있어요.",
+  storyline: "그래도 올해가 어떤 해였는지는 이미 스스로 정리해 두었어요.",
+  theme: "그래도 올해 무엇에 마음을 썼는지는 스스로 잘 알고 있어요.",
+  emotion: "그래도 자기 감정이 무엇인지는 숨기지 않고 알아차리는 편이에요.",
+  next: "그래도 내년에 가고 싶은 방향만큼은 이미 마음속에 자리를 잡았어요.",
+  pad: "그래도 지금 내 마음이 어디쯤 있는지는 잘 알고 있어요.",
+  genre: "그래도 좋아하는 것 앞에서는 망설이지 않아요.",
 };
 const FLOW = {
   steady: "차근차근 나아간 시간이 쌓였어요. 과정이 조용해서 스스로는 작게 느꼈을 수 있지만, 일 년 전과 비교하면 거리가 꽤 멀어요.",
@@ -67,6 +94,23 @@ const GOD = {
   편인: ["안으로 깊어지는", "혼자 생각하고 배우는 시간이 힘이 되는 흐름이에요. 생각이 길어질 때는 작게라도 먼저 해 보면 길이 열려요."],
   정인: ["배우고 채워지는", "좋은 스승이나 책, 나를 아껴 주는 사람을 만나기 쉬워요. 받는 것을 미안해하지 않아도 되는 때예요."],
 };
+/* 오행으로 읽는 해의 흐름: 2026 병오년(불 위에 불), 2027 정미년(불이 흙으로 이어짐) */
+const EL_NAME = { 목: "나무(木)", 화: "불(火)", 토: "흙(土)", 금: "쇠(金)", 수: "물(水)" };
+const EL_26 = {
+  목: "불은 나무에서 타올라요. 안에 품고 있던 생각과 재능이 밖으로 드러나는 때라, 보여 준 것이 많은 만큼 쉽게 지치기도 했을 거예요.",
+  화: "불이 불을 만난 해라 의욕과 존재감이 함께 커졌어요. 속도가 붙은 만큼 한 박자 쉬어 가는 일이 과제였을 거예요.",
+  토: "불은 흙을 단단하게 길러 줘요. 배움과 도움이 안으로 들어오는 때라, 바깥의 성과보다 속이 채워진 해에 가까워요.",
+  금: "쇠는 불을 만나 모양을 얻어요. 압박과 책임이 컸던 만큼, 무뎠던 부분이 다듬어지고 쓰임이 분명해진 해예요.",
+  수: "물과 불이 마주 선 해라 움직임이 컸어요. 기회와 할 일이 한꺼번에 들어와 어디에 힘을 쓸지 고르는 일이 중요했을 거예요.",
+};
+const EL_27 = {
+  목: "나무가 뿌리내릴 땅을 만나는 흐름이라, 펼쳐 놓은 일을 현실의 결과로 바꾸기 좋아요.",
+  화: "타오르던 기운이 흙으로 옮겨 가며, 만들고 표현한 것이 오래 남는 모양을 갖추기 쉬워요.",
+  토: "같은 기운을 가진 동료가 늘어나는 흐름이라, 함께 쌓아 올리는 일에 힘이 붙어요.",
+  금: "흙은 쇠를 품어 길러요. 올해의 긴장이 풀리고, 배움과 지원이 뒤를 받쳐 주기 쉬워요.",
+  수: "흙이 물길을 잡아 주는 흐름이라, 흩어졌던 힘이 한 방향으로 모이고 맡은 자리가 또렷해져요.",
+};
+const EL_LACK = { 목: "새로 배우고 시작하는 일", 화: "마음을 밖으로 표현하는 일", 토: "매일 같은 시간을 지키는 생활", 금: "미뤄 둔 것을 정리하고 매듭짓는 일", 수: "혼자 쉬며 깊이 생각하는 시간" };
 const NATURE = { 갑: "곧게 뻗는 큰 나무", 을: "굽어도 꺾이지 않는 덩굴", 병: "모두를 비추는 한낮의 해", 정: "어둠 속에서 더 또렷한 등불", 무: "묵직하게 자리를 지키는 산", 기: "무엇이든 길러내는 밭", 경: "두드릴수록 단단해지는 원석", 신: "섬세하게 다듬어진 보석", 임: "멀리까지 흐르는 큰 강", 계: "조용히 스며드는 비" };
 const BY_TYPE = {   // 생일이 없을 때
   agency: ["정재", "정관"], communion: ["정인", "식신"], redemption: ["편관", "정인"], contamination: ["편인", "식신"], explore: ["상관", "편재"], rest: ["편인", "정재"],
@@ -85,7 +129,7 @@ const PACE_TIP = { fast: "큰 결정 앞에서는 하룻밤만 묵혀 보세요.
 function build(d) {
   const A = d.ans || {}, p = pattern(d.track), q = w => `'${w}'`, t = SELF[d.type] ? d.type : "explore";
   const kw = d.kw || [], em = d.em || [], sj = d.saju, g26 = sj ? sj.year2026.stemGod : BY_TYPE[t][0], g27 = sj ? sj.year2027.stemGod : BY_TYPE[t][1];
-  const style = p ? p.style : "mid";
+  const style = p ? p.style : "mid", el = sj && sj.dayMaster.element;
   const ch = [];
   ch.push({ title: "올해가 흘러온 길", body: `${START[A.prologue] || "저마다의 마음을 안고"} 올해를 시작했어요. ${FLOW[A.storyline] || FLOW.search}` });
   const scene = d.place && d.first ? `가장 오래 머문 곳은 ${q(d.place)}${has(d.place, "이었고", "였고")}, 처음 해본 일은 ${q(d.first)}${has(d.first, "이었어요", "였어요")}.`
@@ -97,11 +141,11 @@ function build(d) {
     local: true,
     headline: `${GOD[g26][0]} 한 해를 지나온 사람`,
     self: { title: st, body: sb + (sj ? ` 타고난 결은 ${q(NATURE[sj.dayMaster.stem])}에 가까워요. ${sj.strength === "강" ? "안에 힘이 많아서 표현하고 나눌 때 더 편안해져요." : "혼자 버티기보다 배우고 기대며 힘을 얻을 때 더 멀리 가요."}` : "") },
-    pace: p ? { title: pt, body: `이 이야기를 들려주는 동안에도 그 모습이 보였어요. 질문 하나에 보통 ${sec(p.med)}초쯤 머물렀고, ${q(p.slow.name)} 앞에서 ${p.slow.s}초로 가장 오래 멈췄어요. ${SLOW_MEANING[p.slow.id]} 반대로 ${q(p.fast.name)}${has(p.fast.name, "은", "는")} ${p.fast.s}초 만에 골랐어요. ${pb}${p.changes >= 3 ? ` 답을 ${p.changes}번 바꾼 것도, 대충 넘기지 않고 내 마음에 더 가까운 말을 찾았다는 뜻이에요.` : ""}` }
-      : { title: pt, body: "무언가를 고를 때도 당신다운 방식이 있어요. " + pb + " 익숙한 일은 빠르게 정하지만, 사람과 관련된 일 앞에서는 한 번 더 생각해요. 그 신중함이 올해 당신을 지켜 준 순간이 있었을 거예요." },
+    pace: { title: pt, body: p ? `${SLOW_MEANING[p.slow.id]} ${FAST_MEANING[p.fast.id]} ${pb}${p.changes >= 3 ? " 대충 넘기지 않고, 내 마음에 꼭 맞는 말을 찾아내려는 면도 있어요." : ""}`
+      : pb + " 익숙한 일은 빠르게 정하지만, 사람과 관련된 일 앞에서는 한 번 더 생각해요. 그 신중함이 올해 당신을 지켜 준 순간이 있었을 거예요." },
     chapters: ch,
-    y26: { title: `${GOD[g26][0]} 해`, body: `2026년은 당신에게 ${GOD[g26][0]} 해였어요. ${GOD[g26][1]} 올해 유난히 힘이 들어갔던 일이 있었다면, 이 흐름 한가운데를 지나고 있었기 때문일 거예요.${sj && sj.year2026.clashWithDay ? " 익숙한 자리가 흔들리면서 새 자리로 옮겨 가는 움직임도 있었어요." : ""} 남은 연말은 새로 벌이기보다 매듭짓는 일에 쓰면 좋아요.` },
-    y27: { title: `${GOD[g27][0]} 해`, body: `2027년은 ${GOD[g27][0]} 해가 되기 쉬워요. ${GOD[g27][1]} 상반기에는 방향을 가볍게 시험해 보고, 하반기에는 손에 잡힌 것에 집중해 보세요.${d.future ? ` ${q(d.future)}${has(d.future, "이라는", "라는")} 바람은 생각보다 가까이 있어요.` : d.nextText ? ` 당신이 고른 ${q(d.nextText)}${has(d.nextText, "과", "와")}도 잘 맞는 흐름이에요.` : ""}` },
+    y26: { title: `${GOD[g26][0]} 해`, body: `2026년 병오년은 하늘과 땅의 기운이 모두 불(火)로 이어진, 열기가 강한 해였어요. ${sj ? `${EL_NAME[el]}의 기운을 타고난 당신에게는 '${g26}', 그러니까 ${GOD[g26][0]} 기운으로 들어왔어요. ${EL_26[el]}` : `이 열기는 당신에게 ${GOD[g26][0]} 흐름으로 이어졌어요.`} ${GOD[g26][1]}${sj && sj.year2026.clashWithDay ? " 익숙한 자리가 흔들리면서 새 자리로 옮겨 가는 움직임도 있었어요." : ""} ${d.sky ? `${d.sky.sun}인 당신에게 토성은 '${d.sky.saturn}'${has(d.sky.saturn, "을", "를")} 단단히 다지라는 숙제를 건넸어요. ` : ""}불의 기운이 잦아드는 연말에는 새로 벌이기보다 매듭짓는 일이 잘 맞아요.` },
+    y27: { title: `${GOD[g27][0]} 해`, body: `2027년 정미년은 올해의 불이 흙(土)으로 스며들며 열기가 결실로 바뀌는 해예요. ${sj ? `당신에게는 '${g27}', 곧 ${GOD[g27][0]} 기운이 들어와요. ${EL_27[el]} ` : ""}${GOD[g27][1]} 불의 기운이 앞서는 상반기에는 방향을 가볍게 시험해 보고, 흙의 기운이 짙어지는 하반기에는 손에 잡힌 것에 집중해 보세요.${d.sky ? ` 여름까지는 넓혀 주는 별인 목성이 '${d.sky.jup26b}'의 자리를, 그 뒤로는 '${d.sky.jup27b}'의 자리를 지나요.` : ""}${sj && sj.lacking.length ? ` 타고난 기운 가운데 ${EL_NAME[sj.lacking[0]]}의 기운이 옅은 편이라, ${EL_LACK[sj.lacking[0]]}${has(EL_LACK[sj.lacking[0]], "이", "가")} 균형을 잡아 줘요.` : ""}${d.future ? ` ${q(d.future)}${has(d.future, "이라는", "라는")} 바람은 생각보다 가까이 있어요.` : d.nextText ? ` 당신이 고른 ${q(d.nextText)}${has(d.nextText, "과", "와")}도 잘 맞는 흐름이에요.` : ""}` },
     tips: [...(TIPS[A.next] || TIPS.free), PACE_TIP[style]].map((x, i) => ["내년을 시작하며 ", "그리고 ", "마지막으로, "][i] + x),
     closing: d.song ? `${q(d.song)} 노래가 들릴 때마다, 여기까지 잘 걸어온 올해의 당신을 떠올려 주세요.` : "여기까지 잘 걸어온 올해의 당신을 기억해 주세요.",
   };
