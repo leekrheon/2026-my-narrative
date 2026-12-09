@@ -508,6 +508,18 @@ button:focus-visible,.icon:focus-visible,.skip:focus-visible,.chip:focus-visible
 /* 주관식 */
 .tf{width:100%;border-radius:16px;background:rgba(255,255,255,.08);caret-color:#fff;transition:box-shadow .25s;scroll-margin:96px;color:#fff}
 input.tf{height:56px;padding:0 20px}
+/* 생일 · 사진 */
+.bf{display:flex;flex-direction:column;gap:8px;text-align:left}
+.bf-row{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 8px 0 20px;border-radius:16px;background:rgba(255,255,255,.08);transition:opacity .2s}
+.bf-row span{flex:none;color:rgba(255,255,255,.6)}
+.bf-row .tf{background:none;height:52px;padding:0 12px;text-align:right;width:auto;flex:1;min-width:0;color-scheme:dark}
+.bf-row.off{opacity:.35;pointer-events:none}
+.bf-unk{margin-top:8px}
+.ph-drop{display:grid;place-items:center;aspect-ratio:4/5;max-height:42vh;margin:0 auto;border-radius:16px;overflow:hidden;cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);background:rgba(255,255,255,.04)}
+.ph-drop.has{box-shadow:none}
+.ph-drop img{width:100%;height:100%;object-fit:cover}
+.ph-empty{color:rgba(255,255,255,.6)}
 textarea.tf{height:30vh;min-height:148px;padding:16px;resize:none;display:block}
 .tf:focus{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)!important}
 .tf::placeholder{color:rgba(255,255,255,.32)}
@@ -519,7 +531,7 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 /* 연말결산 */
 .slide[data-kind="recap"]{padding:0!important;justify-content:flex-start;align-items:stretch;text-align:left}
 .recap-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding:calc(env(safe-area-inset-top) + 64px) 24px calc(env(safe-area-inset-bottom) + 104px)}
+  padding:calc(env(safe-area-inset-top) + 64px) 24px calc(env(safe-area-inset-bottom) + 176px)}
 .recap{max-width:432px;margin:0 auto;border-radius:16px;background:#0d0d0e;border:1.5px solid rgba(255,255,255,.12);padding:32px 24px}   /* 이미지 저장(html2canvas) 호환: inset 그림자 대신 border */
 .rc-sec{padding-top:24px;margin-top:24px;border-top:1px solid rgba(255,255,255,.12)}
 .rc-l{color:rgba(255,255,255,.6);margin-bottom:8px}
@@ -534,6 +546,8 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .rc-in{opacity:0}
 .slide.active .rc-in{animation:rv2 .7s var(--out) var(--d,0s) both}
 .recap-cta{z-index:3}
+.recap-cta::before{content:"";position:absolute;left:-24px;right:-24px;top:-40px;bottom:calc(-24px - env(safe-area-inset-bottom) - var(--kb,0px));z-index:-1;
+  background:linear-gradient(180deg,rgba(0,0,0,0),#000 40px);pointer-events:none}
 .pill[hidden]{display:none!important}
 /* 비슷한 한 해 매칭: 겹치는 프로필 */
 .av-stack{display:flex;justify-content:center;margin:8px 0 28px;height:88px}
@@ -550,6 +564,40 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .m-chips span{padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);font-size:15px}
 .card .with{font-size:14px;line-height:1.5;color:rgba(255,255,255,.75);margin:12px 0}
 .rc-with{display:flex;align-items:center;gap:12px}.rc-with .av{width:44px;height:44px;font-size:17px;box-shadow:0 0 0 2px #0d0d0e}.rc-with .av+.av{margin-left:-14px}
+/* 오늘 이야기해 볼 만한 사람 */
+.pp{display:flex;flex-direction:column;gap:12px}
+.pp-c{border-radius:16px;background:rgba(255,255,255,.06);padding:16px}
+.pp-h{display:flex;align-items:center;gap:12px}
+.pp-h .av{width:44px;height:44px;font-size:17px;box-shadow:none}
+.pp-n{flex:1;min-width:0}
+.pp-n b{display:block;color:#fff;font-weight:600}
+.pp-n span{display:block;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-tag{flex:none;height:28px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;background:#fff;color:#000;font-size:13px!important;font-weight:600}
+.pp-q{margin-top:12px;color:rgba(255,255,255,.8);word-break:keep-all}
+.pp-f{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;height:44px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none}
+.pp-f.off{background:transparent;color:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
+/* AI 리포트 */
+/* 유형 카드 */
+.ty{margin:24px 0 8px;padding:28px 20px;border-radius:16px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1.5px solid rgba(255,255,255,.14)}
+.ty .k{color:rgba(255,255,255,.5)}
+.ty .nm{margin-top:8px;font-size:30px!important;font-weight:700!important;line-height:1.3!important;color:#fff;word-break:keep-all}
+.ty .ln{margin-top:8px;color:rgba(255,255,255,.75);word-break:keep-all}
+.ty .rc-chips{justify-content:center;margin-top:16px}
+.ty .pair{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);word-break:keep-all}
+.ty .pair b{color:#fff;font-weight:600}
+.rc-lead{margin-top:16px;color:#fff;font-size:20px!important;font-weight:600!important;line-height:1.45!important;letter-spacing:-.03em;word-break:keep-all}
+.rc-ch{display:grid;grid-template-columns:28px 1fr;column-gap:8px}
+.rc-ch .n{color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums}
+.rc-ch .t{color:#fff;font-weight:600}
+.rc-ch .b,.rc-body{grid-column:2;margin-top:6px;color:rgba(255,255,255,.75);word-break:keep-all}
+.rc-body{grid-column:auto;margin-top:0}
+.rc-ch+.rc-ch{margin-top:24px}
+.rc-close{color:#fff;word-break:keep-all}
+.rc-wait{display:flex;flex-direction:column;gap:10px}
+.rc-wait p{color:rgba(255,255,255,.6)}
+.rc-wait i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:shim 1.4s linear infinite}
+.rc-wait i:nth-child(3){width:86%}.rc-wait i:nth-child(4){width:64%}
+@keyframes shim{to{background-position:-200% 0}}
 .recap-cap .rc-in{opacity:1!important;animation:none!important;transform:none!important}
 </style>
 </head>
@@ -674,6 +722,7 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 
 <script src="songs.js"></script>
 <script src="engine.js"></script>
+<script src="saju.js"></script>
 <script src="chrome.js"></script>
 <script>
 /* ───────────── 질문 · 분석 사전은 engine.js 에 (scripts/sim.js 와 공유) ───────────── */
@@ -686,10 +735,22 @@ const TYPES = {
   explore:      { name: "탐색 서사",   desc: "답보다 질문이 많았던 한 해. 경험을 열린 태도로 탐색하는 서사는 장기적인 자아 성숙과 연결돼요." },
   rest:         { name: "쉼표 서사",   desc: "속도를 늦추고 숨을 고른 한 해. 쉬어가는 장도 이야기의 리듬을 만드는 중요한 부분이에요." },
 };
+/* 나의 2026 유형 (MBTI 결과처럼 한눈에): 마음의 온도 × 서사 유형 = 24가지 */
+const PERSONA = {
+  agency: { name: "개척자", line: "길이 없으면 만들어 걸어간 사람", tr: ["실행력", "결단", "추진력"] },
+  communion: { name: "연결자", line: "결국 사람으로 한 해를 채운 사람", tr: ["다정함", "공감", "곁을 지키는 힘"] },
+  redemption: { name: "다시 일어선 주인공", line: "넘어진 자리에서 다음 장면을 만든 사람", tr: ["회복력", "의미 찾기", "버티는 힘"] },
+  contamination: { name: "진행 중인 작가", line: "아직 쓰는 중인 이야기를 끝까지 붙든 사람", tr: ["솔직함", "깊이", "용기 있는 기록"] },
+  explore: { name: "탐험가", line: "답보다 질문을 더 많이 모은 사람", tr: ["호기심", "유연함", "새로운 시선"] },
+  rest: { name: "쉼표 수집가", line: "속도 대신 리듬을 고른 사람", tr: ["여유", "균형", "단단한 일상"] },
+};
+const PAIR = { agency: "communion", communion: "agency", redemption: "contamination", contamination: "redemption", explore: "rest", rest: "explore" };
+const MOOD_PREFIX = (v, e) => v >= .5 ? (e >= .5 ? "설레는" : "따뜻한") : (e >= .5 ? "뜨거운" : "고요한");
+const personaOf = (t, v, e) => `${MOOD_PREFIX(v, e)} ${PERSONA[t].name}`;
 const THEME_LABEL = { agency: "주체성", communion: "연결", redemption: "구원", contamination: "상처", explore: "탐색", rest: "쉼" };
 
 /* ───────────── 상태 / 슬라이드 ───────────── */
-const S = { nick: "", story: "", future: "", ans: {}, pad: null, result: null };
+const S = { nick: "", story: "", future: "", ans: {}, pad: null, result: null, extra: {}, birth: null, photo: null };
 const $ = s => document.querySelector(s);
 const stage = $("#stage");
 const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
@@ -746,11 +807,54 @@ function textSlide(Q, scene) {
     const n = Math.min(Q.max, f.value.length); c.textContent = `${n} / ${Q.max}자`; c.classList.toggle("full", n >= Q.max);
     if (nick) { S.nick = cleanLine(f.value, Q.max); btn.disabled = !S.nick; }
     else if (Q.id === "future") S.future = cleanLine(f.value, Q.max);
-    else S.story = f.value.slice(0, Q.max);
+    else if (Q.id === "untold") S.story = f.value.slice(0, Q.max);
+    else S.extra[Q.id] = Q.at ? f.value.replace(/[@\s]/g, "").slice(0, Q.max) : cleanLine(f.value, Q.max);
   };
   if (!area) f.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); f.blur(); if (!btn.disabled) btn.click(); } };
   f.onfocus = () => setTimeout(() => f.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
   btn.onclick = () => { if (btn.disabled) return; f.blur(); next(); };
+  return el;
+}
+/* 생일: 날짜 + (선택) 시간 — 리포트에만 쓰여요 */
+function birthSlide(Q, scene) {
+  const el = document.createElement("section");
+  el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = "text"; el.dataset.q = Q.id;
+  el.innerHTML = head(Q) + `<div class="rv bf" style="--d:.24s">
+      <label class="bf-row"><span>태어난 날</span><input class="tf" id="bDate" type="date" min="1930-01-01" max="2025-12-31" value=""></label>
+      <label class="bf-row" id="bTimeRow"><span>태어난 시간</span><input class="tf" id="bTime" type="time" value=""></label>
+      <button type="button" class="opt bf-unk" id="bUnknown" aria-pressed="false">시간은 잘 몰라요</button>
+    </div>${Q.note ? `<p class="tf-note rv" style="--d:.32s">${Q.note}</p>` : ""}` + ctaHTML(false);
+  const d = el.querySelector("#bDate"), t = el.querySelector("#bTime"), unk = el.querySelector("#bUnknown"), btn = el.querySelector(".qnext");
+  const sync = () => {
+    const [y, m, dd] = (d.value || "").split("-").map(Number), [h, mi] = (t.value || "").split(":").map(Number);
+    const noTime = unk.getAttribute("aria-pressed") === "true";
+    S.birth = y ? { y, m, d: dd, h: !noTime && t.value ? h : null, mi: !noTime && t.value ? mi : null } : null;
+    btn.textContent = S.birth ? "계속" : "건너뛰기";
+    el.querySelector("#bTimeRow").classList.toggle("off", noTime);
+  };
+  d.oninput = d.onchange = t.oninput = t.onchange = sync;
+  unk.onclick = () => { const on = unk.getAttribute("aria-pressed") !== "true"; unk.setAttribute("aria-pressed", on); unk.classList.toggle("sel", on); if (on) t.value = ""; sync(); };
+  btn.onclick = () => next(); sync();
+  return el;
+}
+/* 사진 한 장: 기기에서 1024px JPEG 로 줄여 리포트 요청에만 실어 보내요 (저장 X) */
+function photoSlide(Q, scene) {
+  const el = document.createElement("section");
+  el.className = "slide"; el.dataset.scene = scene; el.dataset.kind = "text"; el.dataset.q = Q.id;
+  el.innerHTML = head(Q) + `<div class="rv" style="--d:.24s"><label class="ph-drop" id="phDrop">
+      <input type="file" accept="image/*" id="phIn" hidden><span class="ph-empty">사진 고르기</span><img alt="" id="phImg" hidden></label></div>` + ctaHTML(false);
+  const inp = el.querySelector("#phIn"), img = el.querySelector("#phImg"), btn = el.querySelector(".qnext"), drop = el.querySelector("#phDrop");
+  btn.textContent = "건너뛰기";
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f), k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      S.photo = cv.toDataURL("image/jpeg", .82); img.src = S.photo; img.hidden = false; drop.classList.add("has"); btn.textContent = "계속";
+    } catch (e) { console.warn("photo", e); S.photo = null; }
+  };
+  btn.onclick = () => next();
   return el;
 }
 /* 감정 지도: 가로 = 차분한 ↔ 두근대는(에너지), 세로 = 가벼운(위) ↔ 무거운(아래) */
@@ -767,7 +871,8 @@ const loadSlide = stage.querySelector('[data-kind="load"]');
 const SCN = ["q", "q2"];
 ENG.STEPS.forEach((Q, i) => {
   const sc = Q.type === "text" || Q.type === "nick" ? "write" : SCN[i % 2];
-  stage.insertBefore(Q.opts ? qSlide(Q, sc) : Q.type === "pad" ? padSlideEl(Q, sc) : textSlide(Q, sc), loadSlide);
+  stage.insertBefore(Q.opts ? qSlide(Q, sc) : Q.type === "pad" ? padSlideEl(Q, sc) : Q.type === "birth" ? birthSlide(Q, sc)
+    : Q.type === "photo" ? photoSlide(Q, sc) : textSlide(Q, sc), loadSlide);
 });
 const slides = [...stage.children];
 let cur = 0, lock = false;
@@ -922,6 +1027,81 @@ function render() {
   $("#ostXY").textContent = `${R.v.toFixed(2)} · ${R.e.toFixed(2)}`;
   renderMatch();
   renderRecap();
+  startReport();
+  watchPeople();
+}
+/* ───────────── 오늘 이야기해 볼 만한 사람: 오늘 참여한 사람 중 가장 닮은 3명 (같은 노래면 맨 위) ───────────── */
+let PEOPLE = [], peopleT = 0;
+const STARTERS = {
+  theme: { challenge: "올해 가장 큰 도전이 뭐였는지", growth: "올해 가장 많이 자랐다고 느낀 순간", love: "올해 가장 사랑했던 것", parting: "올해 보내 준 것", bond: "올해 새로 생긴 인연",
+    achieve: "올해 이룬 것 중 가장 뿌듯한 것", wander: "올해 헤맸던 길", recover: "무엇으로 다시 힘을 얻었는지", discover: "올해 새로 발견한 것", rest: "올해 제일 좋았던 쉼",
+    change: "올해 가장 크게 바뀐 것", courage: "올해 용기 냈던 순간" },
+  next: { wider: "내년에 가 보고 싶은 곳", self: "내년에 나를 위해 해 주고 싶은 것", dream: "오래 꿈꿔 온 것", people: "내년에 더 자주 보고 싶은 사람", ease: "되찾고 싶은 여유", free: "내년에 그냥 해 보고 싶은 것" },
+};
+function starter(me, o) {
+  const A = me.ans || {}, B = o.ans || {};
+  const t = [].concat(A.theme || []).find(k => [].concat(B.theme || []).includes(k));
+  if (t) return `둘 다 '${L("theme", [t])[0]}'의 한 해였어요. ${STARTERS.theme[t]} 물어보세요`;
+  if (A.next && A.next === B.next) return `둘 다 같은 다음 챕터를 골랐어요. ${STARTERS.next[A.next]} 이야기해 보세요`;
+  const e = [].concat(A.emotion || []).find(k => [].concat(B.emotion || []).includes(k));
+  if (e) return `둘 다 '${L("emotion", [e])[0]}'이 자주 찾아온 한 해였어요. 언제 그랬는지 물어보세요`;
+  return "마음의 좌표가 가까운 사람이에요. 올해 가장 기억에 남는 장면을 물어보세요";
+}
+async function loadPeople() {
+  try {
+    const c = await client(); if (!c || !S.result) return;
+    const since = new Date(Date.now() - 12 * 3600e3).toISOString();
+    const { data } = await c.from(window.NARRATIVE_CONFIG.TABLE).select("id,nickname,song_title,artist,narrative_type,answers,created_at")
+      .gte("created_at", since).order("id", { ascending: false }).limit(300);
+    if (!data) return;
+    const mine = new Set(JSON.parse(localStorage.getItem("narrative_sent") || "[]"));
+    const me = { type: S.result.type, ans: S.ans, pad: S.pad }, key = r => (r.song_title + "|" + r.artist).toLowerCase();
+    const myKey = key({ song_title: S.result.song.title, artist: S.result.song.artist });
+    PEOPLE = data.filter(r => !mine.has(r.id) && r.answers)
+      .map(r => { const a = r.answers; const o = { type: a.type || TYPE_BY_NAME[r.narrative_type], ans: a, pad: a.pad };
+        return { r, same: key(r) === myKey, score: ENG.similarity(me, o) + (key(r) === myKey ? 1 : 0), hint: starter(me, o) }; })
+      .sort((a, b) => b.score - a.score).slice(0, 3);
+    const box = $("#peopleBox"); if (box) box.innerHTML = peopleHTML();
+  } catch (e) { console.warn("people", e); }
+}
+function peopleHTML() {
+  if (!PEOPLE.length) return "";
+  const card = p => { const r = p.r, ig = (r.answers.insta || "").replace(/[^\w.]/g, "");
+    return `<div class="pp-c"><div class="pp-h">${avHTML(r.nickname)}<div class="pp-n"><b>${esc(r.nickname)}</b><span>${ig ? "@" + esc(ig) : esc(r.narrative_type || "")}</span></div>${p.same ? `<span class="pp-tag">같은 노래</span>` : ""}</div>
+      <p class="pp-q">${esc(p.hint)}</p>
+      ${ig ? `<a class="pp-f" href="https://instagram.com/${ig}" target="_blank" rel="noopener">맞팔할까요?</a>` : `<span class="pp-f off">현장에서 닉네임으로 찾아보세요</span>`}</div>`; };
+  return `<section class="rc-sec"><p class="rc-l">오늘 이야기해 볼 만한 사람</p><div class="pp">${PEOPLE.map(card).join("")}</div></section>`;
+}
+function watchPeople() { loadPeople(); clearInterval(peopleT); peopleT = setInterval(loadPeople, 30000); }
+
+/* ───────────── AI 리포트 (Supabase Edge Function → OpenRouter). 실패해도 조용히 기본 결산만 보여줘요 ───────────── */
+let reportReq = null;
+function startReport() {
+  if (reportReq) return; S.report = null;
+  const C = window.NARRATIVE_CONFIG, R = S.result, a = S.ans;
+  if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || C.SUPABASE_ANON_KEY === "__FILL__") return;
+  let saju = ""; try { saju = S.birth ? window.Saju.summary(window.Saju.calc(S.birth)) : ""; } catch (e) { console.warn("saju", e); }
+  const body = { nick: S.nick, type: TYPES[R.type].name, prologue: L("prologue", a.prologue)[0], storyline: L("storyline", a.storyline)[0],
+    keywords: L("theme", a.theme), emotions: L("emotion", a.emotion), next: L("next", a.next)[0], mood: moodName(R.v, R.e),
+    story: S.story, future: S.future, place: S.extra.place, first: S.extra.first, thanks: S.extra.thanks, insta: S.extra.insta,
+    photo: S.photo, song: { title: R.song.title, artist: R.song.artist }, with: R.match ? R.match.members.map(r => r.nickname) : [], saju };
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 110000);
+  S.reportState = "wait";
+  reportReq = fetch(C.SUPABASE_URL + "/functions/v1/narrative-report", { method: "POST", signal: ctl.signal,
+    headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, body: JSON.stringify(body) })
+    .then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(j => { S.report = j && j.chapters && j.chapters.length ? j : null; S.reportState = S.report ? "done" : "none"; renderRecap(); });
+}
+function reportHTML(D) {
+  if (S.reportState === "wait") return `<section class="rc-sec rc-in" ${D()}><div class="rc-wait"><p>${esc(S.nick)}님의 이야기를 쓰고 있어요</p><i></i><i></i><i></i></div></section>`;
+  const r = S.report; if (!r) return "";
+  const t = x => esc(String(x || ""));
+  const ch = (r.chapters || []).slice(0, 3).map((c, i) => `<div class="rc-ch"><span class="n">0${i + 1}</span><span class="t">${t(c.title)}</span><p class="b">${t(c.body)}</p></div>`).join("");
+  const blk = (label, o) => o && o.body ? `<section class="rc-sec rc-in" ${D()}><p class="rc-l">${label}</p><p class="rc-v" style="font-weight:600">${t(o.title)}</p><p class="rc-body" style="margin-top:6px">${t(o.body)}</p></section>` : "";
+  return `<section class="rc-sec rc-in" ${D()}><p class="rc-l">올해의 이야기</p>${ch}</section>
+    ${blk("타고난 결", r.nature)}
+    ${blk("2027을 향해", r.next)}
+    ${(r.words || []).length ? `<section class="rc-sec rc-in" ${D()}><p class="rc-l">올해를 남기는 세 단어</p><div class="rc-chips">${r.words.slice(0, 3).map(w => `<span class="rc-chip">${t(w)}</span>`).join("")}</div></section>` : ""}`;
 }
 /* 프로필 원: 닉네임 첫 글자 + 닉네임 해시 색 (사진 없이 겹치는 효과) */
 const avColor = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return `hsl(${h % 360} 70% 78%)`; };
@@ -945,6 +1125,12 @@ function renderRecap() {
   const pv = S.pad || { v: R.v, e: R.e };
   $("#recapCard").innerHTML = `<p class="eb rc-in" style="--d:.05s">2026 MY NARRATIVE</p>
     <h2 class="h rc-in" style="--d:.1s">${esc(S.nick)}님의<br>2026 연말결산</h2>
+    <div class="ty rc-in" style="--d:.12s"><p class="k">나의 2026 유형</p><p class="nm">${personaOf(R.type, R.v, R.e)}</p><p class="ln">${PERSONA[R.type].line}</p>
+      <div class="rc-chips">${PERSONA[R.type].tr.map(t => `<span class="rc-chip">${t}</span>`).join("")}</div>
+      <p class="pair">오늘 꼭 만나 보면 좋은 유형 <b>${PERSONA[PAIR[R.type]].name}</b></p></div>
+    ${S.report && S.report.headline ? `<p class="rc-lead rc-in" style="--d:.14s">${esc(S.report.headline)}</p>` : ""}
+    <div id="peopleBox">${peopleHTML()}</div>
+    ${reportHTML(D)}
     ${sec("올해의 시작", one(L("prologue", a.prologue)[0]))}
     ${sec("올해의 흐름", one(L("storyline", a.storyline)[0]))}
     ${sec("키워드", chips(L("theme", a.theme)))}
@@ -956,7 +1142,8 @@ function renderRecap() {
     ${sec("올해의 OST", `<p class="rc-song">${esc(s.title)}</p><p class="rc-art">${esc(s.artist)}</p><p class="rc-why">${esc(R.why || "")}</p>`)}
     ${R.match ? sec("비슷한 한 해를 보낸 사람", `<div class="rc-with">${avHTML(S.nick, true)}${R.match.members.map(r => avHTML(r.nickname)).join("")}<p class="rc-v">${esc(withNames(R.match))}과 함께 들은 노래</p></div>`) : ""}
     ${sec("다음 챕터", one(L("next", a.next)[0]))}
-    ${sec("내년의 나", S.future ? `<p class="rc-q">“${esc(S.future)}”</p>` : "")}`;
+    ${sec("내년의 나", S.future ? `<p class="rc-q">“${esc(S.future)}”</p>` : "")}
+    ${S.report && S.report.closing ? `<section class="rc-sec rc-in" ${D()}><p class="rc-close">${esc(S.report.closing)}</p></section>` : ""}`;
 }
 let h2c = null;
 const loadH2C = () => h2c || (h2c = new Promise((res, rej) => { const sc = document.createElement("script");
@@ -998,7 +1185,9 @@ function storyCanvas() {
   const X = 96; let y = 300;
   text("2026 MY NARRATIVE", X, y, F(600, 34), "rgba(255,255,255,.5)"); y += 96;
   text(`${S.nick}님의`, X, y, F(700, 76), "#fff"); y += 96;
-  text(`2026은 ${T.name}`, X, y, F(700, 76), "#fff"); y += 110;
+  text(`2026은 ${T.name}`, X, y, F(700, 76), "#fff"); y += 96;
+  text(`나의 2026 유형 · ${personaOf(R.type, R.v, R.e)}`, X, y, F(600, 44), "rgba(255,255,255,.85)"); y += 84;
+  if (S.report && S.report.headline) { y += wrap(S.report.headline, X, y - 20, W - 2 * X, 58, F(500, 42), "rgba(255,255,255,.8)", 2) + 20; }
   const kw = L("theme", a.theme), em = L("emotion", a.emotion);
   if (kw.length) { text("키워드", X, y, F(500, 34), "rgba(255,255,255,.5)"); y = chips(kw, X, y + 24) + 56; }
   if (em.length) { text("가장 자주 찾아온 감정", X, y, F(500, 34), "rgba(255,255,255,.5)"); y = chips(em, X, y + 24) + 64; }
@@ -1101,7 +1290,7 @@ $("#submitBtn").onclick = async () => {
   const R = S.result;
   const row = { nickname: S.nick.slice(0, 20), song_title: R.song.title, artist: R.song.artist, spotify_uri: R.song.uri || null,
     narrative_type: TYPES[R.type].name, valence: +R.v.toFixed(3), energy: +R.e.toFixed(3),
-    answers: { ...S.ans, pad: S.pad && { e: +S.pad.e.toFixed(3), v: +S.pad.v.toFixed(3) }, role: R.P.need, type: R.type,
+    answers: { ...S.ans, pad: S.pad && { e: +S.pad.e.toFixed(3), v: +S.pad.v.toFixed(3) }, role: R.P.need, type: R.type, insta: S.extra.insta || null,
       match: R.match ? { with: R.match.members.map(r => r.id), nicks: R.match.members.map(r => r.nickname), score: +R.match.score.toFixed(2) } : null }, story: S.story.trim() || null,
     device_token: deviceToken(), status: "queued", message: cleanLine(S.future, 60) || null };
   try {

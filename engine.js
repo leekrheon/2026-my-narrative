@@ -73,6 +73,14 @@ const STEPS = [
   { id: "untold", type: "text", eb: "UNTOLD STORY", q: "아직 들려주지 못한<br>당신의 이야기가 있나요?",
     sub: "앞선 질문에 담지 못한 올해의 이야기를 자유롭게 남겨주세요. 기억에 남는 장면, 사람, 사건, 감정 등 무엇이든 좋습니다.",
     ph: "당신만의 이야기를 들려주세요.", max: 600, note: "행사장 화면에 공개되지 않는 답변" },
+  { id: "place", type: "text", line: 1, eb: "SCENE", q: "올해 가장 자주<br>머물렀던 곳은<br>어디인가요?",
+    sub: "동네, 카페, 사무실, 도시 어디든 좋아요.", ph: "예) 합정동 단골 카페", max: 40 },
+  { id: "first", type: "text", line: 1, eb: "FIRST TIME", q: "올해 처음<br>해본 일이 있나요?",
+    sub: "작은 것이어도 괜찮아요. 처음은 늘 이야기가 되니까요.", ph: "예) 혼자 떠난 첫 해외여행", max: 50 },
+  { id: "thanks", type: "text", line: 1, eb: "SUPPORTING CAST", q: "올해 가장 고마웠던<br>사람은 누구인가요?",
+    sub: "이름 대신 관계로 적어도 좋아요.", ph: "예) 늘 먼저 연락해 준 대학 동기", max: 40 },
+  { id: "photo", type: "photo", eb: "STILL CUT", q: "올해를 담은<br>사진 한 장을<br>골라주세요",
+    sub: "가장 오래 들여다본 사진이면 좋아요. 리포트를 쓰는 데만 쓰이고 저장되지 않아요." },
   { id: "pad", type: "pad", eb: "EMOTION MAP", q: "한 해의 끝에 선 지금,<br>당신의 마음은<br>어디쯤 있나요?", sub: "지금의 마음과 가장 가까운 곳에 원을 옮겨보세요." },
   { id: "genre", type: "multi", max: 3, eb: "YOUR MUSIC TASTE", q: "평소 어떤 음악을<br>즐겨 듣나요?", sub: "당신의 취향을 더해, 올해의 OST를 찾아드릴게요.", opts: [
     { k: "pop", t: "Pop" }, { k: "kpop", t: "K-Pop" }, { k: "rnb", t: "R&B" }, { k: "soul", t: "Soul" }, { k: "hiphop", t: "Hip-Hop" },
@@ -82,6 +90,11 @@ const STEPS = [
   { id: "future", type: "text", eb: "NEXT NARRATIVE", q: "내년 이맘때쯤,<br>당신이 성취해 내고<br>싶은 것은 무엇인가요?",
     sub: "거창한 목표가 아니어도 좋아요. 1년 뒤, 당신이 되어 있기를 바라는 모습을 남겨주세요.", ph: "1년 뒤의 나는…", max: 60, line: 1,
     note: "당신이 꿈꾸는 내년의 모습은 추천받은 음악과 함께 오늘의 행사장 스크린에 공개됩니다." },
+  { id: "birth", type: "birth", eb: "CHAPTER ONE", q: "당신의 이야기가<br>처음 시작된 날은<br>언제인가요?",
+    sub: "태어난 날을 알려주세요. 시간까지 알면 이야기가 더 선명해져요.", note: "리포트에만 반영되고 화면에는 공개되지 않아요." },
+  { id: "insta", type: "text", line: 1, eb: "YOUR FEED", q: "인스타그램을<br>쓰고 있나요?",
+    sub: "오늘 비슷한 한 해를 보낸 사람과 연결해 드리고, 공개 게시물 속 올해의 장면도 리포트에 담아볼게요.", ph: "@아이디", max: 30, at: 1,
+    note: "오늘 연결된 사람들에게 아이디가 보여요. 게시물은 리포트에만 참고하고 따로 저장하지 않아요." },
   { id: "nick", type: "nick", eb: "YOUR SIGNATURE", q: "이 이야기의 주인공을<br>어떤 이름으로 기억할까요?", sub: "행사장 스크린에 표시될 닉네임을 입력해 주세요.", ph: "닉네임", max: 10 },
 ];
 const QUESTIONS = STEPS.filter(s => s.opts && s.id !== "genre");   // 프로필에 쓰이는 선택형 문항
