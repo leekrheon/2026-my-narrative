@@ -10,6 +10,9 @@
  * - 시주: 진태양시 근사. 서울 경도(127°E)와 표준 자오선(135°E)의 차이로 30분 보정
  *         23시 이후(보정 후)는 다음 날 子時로 봄(자시 일주 교체)
  * - 1987·1988년 한국 서머타임 기간은 1시간을 빼고 계산
+ * - 십성 분포: 일간을 뺀 글자(천간 + 지지 본기). 겉에 없고 지장간에만 있으면 '속에 품은' 것으로 봄
+ * - 직업의 바탕은 월지 십성(『자평진전』의 월령 중심 격국), 가까운 관계는 일지(배우자궁). 성별은 묻지 않아 배우자성은 쓰지 않음
+ * - 2027 정미년: 천간 丁, 지지 未(지장간 丁乙己)가 일간·원국과 맺는 십성과 합충형해, 달마다의 월건
  * - 태양 황경: Meeus, Astronomical Algorithms 25장 저정밀 식(오차 약 0.01° ≈ 15분)
  *   → 절입 시각 ±15분 안에 태어난 경우만 월주가 달라질 수 있어요.
  */
@@ -26,6 +29,8 @@ const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
 const BRANCH_YANG = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0];   // 체(體) 기준 음양
 const BRANCH_MAIN = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];    // 지지 정기(본기) 천간 — 십신 판단용 (子=癸, 午=丁, 巳=丙, 亥=壬 …)
 
+const HIDE = [[8, 9], [9, 7, 5], [4, 2, 0], [0, 1], [1, 9, 4], [4, 6, 2], [2, 5, 3], [3, 1, 5], [4, 8, 6], [6, 7], [7, 3, 4], [4, 0, 8]];   // 지장간 (여기·중기·정기)
+const GROUP = ["비겁", "식상", "재성", "관성", "인성"];
 const mod = (a, n) => ((a % n) + n) % n;
 const rad = x => x * Math.PI / 180;
 
@@ -103,12 +108,41 @@ function calc(input) {
   const Y27 = { s: 3, b: 7 };   // 2027 정미년(丁未年)
   const year2027 = { pillar: pillar(Y27.s, Y27.b), stemGod: tenGod(ds, Y27.s), branchGod: tenGod(ds, BRANCH_MAIN[Y27.b]) };
 
+  /* 십성으로 본 짜임새 */
+  const gi = o => mod(STEM_EL[o] - dEl, 5);   // 0 비겁 1 식상 2 재성 3 관성 4 인성
+  const pos = [["year", P.year], ["month", P.month], ["day", P.day], ["hour", P.hour]].filter(x => x[1]);
+  const grp = [0, 0, 0, 0, 0], inner = [0, 0, 0, 0, 0];
+  pos.forEach(([k, p]) => { if (k !== "day") grp[gi(p.s)]++; grp[gi(BRANCH_MAIN[p.b])]++; HIDE[p.b].forEach(s => inner[gi(s)]++); });
+  const monthG = gi(BRANCH_MAIN[mb]), top = [0, 1, 2, 3, 4].sort((a, b) => grp[b] - grp[a] || (b === monthG) - (a === monthG))[0];
+  const main = grp[top] >= grp[monthG] + 2 ? top : monthG;
+  /* 2027 未 와 원국 지지 */
+  const REL = { 6: "합", 1: "충", 10: "형", 0: "해", 11: "반합", 3: "반합" };
+  const ties = pos.map(([k, p]) => ({ at: k, rel: REL[p.b] })).filter(x => x.rel);
+  const stemTie = ds === 8 ? "합" : ds === 9 ? "충" : null;   // 丁壬합, 丁癸충
+  const months27 = Array.from({ length: 12 }, (_, i) => { const s = mod(8 + i, 10), b = mod(2 + i, 12); return { m: i === 11 ? 1 : i + 2, ko: STEM[s] + BRANCH[b], g: [gi(s), gi(BRANCH_MAIN[b])], god: [tenGod(ds, s), tenGod(ds, BRANCH_MAIN[b])] }; });
+  const best = gs => months27.slice(0, 11).map(x => ({ m: x.m, n: x.g.filter(g => gs.includes(g)).length + (gs[0] === x.g[1] ? .5 : 0) })).sort((a, b) => b.n - a.n || a.m - b.m).slice(0, 2).map(x => x.m).sort((a, b) => a - b);
+  const tens = { count: grp, inner, main, monthGod: tenGod(ds, BRANCH_MAIN[mb]), dayGod: tenGod(ds, BRANCH_MAIN[db]), dayG: gi(BRANCH_MAIN[db]), ties, stemTie, months27,
+    best: { job: best([3, 4]), money: best([2, 1]), love: best([1, 4]) }, season: [5, 6, 7].includes(mb) ? "여름" : [11, 0, 1].includes(mb) ? "겨울" : [2, 3, 4].includes(mb) ? "봄" : "가을" };
+
   return {
-    pillars: P, knowTime, solarYear: sy, animal: ANIMAL[yb],
+    tens, pillars: P, knowTime, solarYear: sy, animal: ANIMAL[yb],
     dayMaster: { stem: STEM[ds], hanja: STEM_H[ds], element: EL[dEl], elementH: EL_H[dEl], yang: ds % 2 === 0 },
     elements: Object.fromEntries(EL.map((e, i) => [e, cnt[i]])), dominant: EL[order[0]], lacking: lacking.map(i => EL[i]),
     strength, year2026, year2027,
   };
+}
+
+const AT = { year: "연지(바깥 인연·뿌리)", month: "월지(일터·사회)", day: "일지(가까운 관계·생활)", hour: "시지(앞으로의 계획)" };
+const ABOUT = { 합: "손잡는 관계", 충: "흔들어 옮기는 관계", 형: "다듬고 고치는 관계", 해: "서운함이 쌓이기 쉬운 관계", 반합: "힘을 보태는 관계" };
+function detail(r) {
+  const t = r.tens, c = t.count;
+  return [
+    `십성 분포(일간 제외): ${GROUP.map((g, i) => `${g} ${c[i]}${!c[i] && t.inner[i] ? "(겉에는 없고 속에 품음)" : ""}`).join(", ")}`,
+    `직업의 바탕(월지): ${t.monthGod} · 가장 뚜렷한 힘: ${GROUP[t.main]} · 가까운 관계의 자리(일지): ${t.dayGod} · 태어난 계절: ${t.season}`,
+    `2027년이 원국과 맺는 관계: ${[t.stemTie && `일간과 천간 ${t.stemTie}`, ...t.ties.map(x => `${AT[x.at]} ${x.rel}(${ABOUT[x.rel]})`)].filter(Boolean).join(", ") || "부딪히는 글자 없음"}`,
+    `2027년 달별 기운(양력, 달 초 절기부터): ${t.months27.slice(0, 11).map(x => `${x.m}월 ${x.god.join("·")}`).join(", ")}`,
+    `힘을 쓰기 좋은 달: 일 ${t.best.job.join("·")}월 / 돈 ${t.best.money.join("·")}월 / 관계 ${t.best.love.join("·")}월`,
+  ];
 }
 
 /* AI 리포트에 넘길 요약 (사람이 읽는 형태) */
@@ -122,6 +156,7 @@ function summary(r) {
     `오행 분포: ${el} · 가장 많은 기운 ${r.dominant}${r.lacking.length ? ` · 없는 기운 ${r.lacking.join(", ")}` : ""}`,
     `2026 병오년: 천간 ${r.year2026.stemGod}, 지지 ${r.year2026.branchGod}${r.year2026.clashWithDay ? ", 일지와 충(沖)" : ""}${r.year2026.sameBranchAsYear ? ", 본인 띠의 해" : ""}`,
     `2027 정미년: 천간 ${r.year2027.stemGod}, 지지 ${r.year2027.branchGod}`,
+    ...detail(r),
   ].join("\n");
 }
 
