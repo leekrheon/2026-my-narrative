@@ -20,6 +20,24 @@ const clip = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").rep
 // 모델이 문자열 안에 큰따옴표를 그대로 쓴 경우를 고쳐서 다시 읽어요
 const repair = (t: string) => t.replace(/:\s*"([\s\S]*?)"(\s*[,}\]])/g, (_m, inner, end) => ': "' + inner.replace(/(?<!\\)"/g, '\\"') + '"' + end);
 const parseJSON = (txt: string) => { const m = txt.match(/\{[\s\S]*\}/); const raw = m ? m[0] : txt; try { return JSON.parse(raw); } catch { return JSON.parse(repair(raw)); } };
+// 태그 줄 형식 → 리포트 객체 (JSON 이 섞여 와도 처리)
+function parseReport(txt: string) {
+  if (/^\s*\{/.test(txt)) { try { return parseJSON(txt); } catch { /* 태그 형식으로 계속 */ } }
+  const out: any = { chapters: [] };
+  const pair = (v: string) => { const [t, ...b] = v.split("||"); return { title: t.trim(), body: b.join("||").trim() }; };
+  for (const raw of txt.split(/\n+/)) {
+    const m = raw.trim().match(/^\[(HEADLINE|CH|NATURE|NEXT|WORDS|CLOSING)\]\s*(.*)$/);
+    if (!m) { const last = out.chapters[out.chapters.length - 1]; if (last && raw.trim() && !out.nature) last.body += " " + raw.trim(); continue; }
+    const [, tag, v] = m;
+    if (tag === "HEADLINE") out.headline = v.trim();
+    else if (tag === "CH") out.chapters.push(pair(v));
+    else if (tag === "NATURE") out.nature = pair(v);
+    else if (tag === "NEXT") out.next = pair(v);
+    else if (tag === "WORDS") out.words = v.split(/[\/,·]/).map((w) => w.trim()).filter(Boolean).slice(0, 3);
+    else if (tag === "CLOSING") out.closing = v.trim();
+  }
+  return out;
+}
 const list = (v: unknown, n = 5) => (Array.isArray(v) ? v : []).map((x) => clip(x, 30)).filter(Boolean).slice(0, n);
 
 type Post = { caption: string; date: string; place: string; image?: string };
@@ -85,28 +103,18 @@ const SYSTEM = `당신은 한 사람의 한 해를 듣고, 그 사람만을 위�
   게시물이 없으면 인스타그램 이야기를 아예 꺼내지 마세요. 정보를 '수집했다', '분석했다'는 말도 쓰지 마세요.
 - 누구에게나 맞는 말(바넘 문장)을 피하고, 이 사람의 단어와 장면을 구체적으로 다시 불러 주세요.
 - 해요체, 따뜻하지만 담백하게. 감탄사·이모지·과한 수식 금지.
-- 글 안에서 인용할 때는 큰따옴표(") 대신 작은따옴표(' ')만 쓰세요.
+- 글 안에서 인용할 때는 작은따옴표(' ')만 쓰세요.
 
-# 출력 (JSON만, 다른 말 없이)
-{
-  "headline": "이 사람의 2026을 한 줄로 (20자 안팎)",
-  "chapters": [
-    { "title": "장 제목 (12자 안팎)", "body": "2~4문장" },
-    { "title": "...", "body": "..." },
-    { "title": "...", "body": "..." }
-  ],
-  "nature": { "title": "타고난 결을 이미지로 (12자 안팎)", "body": "타고난 기질을 올해 장면과 엮어 2~3문장" },
-  "next": { "title": "2027을 향한 제목 (14자 안팎)", "body": "내년의 흐름과 이 사람이 적은 바람을 엮어 2~3문장" },
-  "words": ["올해를 요약하는 단어 3개"],
-  "closing": "OST와 함께 건네는 마지막 한 문장"
-}
+# 출력 형식 (아래 태그 줄만, 다른 말 없이. 각 항목은 한 줄로, 줄바꿈 없이)
+[HEADLINE] 이 사람의 2026을 한 줄로 (20자 안팎)
+[CH] 1장 제목 (12자 안팎) || 2~4문장
+[CH] 2장 제목 || 2~4문장
+[CH] 3장 제목 || 2~4문장
+[NATURE] 타고난 결을 이미지로 (12자 안팎) || 타고난 기질을 올해 장면과 엮어 2~3문장
+[NEXT] 2027을 향한 제목 (14자 안팎) || 내년의 흐름과 이 사람이 적은 바람을 엮어 2~3문장
+[WORDS] 단어1 / 단어2 / 단어3
+[CLOSING] OST와 함께 건네는 마지막 한 문장
 1장은 한 해의 시작과 흐름, 2장은 가장 선명한 장면(직접 쓴 글·사진·게시물·처음 해본 일·머문 곳), 3장은 곁의 사람과 마음의 변화(고마운 사람·감정·함께 들은 사람)를 다뤄요.`;
-
-const sec = { type: "object", additionalProperties: false, required: ["title", "body"], properties: { title: { type: "string" }, body: { type: "string" } } };
-const SCHEMA = {
-  type: "object", additionalProperties: false, required: ["headline", "chapters", "nature", "next", "words", "closing"],
-  properties: { headline: { type: "string" }, chapters: { type: "array", items: sec }, nature: sec, next: sec, words: { type: "array", items: { type: "string" } }, closing: { type: "string" } },
-};
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
@@ -154,14 +162,16 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": "https://www.imby.team", "X-Title": "2026 My Narrative" },
       body: JSON.stringify({
-        model: MODEL, max_tokens: 2000, temperature: .8, response_format: { type: "json_schema", json_schema: { name: "report", strict: true, schema: SCHEMA } },
+        model: MODEL, max_tokens: 2000, temperature: .8,
         messages: [{ role: "system", content: SYSTEM }, { role: "user", content: withImages ? content : [content[0]] }],
       }),
     });
     if (!res.ok) throw new Error("openrouter " + res.status + " " + (await res.text()).slice(0, 200));
     const j = await res.json();
     const txt: string = j.choices?.[0]?.message?.content || "";
-    return parseJSON(txt);
+    const out = parseReport(txt);
+    if (!out.chapters?.length) console.warn("unparsed", txt.slice(0, 300));
+    return out;
   };
   try {
     let out, last;

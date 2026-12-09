@@ -564,6 +564,16 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .m-chips span{padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);font-size:15px}
 .card .with{font-size:14px;line-height:1.5;color:rgba(255,255,255,.75);margin:12px 0}
 .rc-with{display:flex;align-items:center;gap:12px}.rc-with .av{width:44px;height:44px;font-size:17px;box-shadow:0 0 0 2px #0d0d0e}.rc-with .av+.av{margin-left:-14px}
+/* 외부 브라우저 안내 */
+#openOut{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+#openOut.on{opacity:1;pointer-events:auto}
+.oo-card{width:100%;max-width:480px;padding:28px 24px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#141414;transform:translateY(24px);transition:transform .25s}
+#openOut.on .oo-card{transform:none}
+.oo-t{color:#fff;font-size:20px!important;font-weight:700!important;line-height:1.4!important;word-break:keep-all}
+.oo-s{margin-top:12px;color:rgba(255,255,255,.6);word-break:keep-all}
+.oo-go,.oo-save{display:block;width:100%;height:52px;margin-top:12px;border:0;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.oo-go{margin-top:24px;background:#fff;color:#000}
+.oo-save{background:transparent;color:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
 /* 오늘 이야기해 볼 만한 사람 */
 .pp{display:flex;flex-direction:column;gap:12px}
 .pp-c{border-radius:16px;background:rgba(255,255,255,.06);padding:16px}
@@ -1029,6 +1039,7 @@ function render() {
   renderRecap();
   startReport();
   watchPeople();
+  setTimeout(() => prepStory().catch(() => {}), 1500);
 }
 /* ───────────── 오늘 이야기해 볼 만한 사람: 오늘 참여한 사람 중 가장 닮은 3명 (같은 노래면 맨 위) ───────────── */
 let PEOPLE = [], peopleT = 0;
@@ -1085,12 +1096,14 @@ function startReport() {
     keywords: L("theme", a.theme), emotions: L("emotion", a.emotion), next: L("next", a.next)[0], mood: moodName(R.v, R.e),
     story: S.story, future: S.future, place: S.extra.place, first: S.extra.first, thanks: S.extra.thanks, insta: S.extra.insta,
     photo: S.photo, song: { title: R.song.title, artist: R.song.artist }, with: R.match ? R.match.members.map(r => r.nickname) : [], saju };
-  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 110000);
   S.reportState = "wait";
-  reportReq = fetch(C.SUPABASE_URL + "/functions/v1/narrative-report", { method: "POST", signal: ctl.signal,
-    headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, body: JSON.stringify(body) })
-    .then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(j => { S.report = j && j.chapters && j.chapters.length ? j : null; S.reportState = S.report ? "done" : "none"; renderRecap(); });
+  const ask = (b, ms) => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), ms);
+    return fetch(C.SUPABASE_URL + "/functions/v1/narrative-report", { method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, body: JSON.stringify(b) })
+      .then(r => r.ok ? r.json() : null).catch(() => null).then(j => j && j.chapters && j.chapters.length ? j : null); };
+  // 한 번 실패하면 인스타·사진 없이 다시 써요 (사용자에겐 계속 '쓰고 있어요'만 보여요)
+  reportReq = ask(body, 140000).then(j => j || ask({ ...body, insta: "", photo: null }, 60000))
+    .then(j => { S.report = j; S.reportState = j ? "done" : "none"; renderRecap(); setTimeout(() => prepStory().catch(() => {}), 600); });
 }
 function reportHTML(D) {
   if (S.reportState === "wait") return `<section class="rc-sec rc-in" ${D()}><div class="rc-wait"><p>${esc(S.nick)}님의 이야기를 쓰고 있어요</p><i></i><i></i><i></i></div></section>`;
@@ -1211,19 +1224,65 @@ function storyCanvas() {
   text("www.imby.team", W / 2, H - 290, F(500, 34), "rgba(255,255,255,.5)", "center");
   return cv;
 }
+/* 스토리 공유: 이미지를 미리 만들어 두고, 버튼을 누른 그 순간 공유 시트를 열어요 (iOS는 탭 직후에만 공유 허용).
+   공유 시트에서 Instagram → 스토리를 누르면 이미지가 담긴 스토리 편집 화면이 바로 열려요. */
+let storyFile = null, storyKey = "";
+async function prepStory() {
+  const key = JSON.stringify([S.nick, S.result && S.result.song.title, S.report && S.report.headline, S.future, S.result && S.result.match && S.result.match.members.length]);
+  if (storyFile && storyKey === key) return storyFile;
+  try { await document.fonts.load('700 76px "Noto Sans KR"'); await document.fonts.ready; } catch (_) {}
+  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/jpeg", .92));
+  storyKey = key;
+  storyFile = new File([blob], `2026-story-${(S.nick || "me").replace(/[^\w가-힣-]/g, "")}.jpg`, { type: "image/jpeg" });
+  return storyFile;
+}
+function saveFile(file, msg) {
+  const u = URL.createObjectURL(file), el = document.createElement("a"); el.href = u; el.download = file.name;
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast(msg);
+}
 $("#storyBtn").onclick = async () => {
-  const btn = $("#storyBtn"); if (btn.disabled) return; btn.disabled = true; const label = btn.textContent; btn.textContent = "스토리 이미지 만드는 중…";
+  const btn = $("#storyBtn"); if (btn.disabled) return;
+  if (IN_APP) { showOpenOut(); return; }
+  const ready = storyFile && storyKey === JSON.stringify([S.nick, S.result && S.result.song.title, S.report && S.report.headline, S.future, S.result && S.result.match && S.result.match.members.length]);
+  const label = btn.textContent;
   try {
-    await document.fonts.load('700 76px "Noto Sans KR"'); await document.fonts.ready;
-    const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png"));
-    const name = `2026-story-${(S.nick || "me").replace(/[^\w가-힣-]/g, "")}.png`, file = new File([blob], name, { type: "image/png" });
+    let file = ready ? storyFile : null;
+    if (!file) { btn.disabled = true; btn.textContent = "스토리 이미지 만드는 중…"; file = await prepStory(); btn.disabled = false; btn.textContent = label; }
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") throw e; }
-    } else { const u = URL.createObjectURL(blob), el = document.createElement("a"); el.href = u; el.download = name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-      toast("저장했어요. 인스타 스토리에서 사진으로 올려주세요"); }
+      try { await navigator.share({ files: [file] }); }
+      catch (e) { if (e.name === "NotAllowedError") toast("한 번 더 눌러 주세요"); else if (e.name !== "AbortError") throw e; }
+    } else saveFile(file, "저장했어요. 인스타 스토리에서 사진으로 올려주세요");
   } catch (e) { console.warn("story failed", e); toast("이미지를 만들지 못했어요. 화면을 캡처해 주세요"); }
   btn.disabled = false; btn.textContent = label;
 };
+
+/* 카카오톡·인스타 등 앱 안 브라우저는 공유 시트를 막아요 → 외부 브라우저로 열기 */
+const UA = navigator.userAgent, IS_ANDROID = /Android/i.test(UA);
+const IN_APP = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|everytimeApp|DaumApps|Snapchat|Twitter|TikTok|BytedanceWebview|musical_ly/i.test(UA);
+function openOutside() {
+  const url = location.href;
+  if (/KAKAOTALK/i.test(UA)) { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url); return true; }
+  if (/Line\//i.test(UA)) { location.href = url + (url.includes("?") ? "&" : "?") + "openExternalBrowser=1"; return true; }
+  if (IS_ANDROID) { location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end"; return true; }
+  return false;
+}
+function showOpenOut() {
+  let el = $("#openOut");
+  if (!el) {
+    el = document.createElement("div"); el.id = "openOut";
+    el.innerHTML = `<div class="oo-card"><p class="oo-t">인스타 스토리로 바로 올리려면<br>${IS_ANDROID ? "Chrome" : "Safari"}에서 열어 주세요</p>
+      <p class="oo-s">${IS_ANDROID ? "오른쪽 위 ⋮ 메뉴 → '다른 브라우저로 열기'" : "오른쪽 아래(또는 위) ⋯ 메뉴 → 'Safari로 열기' / '다른 브라우저로 열기'"}를 누르면<br>공유 버튼 한 번으로 스토리에 올릴 수 있어요.</p>
+      <button class="oo-go" type="button">${IS_ANDROID ? "Chrome으로 열기" : "확인"}</button>
+      <button class="oo-save" type="button">그냥 이미지로 저장할게요</button></div>`;
+    document.body.appendChild(el);
+    el.onclick = e => { if (e.target === el) el.classList.remove("on"); };
+    el.querySelector(".oo-go").onclick = () => { if (!(IS_ANDROID && openOutside())) el.classList.remove("on"); };
+    el.querySelector(".oo-save").onclick = async () => { el.classList.remove("on"); saveFile(await prepStory(), "저장했어요. 인스타 스토리에서 사진으로 올려주세요"); };
+  }
+  requestAnimationFrame(() => el.classList.add("on"));
+}
+// 카카오톡에서 처음 들어오면 설문 시작 전에 바로 외부 브라우저로 넘겨요 (답변이 날아가지 않게 첫 화면에서만)
+if (/KAKAOTALK/i.test(UA) && !sessionStorage.getItem("oo_tried")) { sessionStorage.setItem("oo_tried", "1"); openOutside(); }
 
 const LOAD_MSGS = ["문장 속 감정 단어를 세고 있어요", "서사의 테마를 분류하고 있어요", "마음의 좌표를 찍고 있어요", "OST를 고르고 있어요"];
 function runLoad() {
