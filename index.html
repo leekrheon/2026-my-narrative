@@ -596,15 +596,8 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .ty .pair{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);word-break:keep-all}
 .ty .pair b{color:#fff;font-weight:600}
 .rc-lead{margin-top:16px;color:#fff;font-size:20px!important;font-weight:600!important;line-height:1.45!important;letter-spacing:-.03em;word-break:keep-all}
-.rc-ch{display:grid;grid-template-columns:28px 1fr;column-gap:8px}
-.rc-ch .n{color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums}
-.rc-ch .t{color:#fff;font-weight:600}
-.rc-ch .b,.rc-body{grid-column:2;margin-top:6px;color:rgba(255,255,255,.75);word-break:keep-all}
-.rc-body{grid-column:auto;margin-top:8px}
+.rc-body{margin-top:14px;color:rgba(255,255,255,.8);line-height:1.75!important;word-break:keep-all}
 .rc-t{color:#fff;font-size:20px!important;font-weight:700!important;line-height:1.4!important;letter-spacing:-.03em;word-break:keep-all}
-.rc-ch .b.solo{margin-top:0}
-.rc-ch+.rc-ch{margin-top:24px}
-.rc-close{color:#fff;word-break:keep-all}
 .rc-more{display:block;width:100%;height:48px;margin-top:24px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .rc-more[hidden],.recap-cap .rc-more{display:none}
 .rc-wait{display:flex;flex-direction:column;gap:10px}
@@ -1158,18 +1151,56 @@ $("#recapCard").addEventListener("click", e => {
 function reportHTML(D) {
   if (S.reportState === "wait") return `<section class="rc-sec rc-in" ${D()}><div class="rc-wait"><p>${esc(S.nick)}님의 이야기를 쓰고 있어요</p><i></i><i></i><i></i></div></section>`;
   const r = S.report; if (!r) return "";
-  const t = x => esc(String(x || "")), box = (label, inner) => `<section class="rc-sec rc-in" ${D()}><p class="rc-l">${label}</p>${inner}</section>`;
-  const blk = (label, o) => o && o.body ? box(label, `<p class="rc-t">${t(o.title)}</p><p class="rc-body">${t(o.body)}</p>`) : "";
-  const ch = (arr) => arr.map((c, i) => `<div class="rc-ch"><span class="n">0${i + 1}</span>${c.title ? `<span class="t">${t(c.title)}</span><p class="b">${t(c.body)}</p>` : `<p class="b solo">${t(c)}</p>`}</div>`).join("");
+  const p = (cls, x) => x ? `<p class="${cls} tw">${esc(String(x))}</p>` : "";
+  const chap = (n, label, title, ...ps) => `<section class="rc-sec rc-in" ${D()}><p class="rc-l">${n}장. ${label}</p>${p("rc-t", title)}${ps.map(x => p("rc-body", x)).join("")}</section>`;
   return `<button class="rc-more rc-in" ${D()} id="feedBtn" type="button" ${S.reportNext ? "" : "hidden"}>${moreLabel()}</button>
-    ${blk("당신이라는 사람", r.self)}
-    ${blk("고르는 순간에 드러난 마음", r.pace)}
-    ${box("당신이 보낸 올해", ch(r.chapters.slice(0, 3)))}
-    ${blk("올해의 운세", r.y26)}
-    ${blk("내년의 운세", r.y27)}
-    ${box("내년을 더 좋게 만드는 세 가지", ch(r.tips.slice(0, 3)))}
-    ${box("올해를 남기는 세 단어", `<div class="rc-chips">${r.words.slice(0, 3).map(w => `<span class="rc-chip">${t(w)}</span>`).join("")}</div>`)}`;
+    ${chap(1, "당신이라는 사람", r.self.title, r.self.body, r.pace.body)}
+    ${chap(2, "당신이 지나온 올해", r.chapters[0].title, ...r.chapters.slice(0, 3).map(c => c.body))}
+    ${chap(3, "올해의 운세", r.y26.title, r.y26.body)}
+    ${chap(4, "내년의 운세", r.y27.title, r.y27.body)}
+    ${chap(5, "내년의 당신에게", "더 좋은 2027을 위해", r.tips.slice(0, 3).join(" "), r.closing)}`;
 }
+/* 타이핑: 글자 자리를 먼저 잡아 두고(투명) 한 글자씩 켜요 → 줄이 밀리지 않아요. 끝 글자들은 서서히 진해져요.
+ * 화면에 들어온 문단부터 순서대로 치고, 지나친 문단은 바로 완성해요. 글을 누르면 보이는 만큼 바로 다 보여줘요. */
+const TYPE_CPS = 75, TYPE_EDGE = 10, typed = new Map(); let typeRun = 0, typeQ = [];
+const typeEnd = q => { q.el.textContent = q.text; q.n = q.len; typed.set(q.text, q.len); };
+const typeAll = () => { typeQ.forEach(typeEnd); typeQ = []; };
+function typePaint(q) {
+  const n = Math.floor(q.n), on = Math.max(0, n - TYPE_EDGE);
+  q.k[0].textContent = q.ch.slice(0, on).join("");
+  for (let i = 0; i < TYPE_EDGE; i++) { const at = on + i; q.k[i + 1].textContent = q.ch[at] || ""; q.k[i + 1].style.opacity = at < n ? Math.min(1, (q.n - at) / TYPE_EDGE) : 0; }
+  q.k[TYPE_EDGE + 1].textContent = q.ch.slice(on + TYPE_EDGE).join("");
+}
+function startTyping() {
+  const run = ++typeRun, box = $("#recapScroll"); typeQ = [];
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  $("#recapCard").querySelectorAll(".tw").forEach(el => {
+    const text = el.textContent, ch = [...text], n = typed.get(text) || 0; if (n >= ch.length) return;
+    const q = { el, text, ch, n, len: ch.length, k: [] }; el.textContent = "";
+    for (let i = 0; i < TYPE_EDGE + 2; i++) { const sp = document.createElement("span"); if (i > TYPE_EDGE) sp.style.opacity = 0; el.appendChild(sp); q.k.push(sp); }
+    typePaint(q); typeQ.push(q);
+  });
+  let last = 0, hold = 0;
+  const tick = now => {
+    if (run !== typeRun || !typeQ.length) return;
+    if (slides[cur].id !== "recapSlide") { last = 0; return setTimeout(() => requestAnimationFrame(tick), 200); }
+    if (!last) hold = now + 700;   // 카드가 나타난 다음 시작
+    const dt = Math.min(50, last ? now - last : 0), v = box.getBoundingClientRect(); last = now;
+    while (typeQ.length && typeQ[0].el.getBoundingClientRect().bottom < v.top) typeEnd(typeQ.shift());
+    const q = typeQ[0];
+    if (q && now >= hold && q.el.getBoundingClientRect().top < v.bottom - 100) {
+      const before = Math.floor(q.n); q.n += dt * TYPE_CPS / 1000;
+      const cut = q.ch.slice(before, Math.floor(q.n)).some(c => c === "." || c === "?"); if (cut) hold = now + 110;   // 문장 끝에서 한 숨
+      if (q.n >= q.len + TYPE_EDGE) { typeEnd(q); typeQ.shift(); hold = now + 160; } else { typePaint(q); typed.set(q.text, Math.min(q.n, q.len - 1)); }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+$("#recapCard").addEventListener("click", e => {
+  if (!e.target.closest(".tw")) return; const b = $("#recapScroll").getBoundingClientRect().bottom;
+  while (typeQ.length && typeQ[0].el.getBoundingClientRect().top < b) typeEnd(typeQ.shift());
+});
 /* 프로필 원: 닉네임 첫 글자 + 닉네임 해시 색 (사진 없이 겹치는 효과) */
 const avColor = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return `hsl(${h % 360} 70% 78%)`; };
 const avHTML = (nick, me) => `<span class="av${me ? " me" : ""}" style="--avc:${avColor(nick)}">${esc([...String(nick || "?")][0])}</span>`;
@@ -1209,8 +1240,8 @@ function renderRecap() {
     ${sec("올해의 OST", `<p class="rc-song">${esc(s.title)}</p><p class="rc-art">${esc(s.artist)}</p><p class="rc-why">${esc(R.why || "")}</p>`)}
     ${R.match ? sec("비슷한 한 해를 보낸 사람", `<div class="rc-with">${avHTML(S.nick, true)}${R.match.members.map(r => avHTML(r.nickname)).join("")}<p class="rc-v">${esc(withNames(R.match))}과 함께 들은 노래</p></div>`) : ""}
     ${sec("다음 챕터", one(L("next", a.next)[0]))}
-    ${sec("내년의 나", S.future ? `<p class="rc-q">“${esc(S.future)}”</p>` : "")}
-    ${S.report && S.report.closing ? `<section class="rc-sec rc-in" ${D()}><p class="rc-close">${esc(S.report.closing)}</p></section>` : ""}`;
+    ${sec("내년의 나", S.future ? `<p class="rc-q">“${esc(S.future)}”</p>` : "")}`;
+  startTyping();
 }
 let h2c = null;
 const loadH2C = () => h2c || (h2c = new Promise((res, rej) => { const sc = document.createElement("script");
@@ -1220,7 +1251,7 @@ $("#saveBtn").onclick = async () => {
   const card = $("#recapCard");
   try {
     const [render] = await Promise.all([loadH2C(), document.fonts.ready]);
-    card.classList.add("recap-cap");
+    typeAll(); card.classList.add("recap-cap");
     const cv = await render(card, { backgroundColor: "#000", scale: Math.min(3, Math.max(2, devicePixelRatio || 1)), useCORS: true, logging: false });
     card.classList.remove("recap-cap");
     const blob = await new Promise(r => cv.toBlob(r, "image/png"));

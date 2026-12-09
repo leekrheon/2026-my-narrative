@@ -19,7 +19,7 @@ function pattern(track) {
 }
 function patternText(p) {   // AI 에 넘기는 요약
   if (!p) return "";
-  return `질문 하나에 보통 ${sec(p.med)}초 / 가장 오래 고민한 질문: ${p.slow.name}(${p.slow.s}초) / 가장 빨리 고른 질문: ${p.fast.name}(${p.fast.s}초) / 답을 바꾼 횟수 ${p.changes}번 / 앞 질문으로 돌아간 횟수 ${p.backs}번`;
+  return `질문 하나에 보통 ${sec(p.med)}초 / 가장 오래 고민한 질문: ${p.slow.name}(${p.slow.s}초) / 가장 빨리 고른 질문: ${p.fast.name}(${p.fast.s}초) / 답을 바꾼 횟수 ${p.changes}번 / 앞 질문으로 돌아간 횟수 ${p.backs}번 / 초와 횟수는 PACE 문단에만 쓰이는 정보이고, TIP 등 다른 항목에는 숫자 없이 성향만 반영`;
 }
 
 const SELF = {
@@ -97,13 +97,12 @@ function build(d) {
     local: true,
     headline: `${GOD[g26][0]} 한 해를 지나온 사람`,
     self: { title: st, body: sb + (sj ? ` 타고난 결은 ${q(NATURE[sj.dayMaster.stem])}에 가까워요. ${sj.strength === "강" ? "안에 힘이 많아서 표현하고 나눌 때 더 편안해져요." : "혼자 버티기보다 배우고 기대며 힘을 얻을 때 더 멀리 가요."}` : "") },
-    pace: p ? { title: pt, body: `질문 하나에 보통 ${sec(p.med)}초쯤 머물렀고, ${q(p.slow.name)} 앞에서 ${p.slow.s}초로 가장 오래 멈췄어요. ${SLOW_MEANING[p.slow.id]} 반대로 ${q(p.fast.name)}${has(p.fast.name, "은", "는")} ${p.fast.s}초 만에 골랐어요. ${pb}${p.changes >= 3 ? ` 답을 ${p.changes}번 바꾼 것도, 대충 넘기지 않고 내 마음에 더 가까운 말을 찾았다는 뜻이에요.` : ""}` }
-      : { title: pt, body: pb + " 익숙한 일은 빠르게 정하지만, 사람과 관련된 일 앞에서는 한 번 더 생각해요. 그 신중함이 올해 당신을 지켜 준 순간이 있었을 거예요." },
+    pace: p ? { title: pt, body: `이 이야기를 들려주는 동안에도 그 모습이 보였어요. 질문 하나에 보통 ${sec(p.med)}초쯤 머물렀고, ${q(p.slow.name)} 앞에서 ${p.slow.s}초로 가장 오래 멈췄어요. ${SLOW_MEANING[p.slow.id]} 반대로 ${q(p.fast.name)}${has(p.fast.name, "은", "는")} ${p.fast.s}초 만에 골랐어요. ${pb}${p.changes >= 3 ? ` 답을 ${p.changes}번 바꾼 것도, 대충 넘기지 않고 내 마음에 더 가까운 말을 찾았다는 뜻이에요.` : ""}` }
+      : { title: pt, body: "무언가를 고를 때도 당신다운 방식이 있어요. " + pb + " 익숙한 일은 빠르게 정하지만, 사람과 관련된 일 앞에서는 한 번 더 생각해요. 그 신중함이 올해 당신을 지켜 준 순간이 있었을 거예요." },
     chapters: ch,
     y26: { title: `${GOD[g26][0]} 해`, body: `2026년은 당신에게 ${GOD[g26][0]} 해였어요. ${GOD[g26][1]} 올해 유난히 힘이 들어갔던 일이 있었다면, 이 흐름 한가운데를 지나고 있었기 때문일 거예요.${sj && sj.year2026.clashWithDay ? " 익숙한 자리가 흔들리면서 새 자리로 옮겨 가는 움직임도 있었어요." : ""} 남은 연말은 새로 벌이기보다 매듭짓는 일에 쓰면 좋아요.` },
     y27: { title: `${GOD[g27][0]} 해`, body: `2027년은 ${GOD[g27][0]} 해가 되기 쉬워요. ${GOD[g27][1]} 상반기에는 방향을 가볍게 시험해 보고, 하반기에는 손에 잡힌 것에 집중해 보세요.${d.future ? ` ${q(d.future)}${has(d.future, "이라는", "라는")} 바람은 생각보다 가까이 있어요.` : d.nextText ? ` 당신이 고른 ${q(d.nextText)}${has(d.nextText, "과", "와")}도 잘 맞는 흐름이에요.` : ""}` },
-    tips: [...(TIPS[A.next] || TIPS.free), PACE_TIP[style]],
-    words: [...kw, ...em, "다시", "한 걸음", "나답게"].slice(0, 3),
+    tips: [...(TIPS[A.next] || TIPS.free), PACE_TIP[style]].map((x, i) => ["내년을 시작하며 ", "그리고 ", "마지막으로, "][i] + x),
     closing: d.song ? `${q(d.song)} 노래가 들릴 때마다, 여기까지 잘 걸어온 올해의 당신을 떠올려 주세요.` : "여기까지 잘 걸어온 올해의 당신을 기억해 주세요.",
   };
 }
@@ -114,7 +113,6 @@ function merge(ai, loc) {
   ["self", "pace", "y26", "y27"].forEach(k => { if (ok(ai[k])) out[k] = ai[k]; });
   out.chapters = loc.chapters.map((c, i) => ok((ai.chapters || [])[i]) ? ai.chapters[i] : c);
   out.tips = loc.tips.map((c, i) => (ai.tips || [])[i] || c);
-  if ((ai.words || []).length === 3) out.words = ai.words;
   if (ai.headline) out.headline = ai.headline; if (ai.closing) out.closing = ai.closing;
   return out;
 }

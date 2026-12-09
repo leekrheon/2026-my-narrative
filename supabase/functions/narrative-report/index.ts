@@ -2,7 +2,7 @@
 // 항목이 일부만 와도 브라우저가 report-local.js 글로 빈칸을 채워요.
 // POST { nick, type, keywords[], emotions[], prologue, storyline, next, mood, story, future, place, first, thanks,
 //        insta, photo(dataURL), song:{title,artist}, with[], saju(요약 텍스트), pattern(응답 패턴 요약) }
-// → { headline, self, pace, chapters[3], y26, y27, tips[3], words[3], closing }
+// → { headline, self, pace, chapters[3], y26, y27, tips[3], closing }
 //
 // 글쓰기 순서: OpenRouter → Claude API → (둘 다 안 되면 502) 브라우저의 report-local.js
 // Secrets: OPENROUTER_API_KEY, ANTHROPIC_API_KEY (예비), APIFY_TOKEN (선택), OPENROUTER_MODEL (선택)
@@ -29,13 +29,12 @@ function parseReport(txt: string) {
   let open: any = null;   // 줄이 나뉘어 와도 앞 항목에 이어 붙여요
   for (const raw of txt.split("\n")) {
     const line = raw.trim(); if (!line) continue;
-    const m = line.match(/^\**\[(HEADLINE|SELF|PACE|CH|Y26|Y27|TIP|WORDS|CLOSING)\]\**\s*(.*)$/);
+    const m = line.match(/^\**\[(HEADLINE|SELF|PACE|CH|Y26|Y27|TIP|CLOSING)\]\**\s*(.*)$/);
     if (!m) { if (open) open.body = (open.body + " " + line.replace(/^\|\|\s*/, "")).trim(); continue; }
     const tag = m[1], v = m[2]; open = null;
     if (tag === "HEADLINE") out.headline = v;
     else if (tag === "CLOSING") out.closing = v;
     else if (tag === "TIP") out.tips.push(v);
-    else if (tag === "WORDS") out.words = v.split(/[\/,·]/).map((w) => w.trim()).filter(Boolean).slice(0, 3);
     else { open = pair(v); if (tag === "CH") out.chapters.push(open); else out[tag.toLowerCase()] = open; }
   }
   return out;
@@ -120,19 +119,25 @@ const SYSTEM = `당신은 한 사람의 한 해를 듣고, 그 사람만을 위�
 - 해요체, '당신'으로 불러요. 따뜻하지만 담백하게. 감탄사·이모지 금지. 인용은 작은따옴표(' ')만 써요.
 - 같은 말을 여러 항목에서 되풀이하지 마세요.
 
-# 출력 형식 (아래 13줄만, 다른 말 없이. 항목마다 한 줄, 줄 안에서 줄바꿈 없이)
+# 줄글로 쓰는 법
+- 리포트는 다섯 장짜리 짧은 책처럼 읽혀요. 항목은 나뉘어 있어도 화면에서는 이어진 글이 되니, 앞 문단을 받아 자연스럽게 다음으로 넘어가요.
+  1장 당신이라는 사람 = SELF 다음에 PACE / 2장 지나온 올해 = CH 세 개 / 3장 = Y26 / 4장 = Y27 / 5장 내년의 당신에게 = TIP 세 개 다음에 CLOSING
+- 좋은 풀이는 이렇게 흘러요: 그 사람을 한 장면이나 이미지로 먼저 보여 주고 → 그래서 생기는 강점 → 그 강점이 지나칠 때의 모습 → 언제 힘을 쓰고 언제 쉬어 갈지.
+- 앞에 앉은 사람에게 이야기하듯 써요. 나열, 번호, 목록, 소제목, '첫째/둘째' 금지. 짧은 문장과 긴 문장을 섞고, 같은 어미를 세 번 이상 잇지 마세요.
+- 시기는 '봄이 지날 무렵', '하반기로 갈수록'처럼 구체적으로 짚되 단정하지 않아요.
+
+# 출력 형식 (아래 12줄만, 다른 말 없이. 항목마다 한 줄, 줄 안에서 줄바꿈 없이)
 [HEADLINE] 이 사람의 2026을 한 줄로 (20자 안팎, 공유하고 싶은 문장)
-[SELF] 당신이라는 사람을 한마디로 (14자 안팎) || 성격 설명 5~6문장 (220~300자)
-[PACE] 고르는 방식을 한마디로 (14자 안팎) || 응답 패턴에서 읽은 마음 4문장 (160~220자)
-[CH] 올해의 흐름 제목 (12자 안팎) || 3문장
-[CH] 가장 선명한 장면 제목 || 3문장
-[CH] 사람과 마음의 변화 제목 || 3문장
-[Y26] 올해의 운세 제목 (14자 안팎) || 올해 어떤 기운 속에 있었고 왜 그런 일들이 있었는지 4문장 (160~220자)
-[Y27] 내년의 운세 제목 (14자 안팎) || 상반기와 하반기의 흐름, 잘 풀리는 일, 조심할 습관, 적어 준 바람과의 연결 5문장 (200~280자)
-[TIP] 이 사람에게 맞는 구체적인 행동 한 문장 (언제 무엇을 할지)
-[TIP] 또 다른 행동 한 문장
-[TIP] 결정하는 방식에 맞춘 조언 한 문장
-[WORDS] 단어1 / 단어2 / 단어3
+[SELF] 1장 제목, 이 사람을 한마디로 (14자 안팎) || 성격 이야기 5~6문장 (240~320자)
+[PACE] 고르는 방식 한마디 || 앞 문단을 이어받아, 응답 패턴에서 읽은 마음 4문장 (160~220자)
+[CH] 2장 제목 (14자 안팎) || 올해의 시작과 흐름 3문장
+[CH] 장면 || 이어서 가장 선명한 장면 3문장
+[CH] 마음 || 이어서 사람과 마음의 변화 3문장
+[Y26] 3장 제목 (14자 안팎) || 올해 어떤 기운 속에 있었고 왜 그런 일들이 있었는지 5문장 (200~280자)
+[Y27] 4장 제목 (14자 안팎) || 상반기와 하반기의 흐름, 잘 풀리는 일, 조심할 습관, 적어 준 바람과의 연결 6문장 (260~340자)
+[TIP] 내년에 해 보면 좋은 구체적인 행동을 권하는 한 문장 (언제 무엇을 할지)
+[TIP] 앞 문장에 이어지는 또 다른 행동 한 문장
+[TIP] 앞 문장에 이어, 결정하는 방식에 맞춘 조언 한 문장
 [CLOSING] OST와 함께 건네는 마지막 한 문장`;
 
 Deno.serve(async (req) => {
