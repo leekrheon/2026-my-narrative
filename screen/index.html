@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <script src="../config.js"></script>
+<script src="../engine.js"></script>
 <style>
 /* 스펙: screen/DESIGN.md — 1920×1080 캔버스를 --u 로 균일 축소 */
 :root{--u:min(calc(100vh / 1080),calc(100vw / 1920));--acc:210,214,220;--ease:cubic-bezier(.2,.8,.2,1);
@@ -90,6 +91,23 @@ li.gone .ri{opacity:0}
 #gate b{font-size:18px;font-weight:600}
 #gate input{border-radius:10px;padding:12px 14px;background:rgba(255,255,255,.08)}
 #gate .btn{background:#fff;color:#111}
+/* ── 함께한 노래: 겹치는 프로필 ── */
+.avs{display:flex;align-items:center}
+.av{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#111;background:var(--avc,#ddd);box-shadow:0 0 0 calc(var(--u)*4) #0b0b0c}
+.ri .avs .av{width:calc(var(--u)*34);height:calc(var(--u)*34);font-size:max(11px,calc(var(--u)*15));box-shadow:0 0 0 calc(var(--u)*2.5) #151618}
+.ri .avs .av+.av{margin-left:calc(var(--u)*-10)}
+.ri .with{display:flex;align-items:center;gap:calc(var(--u)*10);font-size:max(11px,calc(var(--u)*14));color:var(--w60);white-space:nowrap}
+li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
+@keyframes join{from{transform:translateX(calc(var(--u)*40)) scale(.6);opacity:0}to{transform:none;opacity:1}}
+#tg{display:none;align-items:center;gap:calc(var(--u)*20);margin-bottom:calc(var(--u)*20)}
+.msg.together #tg{display:flex}
+#tg .av{width:calc(var(--u)*72);height:calc(var(--u)*72);font-size:calc(var(--u)*28)}
+#tg .av+.av{margin-left:calc(var(--u)*-22)}
+#tg.go .av{animation:merge 1.2s var(--ease) both}
+#tg.go .av:nth-child(1){--fx:calc(var(--u)*-90)}#tg.go .av:nth-child(2){--fx:0px;animation-delay:.08s}#tg.go .av:nth-child(3){--fx:calc(var(--u)*90);animation-delay:.16s}
+@keyframes merge{0%{opacity:0;transform:translateX(var(--fx)) scale(.7)}45%{opacity:1;transform:translateX(calc(var(--fx) * .4)) scale(1.05)}100%{opacity:1;transform:none}}
+#tgLabel{font-size:max(12px,calc(var(--u)*18));font-weight:600;line-height:1.3}
+#tgLabel span{display:block;margin-top:calc(var(--u)*4);font-weight:400;color:var(--w50);font-size:max(12px,calc(var(--u)*16))}
 .fly{position:fixed;z-index:20;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;transition-delay:0s!important}}
 </style>
@@ -107,7 +125,7 @@ li.gone .ri{opacity:0}
       <div class="prog"><div class="bar"><i id="prog"></i></div>
         <div class="times"><span id="tCur">0:00</span><span id="tDur">-0:00</span></div></div>
     </div>
-    <div class="msg" id="msg"><div id="msgText"></div><div id="msgMeta"></div></div>
+    <div class="msg" id="msg"><div id="tg"><div class="avs" id="tgAv"></div><div id="tgLabel"></div></div><div id="msgText"></div><div id="msgMeta"></div></div>
   </section>
 
   <section class="panel">
@@ -149,6 +167,21 @@ const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const ago = iso => { const d = (Date.now() - new Date(iso)) / 1000; if (!(d >= 0) || d < 60) return "방금 전"; if (d < 3600) return Math.floor(d / 60) + "분 전"; return Math.floor(d / 3600) + "시간 전"; };
 const hue = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x % 360; };
+const avHTML = n => `<span class="av" style="--avc:hsl(${hue(n || "?")} 70% 78%)">${String([...String(n || "?")][0]).replace(/[&<>"]/g, "")}</span>`;
+const skey = r => (String(r.song_title || "") + "|" + String(r.artist || "")).toLowerCase().replace(/\s+/g, "");
+const names = g => g.map(r => (r.nickname || "누군가") + "님").join(" · ");
+/* 같은 곡을 기다리는 참가자 = 한 그룹 (휴대폰에서 비슷한 한 해끼리 곡을 겹쳐 보냄) */
+let curGroup = [];
+function groupsOf(rows) {
+  const m = new Map(), ck = current ? skey(current) : null;
+  for (const r of rows) { const k = skey(r); if (k === ck) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  return [...m.values()].map(g => ({ ...g[0], members: g }));
+}
+function sharedKw(g) {
+  const E = window.NarrativeEngine; if (!E || g.length < 2) return [];
+  const inter = id => g.map(r => (r.answers || {})[id] || []).reduce((a, b) => a.filter(x => [].concat(b).includes(x)));
+  try { return [...E.labels("theme", inter("theme")), ...E.labels("emotion", inter("emotion"))].slice(0, 3); } catch { return []; }
+}
 const phBg = r => { const k = hue((r.song_title || "") + (r.artist || "")); return `linear-gradient(135deg,hsl(${k} 22% 34%),hsl(${(k + 50) % 360} 16% 12%))`; };
 
 /* 재생 루프 상태 (다른 함수들이 먼저 참조하므로 맨 위에 선언) */
@@ -274,10 +307,12 @@ let queue = [], hist = [], dbPlaying = null, firstLoad = true;
 const rowEls = new Map(), seen = new Set();
 const listEl = $("#list");
 let loading = false, again = false, debT = 0;
-let COLS = "id,created_at,nickname,song_title,artist,spotify_uri,narrative_type,status,message";
+let COLS = "id,created_at,nickname,song_title,artist,spotify_uri,narrative_type,status,answers,message";
 const scheduleLoad = (ms = 220) => { clearTimeout(debT); debT = setTimeout(loadQueue, ms); };
 
+const DEMO = new URLSearchParams(location.search).has("demo");
 async function loadQueue() {
+  if (DEMO) return;
   if (loading) { again = true; return; }
   loading = true;
   try {
@@ -287,7 +322,10 @@ async function loadQueue() {
     ]);
     if (a.error && COLS.includes(",message")) { COLS = COLS.replace(",message", ""); console.warn("message 컬럼 없음 → 제외", a.error); again = true; return; }
     if (a.error) throw a.error;
-    queue = a.data.filter(r => r.status === "queued" && r.id !== current?.id);
+    const queued = a.data.filter(r => r.status === "queued" && r.id !== current?.id);
+    // 재생 중인 곡에 늦게 합류한 사람도 함께 재생된 것으로 묶음
+    if (current) { const ck = skey(current); queued.filter(r => skey(r) === ck && !curGroup.some(x => x.id === r.id)).forEach(r => { curGroup.push(r); showGroup(true); }); }
+    queue = groupsOf(queued);
     dbPlaying = a.data.find(r => r.status === "playing") || null;
     if (!b.error) hist = b.data;
     requestAnimationFrame(paint);
@@ -306,12 +344,22 @@ function makeRow(r, i) {
   const li = h("li"); li.style.setProperty("--i", i);
   const ri = h("div", "ri");
   const th = h("div", "th"); thumb(th, r);
-  const tx = h("div", "tx"); tx.append(h("div", "t", r.song_title), h("div", "a", [r.artist, r.nickname].filter(Boolean).join(" · ")));
-  if (r.message) tx.append(h("div", "m", "“" + r.message + "”"));
+  const tx = h("div", "tx"); li._tx = tx; fillRow(li, r, tx);
   const ag = h("span", "ago", ago(r.created_at));
   ri.append(th, tx, ag); li.appendChild(ri);
   li._r = r; li._th = th; li._ago = ag;
   return li;
+}
+function fillRow(li, r, tx) {
+  const g = r.members || [r]; li._n = g.length;
+  tx.replaceChildren(h("div", "t", r.song_title));
+  if (g.length > 1) {
+    const w = h("div", "with"); w.innerHTML = `<span class="avs">${g.map(x => avHTML(x.nickname)).join("")}</span>`;
+    w.append(`${names(g)} · 비슷한 한 해를 보낸 ${g.length}명`); tx.append(h("div", "a", r.artist), w);
+  } else {
+    tx.append(h("div", "a", [r.artist, r.nickname].filter(Boolean).join(" · ")));
+    if (r.message) tx.append(h("div", "m", "“" + r.message + "”"));
+  }
 }
 function leave(el) {
   if (RM.matches || el.classList.contains("gone")) return el.remove();
@@ -326,13 +374,18 @@ function paint() {
       el = makeRow(r, i); el.classList.add(!firstLoad && !seen.has(r.id) ? "fresh" : "enter");
       rowEls.set(r.id, el); listEl.appendChild(el);
     } else if (el._i !== i) { el.style.setProperty("--i", i); }
+    if (el._n !== (r.members || [r]).length) {   // 누군가 이 곡에 합류 → 프로필이 겹쳐 들어옴
+      el._r = r; fillRow(el, r, el._tx); el.classList.remove("joined"); void el.offsetWidth; el.classList.add("joined");
+      const m = r.members[r.members.length - 1]; toastText(`${m.nickname || "누군가"}님이 비슷한 한 해를 보낸 사람과 같은 노래로 합류했어요`);
+    }
     el._i = i;
   });
-  const arrivals = firstLoad ? [] : queue.filter(r => !seen.has(r.id));
-  for (const r of queue) seen.add(r.id);
+  const all = queue.flatMap(g => g.members), arrivals = firstLoad ? [] : all.filter(r => !seen.has(r.id) && !(r.answers && r.answers.match));
+  for (const r of all) seen.add(r.id);
   if (arrivals.length) toast(arrivals);
   $("#empty").classList.toggle("hide", queue.length > 0);
-  $("#count").textContent = queue.length ? `${queue.length}곡 대기 중 · 휴대폰으로 보내주세요` : "휴대폰으로 보내주세요";
+  const ppl = queue.reduce((a, g) => a + g.members.length, 0);
+  $("#count").textContent = queue.length ? `${queue.length}곡 · ${ppl}명 대기 중 · 휴대폰으로 보내주세요` : "휴대폰으로 보내주세요";
   const more = queue.length - ROWS; $("#more").textContent = more > 0 ? `+${more}곡` : "";
   paintHist();
   firstLoad = false;
@@ -351,7 +404,10 @@ setInterval(() => { for (const el of rowEls.values()) { const s = ago(el._r.crea
 let toastT = 0;
 function toast(arr) {
   const n = arr[arr.length - 1].nickname || "누군가";
-  const el = $("#toast"); el.textContent = arr.length > 1 ? `${n}님 외 ${arr.length - 1}명이 곡을 보냈어요` : `${n}님이 곡을 보냈어요`;
+  toastText(arr.length > 1 ? `${n}님 외 ${arr.length - 1}명이 곡을 보냈어요` : `${n}님이 곡을 보냈어요`);
+}
+function toastText(t) {
+  const el = $("#toast"); el.textContent = t;
   el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
@@ -379,6 +435,11 @@ sb.channel("screen").on("postgres_changes", { event: "*", schema: "public", tabl
 setInterval(() => scheduleLoad(0), 10000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleLoad(0); });
 loadQueue();
+/* 미리보기 전용: /screen/?demo — DB에 쓰지 않고 그룹 큐·함께한 노래 연출을 확인 */
+if (DEMO) window.__screen = {
+  queue(rows) { queue = groupsOf(rows); paint(); },
+  play(rows) { current = rows[0]; curGroup = rows.slice(); showNow(rows[0]); },
+};
 
 /* ── Now Playing 렌더 (크로스페이드) ── */
 let nowKey = "", ambIdx = 0;
@@ -393,6 +454,8 @@ function showNow(row, art) {
     if (!row) setProg(0, 0);
   };
   const applyMsg = () => {
+    showGroup(false);
+    if (row && curGroup.length > 1 && curGroup[0].id === row.id) return;
     const box = $("#msg"), msg = row?.message?.trim();
     const meta = row ? (row.nickname || "누군가") + "님의 내년" : "";
     box.classList.toggle("plain", !msg);
@@ -406,6 +469,18 @@ function showNow(row, art) {
   const info = $("#info"), mb = $("#msg"); info.classList.add("out"); mb.classList.add("out");
   setTimeout(() => { apply(); info.classList.remove("out"); }, 320);
   setTimeout(() => { applyMsg(); mb.classList.remove("out"); }, 360);
+}
+/* 함께한 노래: 프로필이 양옆에서 모여 겹치고, 이름·겹친 키워드를 보여줌 */
+function showGroup(anim) {
+  const box = $("#msg"), g = curGroup, on = !!current && g.length > 1;
+  box.classList.toggle("together", on); if (!on) return;
+  box.classList.remove("plain");
+  $("#tgAv").innerHTML = g.map(r => avHTML(r.nickname)).join("");
+  const kw = sharedKw(g);
+  $("#tgLabel").innerHTML = `함께한 노래<span>비슷한 한 해를 보낸 ${g.length}명</span>`;
+  $("#msgText").textContent = kw.length ? `‘${kw.join("’ ‘")}’의 한 해를 보낸 사람들` : "비슷한 마음의 좌표에서 만난 사람들";
+  $("#msgMeta").textContent = names(g) + " — 서로 인사해 보세요";
+  const tg = $("#tg"); tg.classList.remove("go"); void tg.offsetWidth; tg.classList.add("go");
 }
 function setArt(row, art) {
   const box = $("#art"), layer = h("div", "a");
@@ -529,8 +604,9 @@ async function finish(skipped) {
   current = null; playingUri = null; started = false; endScheduled = null;
   setProg(0, 0, false);
   hist = [row, ...hist.filter(r => r.id !== row.id)].slice(0, HIST); paintHist();
-  for (let i = 0; i < 3; i++) {
-    const { error } = await sb.rpc("finish_song", { p_key: KEY, p_id: row.id, p_skipped: !!skipped });
+  const grp = curGroup.length ? curGroup : [row]; curGroup = []; showGroup(false);
+  for (const r of grp) for (let i = 0; i < 3; i++) {   // 함께 들은 사람 모두 마감
+    const { error } = await sb.rpc("finish_song", { p_key: KEY, p_id: r.id, p_skipped: !!skipped });
     if (!error) break; console.error(error); await sleep(800);
   }
   scheduleLoad(0);
@@ -548,9 +624,11 @@ async function kick() {
     if (error) { console.error(error); status("claim 실패: " + error.message); return; }
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) { showNow(null); return; }
+    const grp = queue.find(g => skey(g) === skey(row));
+    curGroup = [row, ...((grp && grp.members) || []).filter(r => r.id !== row.id)];
     current = row; started = false; stallRetried = false; endScheduled = null; playingUri = null;
     flyToNow(row);
-    queue = queue.filter(q => q.id !== row.id); requestAnimationFrame(paint);
+    queue = queue.filter(q => skey(q) !== skey(row)); requestAnimationFrame(paint);
     showNow(row, cachedArt(row));
     await playCurrent();
   } catch (e) { console.error(e); status("오류: " + e.message); }

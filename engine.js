@@ -199,7 +199,43 @@ function explain(pick, P, ctx) {
   return `${nick}님께. ` + bits.join(". ") + ".";
 }
 
-const Engine = { STEPS, QUESTIONS, ALL_QUESTIONS, GENRE_TAGS, songTags, labels, NEED_THEME, setGenreBoost: b => GENRE_BOOST = b, THEMES, LEX, profile, scoreSong, recommend, explain, countHits };
+
+/* ───────── 비슷한 한 해 매칭: 대기열의 다른 참가자와 곡을 겹쳐 2~3명이 한 곡을 함께 들어요 ─────────
+ * me / other: { type, ans:{theme[],emotion[],next,storyline,prologue}, pad:{e,v} }
+ * 0~1 점수. 키워드·감정 겹침이 가장 크고, 마음 좌표 거리·서사 유형·다음 챕터가 보조. */
+const jac = (a, b) => { a = arr(a); b = arr(b); if (!a.length || !b.length) return 0; const B = new Set(b), n = a.filter(x => B.has(x)).length; return n / (a.length + b.length - n); };
+function similarity(me, o) {
+  const A = me.ans || {}, B = o.ans || {};
+  const kw = jac(A.theme, B.theme), em = jac(A.emotion, B.emotion);
+  const pd = me.pad && o.pad ? Math.max(0, 1 - Math.hypot(me.pad.e - o.pad.e, me.pad.v - o.pad.v) / .6) : .4;
+  const ty = me.type && me.type === o.type ? 1 : 0;
+  const nx = A.next && A.next === B.next ? 1 : 0, sl = A.storyline && A.storyline === B.storyline ? 1 : 0;
+  return .3 * kw + .25 * em + .2 * pd + .12 * ty + .08 * nx + .05 * sl;
+}
+/* 함께 겹친 키워드·감정 (화면 문구용) */
+function sharedLabels(me, o) {
+  const A = me.ans || {}, B = o.ans || {}, inter = (a, b) => arr(a).filter(x => arr(b).includes(x));
+  return { theme: labels("theme", inter(A.theme, B.theme)), emotion: labels("emotion", inter(A.emotion, B.emotion)) };
+}
+/* rows: 대기 중(queued) 참가자들 { id, nickname, song_title, artist, spotify_uri, type, ans, pad }
+ * 같은 곡끼리 그룹 → 정원(max, 기본 3) 미만이고 평균 유사도가 기준(min) 이상인 그룹 중 최고점 */
+function findMatch(me, rows, opts) {
+  opts = opts || {}; const max = opts.max || 3, min = opts.min != null ? opts.min : .45;
+  const groups = new Map();
+  (rows || []).forEach(r => { if (!r || !r.song_title) return; const k = norm(r.song_title) + "|" + norm(r.artist);
+    if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  let best = null;
+  for (const members of groups.values()) {
+    if (members.length >= max) continue;
+    const sims = members.map(r => similarity(me, r)), score = sims.reduce((a, b) => a + b, 0) / sims.length;
+    if (score >= min && (!best || score > best.score)) best = { score, members, sims };
+  }
+  if (!best) return null;
+  const top = best.members[best.sims.indexOf(Math.max(...best.sims))];
+  return { score: best.score, members: best.members, song: { title: top.song_title, artist: top.artist, uri: top.spotify_uri || "" }, shared: sharedLabels(me, top) };
+}
+
+const Engine = { STEPS, QUESTIONS, ALL_QUESTIONS, GENRE_TAGS, songTags, labels, NEED_THEME, setGenreBoost: b => GENRE_BOOST = b, THEMES, LEX, profile, scoreSong, recommend, explain, countHits, similarity, sharedLabels, findMatch };
 if (typeof module !== "undefined" && module.exports) module.exports = Engine;
 if (root) root.NarrativeEngine = Engine;
 })(typeof window !== "undefined" ? window : null);

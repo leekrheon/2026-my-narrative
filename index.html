@@ -535,6 +535,21 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .slide.active .rc-in{animation:rv2 .7s var(--out) var(--d,0s) both}
 .recap-cta{z-index:3}
 .pill[hidden]{display:none!important}
+/* 비슷한 한 해 매칭: 겹치는 프로필 */
+.av-stack{display:flex;justify-content:center;margin:8px 0 28px;height:88px}
+.av{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;color:#000;flex:none;
+  box-shadow:0 0 0 3px #000;background:var(--avc,#ddd)}
+.av+.av{margin-left:-26px}
+.av.me{background:linear-gradient(160deg,#fff,#b9c0c8)}
+.slide.active .av-stack.merge .av{animation:avIn 1.1s var(--ease) both}
+.slide.active .av-stack.merge .av:nth-child(1){--fx:-60px;animation-delay:.15s}
+.slide.active .av-stack.merge .av:nth-child(2){--fx:60px;animation-delay:.25s}
+.slide.active .av-stack.merge .av:nth-child(3){--fx:110px;animation-delay:.35s}
+@keyframes avIn{from{opacity:0;transform:translateX(var(--fx,0)) scale(.8)}to{opacity:1;transform:none}}
+.m-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px;max-width:330px}
+.m-chips span{padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24);font-size:15px}
+.card .with{font-size:14px;line-height:1.5;color:rgba(255,255,255,.75);margin:12px 0}
+.rc-with{display:flex;align-items:center;gap:12px}.rc-with .av{width:44px;height:44px;font-size:17px;box-shadow:0 0 0 2px #0d0d0e}.rc-with .av+.av{margin-left:-14px}
 .recap-cap .rc-in{opacity:1!important;animation:none!important;transform:none!important}
 </style>
 </head>
@@ -601,6 +616,16 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
     <p class="tiny rv" style="--d:1s">Russell (1980) 정서 원형모형 · 음악치료 동질성 원리(Iso-principle)</p>
   </section>
 
+  <!-- 리빌: 비슷한 한 해 매칭 (매칭이 없으면 건너뜀) -->
+  <section class="slide" data-scene="reveal" data-kind="reveal" id="matchSlide">
+    <p class="label rv" style="--d:.1s">잠깐, 반가운 소식이에요</p>
+    <div class="av-stack merge" id="matchAv" aria-hidden="true"></div>
+    <h2 class="h rv" style="--d:.5s">나와 비슷한 한 해를<br>보낸 사람을 찾았어요</h2>
+    <p class="p rv" style="--d:.75s;max-width:320px" id="matchSub"></p>
+    <div class="m-chips rv" style="--d:.95s" id="matchChips"></div>
+    <p class="tiny rv" style="--d:1.15s;max-width:320px">그래서 같은 노래를 함께 듣게 돼요.<br>노래가 나오면 서로 한 번 인사해 보세요</p>
+  </section>
+
   <!-- 리빌: OST 카드 -->
   <section class="slide" data-scene="ost" data-kind="reveal">
     <p class="label rv" style="--d:.05s">이 서사의 OST</p>
@@ -610,6 +635,7 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
       <p class="song cin" style="--d:.9s" id="ostTitle"></p>
       <p class="artist cin" style="--d:1.05s" id="ostArtist"></p>
       <hr class="cin" style="--d:1.15s"><p class="why cin" style="--d:1.25s" id="ostWhy"></p><hr class="cin" style="--d:1.35s">
+      <p class="with cin" style="--d:1.4s" id="ostWith" hidden></p>
       <div class="grid cin" style="--d:1.45s">
         <div><b>서사 유형</b><span id="ostType"></span></div>
         <div><b>올해의 감정</b><span id="ostSound"></span></div>
@@ -638,7 +664,8 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
       <article class="recap" id="recapCard"></article>
     </div>
     <div class="cta recap-cta">
-      <button class="pill" id="saveBtn">이미지로 저장</button>
+      <button class="pill" id="storyBtn">인스타 스토리로 공유</button>
+      <button class="pill dark" id="saveBtn">결산 카드 저장</button>
     </div>
   </section>
 </main>
@@ -748,6 +775,7 @@ let cur = 0, lock = false;
 const canAdvance = () => slides[cur].dataset.kind === "reveal";
 const SURVEY_KINDS = ["q", "pad", "text", "nick"];
 function go(i) {
+  if (slides[i] && slides[i].id === "matchSlide" && !(S.result && S.result.match)) i += i > cur ? 1 : -1;
   if (i < 0 || i >= slides.length || lock) return;
   lock = true; setTimeout(() => lock = false, 650);
   const prev = slides[cur]; [prev, slides[i]].forEach(x => x.classList.add("anim")); clearTimeout(go.t);
@@ -826,11 +854,17 @@ pad.addEventListener("pointerup", () => pad.classList.remove("drag"));
 $("#padNext").onclick = () => S.pad && next();
 
 /* ───────────── 분석 ───────────── */
-let RECENT = { titles: [], artists: [] };
+let RECENT = { titles: [], artists: [] }, WAITING = [];
+const TYPE_BY_NAME = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [v.name, k]));
 async function fetchRecent() {   // 최근 전송곡 회피 (best effort)
   try { const c = await client(); if (!c) return;
     const { data } = await c.from(window.NARRATIVE_CONFIG.TABLE).select("song_title,artist").order("id", { ascending: false }).limit(30);
     if (data) RECENT = { titles: data.map(r => r.song_title), artists: data.slice(0, 6).map(r => r.artist) };
+    // 아직 재생 전인 참가자 (매칭 후보) — 비공개 이야기(story)는 가져오지 않아요
+    const { data: q } = await c.from(window.NARRATIVE_CONFIG.TABLE).select("id,nickname,song_title,artist,spotify_uri,narrative_type,answers")
+      .eq("status", "queued").order("id").limit(120);
+    if (q) WAITING = q.map(r => { const a = r.answers || {};
+      return { ...r, type: a.type || TYPE_BY_NAME[r.narrative_type], ans: a, pad: a.pad }; });
   } catch (e) { console.warn("recent fetch skipped", e); }
 }
 function analyze() {
@@ -844,7 +878,18 @@ function analyze() {
     catch (e2) { const v = S.pad ? S.pad.v : .5, e = S.pad ? S.pad.e : .5;
       P = { type: "explore", th: { explore: 1 }, total: 1, hits: { explore: 0 }, w: { explore: 1 }, v, e, tgt: { v, e }, ans: S.ans, need: "lift" }; pick = { s: SONGS[0], parts: {} }; }
   }
-  S.result = { type: P.type, th: P.th, total: P.total, v: P.v, e: P.e, tgt: P.tgt, song: pick.s, hits: P.hits, P, pick };
+  // 비슷한 한 해를 보낸 사람과 곡 겹치기 (최대 3명이 한 곡)
+  let match = null;
+  try {
+    const myRows = JSON.parse(localStorage.getItem("narrative_sent") || "[]");
+    match = ENG.findMatch({ type: P.type, ans: S.ans, pad: S.pad }, WAITING.filter(r => !myRows.includes(r.id)), { max: window.NARRATIVE_CONFIG.MATCH_MAX || 3, min: window.NARRATIVE_CONFIG.MATCH_MIN });
+  } catch (e) { console.warn("match skipped", e); }
+  if (match) {
+    const n = t => String(t || "").toLowerCase().replace(/\s+/g, "");
+    const s = SONGS.find(x => n(x.title) === n(match.song.title) && n(x.artist) === n(match.song.artist)) || { ...pick.s, title: match.song.title, artist: match.song.artist, uri: match.song.uri, y: null };
+    pick = { ...pick, s };
+  }
+  S.result = { type: P.type, th: P.th, total: P.total, v: P.v, e: P.e, tgt: P.tgt, song: pick.s, hits: P.hits, P, pick, match };
   render();
 }
 const moodName = (v, e) => v >= .5 ? (e >= .5 ? "들뜨고 설레는" : "평온하고 따뜻한") : (e >= .5 ? "긴장되고 뜨거운" : "가라앉고 고요한");
@@ -875,7 +920,20 @@ function render() {
   $("#ostYear").textContent = s.y ? s.y : "";
   $("#ostType").textContent = T.name; $("#ostSound").textContent = em.slice(0, 2).join(", ") || "비밀"; $("#ostNick").textContent = S.nick;
   $("#ostXY").textContent = `${R.v.toFixed(2)} · ${R.e.toFixed(2)}`;
+  renderMatch();
   renderRecap();
+}
+/* 프로필 원: 닉네임 첫 글자 + 닉네임 해시 색 (사진 없이 겹치는 효과) */
+const avColor = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return `hsl(${h % 360} 70% 78%)`; };
+const avHTML = (nick, me) => `<span class="av${me ? " me" : ""}" style="--avc:${avColor(nick)}">${esc([...String(nick || "?")][0])}</span>`;
+const withNames = m => m.members.map(r => (r.nickname || "누군가") + "님").join(", ");
+function renderMatch() {
+  const m = S.result.match; $("#ostWith").hidden = !m; if (!m) return;
+  $("#matchAv").innerHTML = avHTML(S.nick, true) + m.members.map(r => avHTML(r.nickname)).join("");
+  $("#matchSub").innerHTML = `<b style="color:#fff">${esc(withNames(m))}</b>과<br>올해가 꽤 닮아 있어요`;
+  const ch = [...m.shared.theme, ...m.shared.emotion].slice(0, 4);
+  $("#matchChips").innerHTML = ch.length ? ch.map(t => `<span>${esc(t)}</span>`).join("") : `<span>마음의 좌표가 가까워요</span>`;
+  $("#ostWith").textContent = `${withNames(m)}과 함께 듣는 노래예요`;
 }
 
 /* ───────────── 연말결산 (Q6 이야기는 비공개라 넣지 않아요) ───────────── */
@@ -896,6 +954,7 @@ function renderRecap() {
       <span class="lb" style="left:-44px;top:50%;transform:translateY(-50%)">차분한</span><span class="lb" style="right:-56px;top:50%;transform:translateY(-50%)">두근대는</span>
       <div class="orb" style="left:${mx(pv.e)};top:${my(pv.v)}"></div></div><p class="rc-v">${moodName(R.v, R.e)} 쪽</p>`)}
     ${sec("올해의 OST", `<p class="rc-song">${esc(s.title)}</p><p class="rc-art">${esc(s.artist)}</p><p class="rc-why">${esc(R.why || "")}</p>`)}
+    ${R.match ? sec("비슷한 한 해를 보낸 사람", `<div class="rc-with">${avHTML(S.nick, true)}${R.match.members.map(r => avHTML(r.nickname)).join("")}<p class="rc-v">${esc(withNames(R.match))}과 함께 들은 노래</p></div>`) : ""}
     ${sec("다음 챕터", one(L("next", a.next)[0]))}
     ${sec("내년의 나", S.future ? `<p class="rc-q">“${esc(S.future)}”</p>` : "")}`;
 }
@@ -916,7 +975,65 @@ $("#saveBtn").onclick = async () => {
       try { await navigator.share({ files: [file], title: "2026 연말결산" }); } catch (e) { if (e.name !== "AbortError") throw e; }
     } else { const u = URL.createObjectURL(blob), aEl = document.createElement("a"); aEl.href = u; aEl.download = name; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast("이미지를 저장했어요"); }
   } catch (e) { console.warn("save failed", e); card.classList.remove("recap-cap"); toast("저장에 실패했어요. 화면을 캡처해 주세요"); }
-  btn.disabled = false; btn.textContent = "이미지로 저장";
+  btn.disabled = false; btn.textContent = "결산 카드 저장";
+};
+
+/* ───────────── 인스타 스토리 (1080×1920, 9:16) ─────────────
+ * 웹에서는 인스타 스토리에 바로 올리는 API가 없어요 → 이미지 파일을 공유 시트로 넘기면 Instagram > 스토리 를 고를 수 있어요.
+ * 위·아래 약 250px은 인스타 UI(프로필·답장창)에 가려지므로 비워 둬요. */
+function storyCanvas() {
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  const R = S.result, T = TYPES[R.type], a = S.ans, F = (w, px) => `${w} ${px}px "Noto Sans KR", sans-serif`;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  const glow = (x, y, r, c) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  glow(180, 1750, 900, "rgba(150,158,168,.35)"); glow(1000, 120, 700, "rgba(120,128,138,.28)");
+  if ("letterSpacing" in g) g.letterSpacing = "-1px";
+  const text = (t, x, y, f, c, al) => { g.font = f; g.fillStyle = c; g.textAlign = al || "left"; g.fillText(t, x, y); };
+  const wrap = (t, x, y, maxW, lh, f, c, maxL) => { g.font = f; const words = String(t).split(""), lines = []; let ln = "";
+    for (const ch of words) { if (g.measureText(ln + ch).width > maxW && ln) { lines.push(ln); ln = ch; } else ln += ch; } if (ln) lines.push(ln);
+    lines.slice(0, maxL || 9).forEach((l, i) => text(i === maxL - 1 && lines.length > maxL ? l.slice(0, -1) + "…" : l, x, y + i * lh, f, c)); return Math.min(lines.length, maxL || 9) * lh; };
+  const chips = (arr, x, y) => { g.font = F(500, 38); let cx = x; arr.forEach(t => { const w = g.measureText(t).width + 56;
+    if (cx + w > W - 96) { cx = x; y += 82; } g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.roundRect(cx, y, w, 66, 33); g.stroke();
+    text(t, cx + 28, y + 46, F(500, 38), "#fff"); cx += w + 14; }); return y + 66; };
+  const X = 96; let y = 300;
+  text("2026 MY NARRATIVE", X, y, F(600, 34), "rgba(255,255,255,.5)"); y += 96;
+  text(`${S.nick}님의`, X, y, F(700, 76), "#fff"); y += 96;
+  text(`2026은 ${T.name}`, X, y, F(700, 76), "#fff"); y += 110;
+  const kw = L("theme", a.theme), em = L("emotion", a.emotion);
+  if (kw.length) { text("키워드", X, y, F(500, 34), "rgba(255,255,255,.5)"); y = chips(kw, X, y + 24) + 56; }
+  if (em.length) { text("가장 자주 찾아온 감정", X, y, F(500, 34), "rgba(255,255,255,.5)"); y = chips(em, X, y + 24) + 64; }
+  // OST 카드
+  const cardY = y, cardH = R.match ? 520 : 340;
+  g.fillStyle = "rgba(255,255,255,.08)"; g.beginPath(); g.roundRect(X - 8, cardY, W - 2 * X + 16, cardH, 40); g.fill();
+  text("올해의 OST", X + 48, cardY + 82, F(500, 34), "rgba(255,255,255,.55)");
+  wrap(R.song.title, X + 48, cardY + 170, W - 2 * X - 80, 80, F(700, 64), "#fff", 1);
+  text(R.song.artist, X + 48, cardY + 240, F(500, 40), "rgba(255,255,255,.65)");
+  if (R.match) {
+    g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(X + 48, cardY + 290, W - 2 * X - 80, 2);
+    const people = [S.nick, ...R.match.members.map(r => r.nickname || "?")]; let ax = X + 48 + 50;
+    people.forEach((n, i) => { g.beginPath(); g.arc(ax, cardY + 400, 50, 0, Math.PI * 2); g.fillStyle = "#0b0b0c"; g.fill();
+      g.beginPath(); g.arc(ax, cardY + 400, 45, 0, Math.PI * 2); g.fillStyle = i ? avColor(n) : "#e9ecef"; g.fill();
+      text([...n][0], ax, cardY + 416, F(700, 42), "#000", "center"); ax += 70; });
+    text("비슷한 한 해를 보낸 사람과", ax + 10, cardY + 390, F(500, 34), "rgba(255,255,255,.55)");
+    wrap(`${withNames(R.match)}과 함께 들은 노래`, ax + 10, cardY + 440, W - X - 48 - ax - 10, 46, F(600, 36), "#fff", 2);
+  }
+  y = cardY + cardH + 72;
+  if (S.future && y < H - 420) { text("내년의 나", X, y, F(500, 34), "rgba(255,255,255,.5)"); wrap(`“${S.future}”`, X, y + 70, W - 2 * X, 62, F(600, 46), "#fff", 2); }
+  text("www.imby.team", W / 2, H - 290, F(500, 34), "rgba(255,255,255,.5)", "center");
+  return cv;
+}
+$("#storyBtn").onclick = async () => {
+  const btn = $("#storyBtn"); if (btn.disabled) return; btn.disabled = true; const label = btn.textContent; btn.textContent = "스토리 이미지 만드는 중…";
+  try {
+    await document.fonts.load('700 76px "Noto Sans KR"'); await document.fonts.ready;
+    const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png"));
+    const name = `2026-story-${(S.nick || "me").replace(/[^\w가-힣-]/g, "")}.png`, file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") throw e; }
+    } else { const u = URL.createObjectURL(blob), el = document.createElement("a"); el.href = u; el.download = name; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      toast("저장했어요. 인스타 스토리에서 사진으로 올려주세요"); }
+  } catch (e) { console.warn("story failed", e); toast("이미지를 만들지 못했어요. 화면을 캡처해 주세요"); }
+  btn.disabled = false; btn.textContent = label;
 };
 
 const LOAD_MSGS = ["문장 속 감정 단어를 세고 있어요", "서사의 테마를 분류하고 있어요", "마음의 좌표를 찍고 있어요", "OST를 고르고 있어요"];
@@ -964,7 +1081,10 @@ async function refreshPos(c) {
   const { data: me } = await c.from(T).select("status").eq("id", myId).maybeSingle();
   if (me && (me.status === "done" || me.status === "skipped")) { setTitle(`재생이 끝났어요`, "done"); return true; }
   if (me && me.status === "playing") { showPos(0, true); return false; }
-  const { count } = await c.from(T).select("id", { count: "exact", head: true }).in("status", ["queued", "playing"]).lte("id", myId);
+  const R = S.result, anchor = R && R.match ? Math.min(myId, ...R.match.members.map(r => r.id)) : myId;
+  if (anchor !== myId) { const { data: g } = await c.from(T).select("status").eq("id", anchor).maybeSingle();
+    if (g && g.status === "playing") { showPos(0, true); return false; } }
+  const { count } = await c.from(T).select("id", { count: "exact", head: true }).in("status", ["queued", "playing"]).lte("id", anchor);
   if (count != null) showPos(count);
   return false;
 }
@@ -981,13 +1101,15 @@ $("#submitBtn").onclick = async () => {
   const R = S.result;
   const row = { nickname: S.nick.slice(0, 20), song_title: R.song.title, artist: R.song.artist, spotify_uri: R.song.uri || null,
     narrative_type: TYPES[R.type].name, valence: +R.v.toFixed(3), energy: +R.e.toFixed(3),
-    answers: { ...S.ans, pad: S.pad && { e: +S.pad.e.toFixed(3), v: +S.pad.v.toFixed(3) }, role: R.P.need }, story: S.story.trim() || null,
+    answers: { ...S.ans, pad: S.pad && { e: +S.pad.e.toFixed(3), v: +S.pad.v.toFixed(3) }, role: R.P.need, type: R.type,
+      match: R.match ? { with: R.match.members.map(r => r.id), nicks: R.match.members.map(r => r.nickname), score: +R.match.score.toFixed(2) } : null }, story: S.story.trim() || null,
     device_token: deviceToken(), status: "queued", message: cleanLine(S.future, 60) || null };
   try {
     const c = await client(); let pos;
     if (c) {
       const { data, error } = await c.from(window.NARRATIVE_CONFIG.TABLE).insert(row).select("id").single(); if (error) throw error;
       myId = data.id;
+      try { const a = JSON.parse(localStorage.getItem("narrative_sent") || "[]"); a.push(myId); localStorage.setItem("narrative_sent", JSON.stringify(a.slice(-10))); } catch (e) {}
     } else {
       const q = JSON.parse(localStorage.getItem("narrative_queue_demo") || "[]"); q.push({ ...row, created_at: new Date().toISOString() });
       localStorage.setItem("narrative_queue_demo", JSON.stringify(q)); pos = q.length;

@@ -7,4 +7,6 @@ window.NARRATIVE_CONFIG = {
   SPOTIFY_CLIENT_ID: "9ca8c98fe0d84ddaae6c2e34419954e3",
   SPOTIFY_REDIRECT: location.origin + "/screen/",   // 운영: https://www.imby.team/screen/
   SITE_URL: "https://www.imby.team/",
+  MATCH_MIN: 0.4,   // 비슷한 한 해 매칭 기준(0~1). 낮출수록 더 자주 곡이 겹쳐 재생 시간이 줄어요
+  MATCH_MAX: 3,     // 한 곡을 함께 듣는 최대 인원
 };
