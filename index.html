@@ -66,7 +66,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 #next,#pill{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s ease,scale .7s var(--out),visibility 0s .7s}
 .ready #bar{opacity:0}
 .ready #next,.ready #pill{opacity:1;pointer-events:auto;visibility:visible;transition-delay:0s}
-#pill:active,.opt:active,.w:active,#see:active,#again:active{scale:.98}
+#pill:active,.opt:active,#again:active{scale:.98}
 #pill:disabled{cursor:default}#pill span{display:inline-block}
 
 /* 1 목록 */
@@ -128,13 +128,6 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 #word{display:block;width:100%;height:calc(84px*var(--f));margin-top:calc(22px*var(--v));text-align:center;font-size:calc(42px*var(--f));font-weight:700;font-stretch:112%;letter-spacing:-.04em;color:#fff;caret-color:#fff;border-bottom:1px solid rgba(255,255,255,.35);user-select:text;-webkit-user-select:text;transition:border-color .4s}
 #word::placeholder{color:#6c6f75;font-weight:600}
 #word:focus{outline:0;border-color:#fff}
-.ex{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:calc(22px*var(--v)) auto 0;max-width:290px;position:relative}
-.ex button.w{transition:scale .7s var(--out);height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.08);font-size:16px;font-weight:600;color:var(--ink)}
-.ex .w span{display:inline-block;filter:blur(7px);opacity:.75;transition:filter .7s ease,opacity .7s ease;transition-delay:calc(var(--i)*55ms)}
-.ex.open .w span{filter:none;opacity:1}
-#see{position:absolute;inset:0;margin:auto;width:132px;height:46px;border-radius:23px;background:#fff;color:#1c1c1c;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .4s,scale .5s var(--out)}
-#see svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.ex.open #see{opacity:0;scale:1.15;pointer-events:none;visibility:hidden;transition:opacity .4s,scale .5s var(--out),visibility 0s .4s}
 
 .list .eb{text-align:center}
 /* 추가 문항 */
@@ -146,7 +139,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 .cnt{margin:calc(14px*var(--v)) 0 0;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
 .ta{display:block;width:100%;resize:none;overflow:hidden;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.35);border-radius:0;color:#fff;caret-color:#fff;font:inherit;text-align:center;font-size:calc(25px*var(--f));font-weight:650;line-height:1.35;letter-spacing:-.03em;padding:10px 4px 12px;margin-top:calc(24px*var(--v));user-select:text;-webkit-user-select:text;transition:border-color .4s}
 .ta::placeholder{color:#7a7d83;font-weight:500}.ta:focus{outline:0;border-color:#fff}
-.ta.lg{height:calc(190px*var(--v));overflow:auto;text-align:left;font-size:max(16px,calc(18px*var(--f)));font-weight:500;line-height:1.55;border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:16px 18px;background:rgba(28,28,28,.6);overscroll-behavior:contain}
+.ta.lg.md{height:calc(148px*var(--v));min-height:112px}.ta.lg{height:calc(190px*var(--v));overflow:auto;text-align:left;font-size:max(16px,calc(18px*var(--f)));font-weight:500;line-height:1.55;border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:16px 18px;background:rgba(28,28,28,.6);overscroll-behavior:contain}
 .note{margin:calc(14px*var(--v)) auto 0;font-size:14px;line-height:1.45;color:#a4a7ad;text-wrap:balance}
 .bf{margin:calc(24px*var(--v)) auto 0;max-width:330px}
 .bf label{display:flex;justify-content:space-between;align-items:center;height:60px;border-bottom:1px solid rgba(255,255,255,.35);font-weight:600;color:var(--ink);transition:opacity .4s}
@@ -265,7 +258,6 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
   <section class="ch" data-k="title" aria-label="제목"><div class="stage"><div class="col"><div class="mid" style="top:46%">
     <p class="eb r">TITLE</p><h2 class="r" id="h7">마지막으로,<br>이 이야기의 제목은?</h2>
     <input class="r" style="--d:.08" id="word" maxlength="12" autocomplete="off" enterkeyhint="done" aria-labelledby="h7" placeholder="제목을 적어 주세요">
-    <div class="ex r" style="--d:.16" id="ex"></div>
   </div></div></div></section>
 
   <section class="ch" data-k="ost" aria-label="OST"><div class="stage"><div class="col"><div class="ost">
@@ -620,7 +612,6 @@ const S={
   ending:[['꽉 닫힌 결말','덮인 책','쓸 말은 다 썼어요.<br>미련 없이 다음 책을 펼칠 수 있어요.'],['열린 결말','열쇠','아직 열지 않은 문이 있어요.<br>무엇이 나올지는 당신만 알아요.'],['아직 절정','모래시계','이야기는 지금 가장 뜨거워요.<br>모래가 다 떨어지려면 멀었어요.'],['다음 편에 계속','이어진 고리','올해의 끝이 내년의 첫 문장이에요.<br>이야기는 이어집니다.']],
   /* 나의 2026 유형 여덟 가지: 판별은 engine.js 의 kindOf. [이름, 한 줄, 특징, 잘 맞는 유형, 오브제] */
   kind:{drive:['실행형','생각이 끝나기 전에 이미 움직이고 있는 사람',['추진력','결단','끈기'],'calm','로켓'],warm:['다정형','좋아하는 마음을 숨기지 못하는 사람',['애정','공감','온기'],'deep','찻잔'],link:['연결형','먼저 손을 내밀어 사람과 사람을 잇는 사람',['관계','환대','신뢰'],'write','퍼즐 조각'],loop:['회복형','넘어진 자리에서 다음 바퀴를 시작하는 사람',['회복력','유연함','용기'],'seek','용수철'],seek:['탐구형','답보다 좋은 질문을 더 오래 품는 사람',['호기심','관찰','시선'],'loop','돋보기'],deep:['잠재형','보이는 것보다 훨씬 깊은 곳이 있는 사람',['깊이','단단함','침착함'],'warm','닻'],write:['기록형','지나간 장면을 오래 간직하고 의미를 쓰는 사람',['섬세함','기억','솔직함'],'link','깃펜'],calm:['균형형','속도보다 리듬을 지킬 줄 아는 사람',['여유','균형','안정'],'drive','돌탑']},
-  titles:['다시, 봄','느린 항해','나의 첫 장','버티는 마음','반짝','괜찮은 날들'],
 };
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -841,11 +832,8 @@ obBtn.forEach((b,i)=>{let a;dragger(b,()=>{a=O[i].ry.v},dx=>{if(focusOn)O[i].ry.
 {const b=$('#kObj');let a;dragger(b,()=>{a=O[4].ry.v},dx=>{O[4].ry.t=O[4].ry.v=a+dx*.012},()=>{O[4].ry.t=Math.round(O[4].ry.v/(2*Math.PI))*2*Math.PI});b.onclick=e=>{O[4].ry.s+=9;tap(e,1.1);tone(5)}}
 /* 7 제목 */
 const word=$('#word');
-$('#ex').innerHTML=S.titles.map((w,i)=>`<button class="w" style="--i:${i}" tabindex="-1"><span>${w}</span></button>`).join('')+'<button id="see"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>예시 보기</button>';
-$('#see').onclick=e=>{$('#ex').classList.add('open');$$('.w').forEach(b=>b.tabIndex=0);tap(e,1)};
 const setW=()=>{ans.title=word.value.trim();wordA.t=clamp([...word.value].length/8,0,1);ui()};
 word.oninput=()=>{setW();const r=word.getBoundingClientRect();ripple(W/2,r.top+r.height/2,.5)};
-$$('.w').forEach((b,i)=>b.onclick=e=>{word.value=S.titles[i];setW();tap(e,1);tone(i+2)});
 /* ── 추가 문항 16개: 문구와 보기는 저장소 원문 그대로 ── */
 const clears=[],colOf=k=>ch[at(k)].querySelector('.col'),hd=(Q,c='')=>`<p class="eb r">${Q.eb}</p><h2 class="r" id="t-${Q.id}">${Q.q}</h2>${Q.sub?`<p class="sub r" style="--d:.05${c}">${Q.sub}</p>`:''}`;
 const clean=(v,n)=>v.replace(/[\r\n]+/g,' ').replace(/\s{2,}/g,' ').trim().slice(0,n);
@@ -863,8 +851,8 @@ for(const k of KEY){const Q=STEP[k];if(!Q)continue;const c=colOf(k),id=Q.id;
   else if(Q.type==='birth'){c.innerHTML=`<div class="mid">${hd(Q)}<div class="bf r" style="--d:.1"><label>태어난 날<input type="date" min="1930-01-01" max="2025-12-31"></label><label>태어난 시간<input type="time"></label><button class="opt" aria-pressed="false"><i></i><span>시간은 잘 몰라요</span></button></div><p class="note r" style="--d:.15">${Q.note}</p></div>`;
     const[d,t]=c.querySelectorAll('input'),u=c.querySelector('.opt'),sy=()=>{const no=u.getAttribute('aria-pressed')==='true',[y,m,dd]=d.value.split('-').map(Number),[h,mi]=t.value.split(':').map(Number);N.birth=y?{y,m,d:dd,h:!no&&t.value?h:null,mi:!no&&t.value?mi:null}:null;t.parentNode.classList.toggle('off',no);ui()};
     d.onchange=t.onchange=sy;u.onclick=e=>{const on=u.getAttribute('aria-pressed')!=='true';u.setAttribute('aria-pressed',on);if(on)t.value='';tap(e,.8);sy()};clears.push(()=>{d.value=t.value='';u.setAttribute('aria-pressed',false);t.parentNode.classList.remove('off')})}
-  else{const nick=Q.type==='nick',big=id==='untold';c.innerHTML=`<div class="mid"${big?' style="top:41%"':id==='future'?' style="top:39%"':''}>${hd(Q)}<div class="r" style="--d:.1"><textarea class="ta${big?' lg':''}"${nick?' id="nickIn"':''} rows="1" maxlength="${Q.max}" aria-labelledby="t-${id}" placeholder="${Q.ph}" autocomplete="off" enterkeyhint="${big?'enter':'next'}"></textarea><p class="cnt"><span>0</span> / ${Q.max}자</p></div>${Q.note?`<p class="note r" style="--d:.15">${Q.note}</p>`:''}</div>`;
-    const f=c.querySelector('textarea'),n=c.querySelector('.cnt span'),fit=()=>{if(!big){f.style.height='auto';f.style.height=f.scrollHeight+'px'}};
+  else{const nick=Q.type==='nick',big=id==='untold',box=big||id==='future';c.innerHTML=`<div class="mid"${big?' style="top:41%"':id==='future'?' style="top:42%"':''}>${hd(Q)}<div class="r" style="--d:.1"><textarea class="ta${big?' lg':box?' lg md':''}"${nick?' id="nickIn"':''} rows="1" maxlength="${Q.max}" aria-labelledby="t-${id}" placeholder="${Q.ph}" autocomplete="off" enterkeyhint="${big?'enter':'next'}"></textarea><p class="cnt"><span>0</span> / ${Q.max}자</p></div>${Q.note?`<p class="note r" style="--d:.15">${Q.note}</p>`:''}</div>`;
+    const f=c.querySelector('textarea'),n=c.querySelector('.cnt span'),fit=()=>{if(!box){f.style.height='auto';f.style.height=f.scrollHeight+'px'}};
     f.oninput=()=>{if(!big&&/[\r\n]/.test(f.value))f.value=f.value.replace(/[\r\n]+/g,' ');const v=f.value,T=trk(id);if(v.length<(T.len||0))T.erased=(T.erased||0)+T.len-v.length;T.len=v.length;n.textContent=v.length;if(nick)N.nick=clean(v,Q.max);else if(id==='future')N.future=clean(v,Q.max);else if(big)N.story=v.slice(0,Q.max);else N.extra[id]=Q.at?v.replace(/[@\s]/g,''):clean(v,Q.max);fit();ui();if(!big){const r=f.getBoundingClientRect();ripple(W/2,r.top+r.height/2,.4)}};
     if(!big)f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.isComposing&&done(cur))goTo(cur+1)}};clears.push(()=>{f.value='';n.textContent=0;fit()});fits.push(fit)}}
 /* 마음 지도 */
