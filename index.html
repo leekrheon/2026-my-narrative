@@ -600,9 +600,13 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .rc-ch .n{color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums}
 .rc-ch .t{color:#fff;font-weight:600}
 .rc-ch .b,.rc-body{grid-column:2;margin-top:6px;color:rgba(255,255,255,.75);word-break:keep-all}
-.rc-body{grid-column:auto;margin-top:0}
+.rc-body{grid-column:auto;margin-top:8px}
+.rc-t{color:#fff;font-size:20px!important;font-weight:700!important;line-height:1.4!important;letter-spacing:-.03em;word-break:keep-all}
+.rc-ch .b.solo{margin-top:0}
 .rc-ch+.rc-ch{margin-top:24px}
 .rc-close{color:#fff;word-break:keep-all}
+.rc-more{display:block;width:100%;height:48px;margin-top:24px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.rc-more[hidden],.recap-cap .rc-more{display:none}
 .rc-wait{display:flex;flex-direction:column;gap:10px}
 .rc-wait p{color:rgba(255,255,255,.6)}
 .rc-wait i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:shim 1.4s linear infinite}
@@ -733,6 +737,7 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 <script src="songs.js"></script>
 <script src="engine.js"></script>
 <script src="saju.js"></script>
+<script src="report-local.js"></script>
 <script src="chrome.js"></script>
 <script>
 /* ───────────── 질문 · 분석 사전은 engine.js 에 (scripts/sim.js 와 공유) ───────────── */
@@ -784,7 +789,8 @@ function qSlide(Q, scene) {
       `<button class="opt rv" role="${multi ? "checkbox" : "radio"}" aria-checked="false" style="--d:${.22 + i * (multi ? .025 : .05)}s" data-k="${o.k}"><span class="ol">${o.t}</span></button>`).join("")}</div>
     <p class="foot rv" style="--d:.5s">${multi ? `최대 ${Q.max}개 · <span class="mcount">0 / ${Q.max}</span>` : "선택에 정답은 없어요"}</p>` + ctaHTML(true);
   el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    const k = b.dataset.k;
+    const k = b.dataset.k, had = [].concat(S.ans[Q.id] || []);
+    if (multi ? had.includes(k) : had.length && had[0] !== k) tr(Q.id).changes++;
     if (!multi) S.ans[Q.id] = k;
     else {
       let cur = (S.ans[Q.id] || []).slice(); const o = Q.opts.find(x => x.k === k);
@@ -886,6 +892,12 @@ ENG.STEPS.forEach((Q, i) => {
 });
 const slides = [...stage.children];
 let cur = 0, lock = false;
+/* 고르는 패턴: 질문마다 머문 시간(화면이 꺼진 동안은 빼요)·답을 바꾼 횟수·되돌아온 횟수. 리포트에만 쓰고 저장하지 않아요 */
+const TRACK = {}; let tId = null, tAt = 0;
+const tr = id => TRACK[id] || (TRACK[id] = { ms: 0, changes: 0, backs: 0 });
+const trackStop = () => { if (tId && tAt) tr(tId).ms += performance.now() - tAt; tAt = 0; };
+const trackGo = (s, back) => { trackStop(); tId = SURVEY_KINDS.includes(s.dataset.kind) ? s.dataset.q : null; if (tId) { tAt = performance.now(); if (back) tr(tId).backs++; } };
+document.addEventListener("visibilitychange", () => { if (document.hidden) trackStop(); else if (tId) tAt = performance.now(); });
 
 const canAdvance = () => slides[cur].dataset.kind === "reveal";
 const SURVEY_KINDS = ["q", "pad", "text", "nick"];
@@ -896,7 +908,7 @@ function go(i) {
   const prev = slides[cur]; [prev, slides[i]].forEach(x => x.classList.add("anim")); clearTimeout(go.t);
   go.t = setTimeout(() => slides.forEach(x => x.classList.remove("anim")), 900);
   slides.forEach((s, j) => { s.classList.toggle("active", j === i); s.classList.toggle("past", j < i); });
-  cur = i; const s = slides[i];
+  trackGo(slides[i], i < cur); cur = i; const s = slides[i];
   document.body.dataset.scene = s.dataset.scene; BG.scene(s.dataset.scene);
   const survey = slides.filter(x => SURVEY_KINDS.includes(x.dataset.kind)), si = survey.indexOf(s), inSurvey = si >= 0;
   $("#steps").classList.toggle("on", inSurvey);
@@ -912,7 +924,7 @@ function go(i) {
   s.querySelectorAll(".meter .tr i").forEach(b => { b.style.transform = "scaleX(0)"; setTimeout(() => b.style.transform = `scaleX(${b.dataset.w / 100})`, 900); });
 }
 const next = () => go(cur + 1);
-$("#skipBtn").onclick = () => { const s = slides[cur]; if (s.dataset.kind === "q") { delete S.ans[s.dataset.q]; next(); } };
+$("#skipBtn").onclick = () => { const s = slides[cur]; if (s.dataset.kind === "q") { delete S.ans[s.dataset.q]; next(); delete TRACK[s.dataset.q]; } };
 $("#back").onclick = () => go(cur - 1);
 /* 확대 방지: iOS 핀치(gesture*) · 더블탭 */
 ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -963,7 +975,7 @@ function padSet(e) {
   S.pad = { e: x, v: 1 - y, d: y }; orb.style.left = x * 100 + "%"; orb.style.top = y * 100 + "%"; orb.classList.add("on");
   $("#padNext").disabled = false;
 }
-pad.addEventListener("pointerdown", e => { pad.classList.add("drag"); padSet(e); pad.setPointerCapture(e.pointerId); buzz(8); });
+pad.addEventListener("pointerdown", e => { if (S.pad) tr("pad").changes++; pad.classList.add("drag"); padSet(e); pad.setPointerCapture(e.pointerId); buzz(8); });
 pad.addEventListener("pointermove", e => { if (pad.classList.contains("drag")) padSet(e); });
 pad.addEventListener("pointerup", () => pad.classList.remove("drag"));
 $("#padNext").onclick = () => S.pad && next();
@@ -1085,36 +1097,78 @@ function peopleHTML() {
 }
 function watchPeople() { loadPeople(); clearInterval(peopleT); peopleT = setInterval(loadPeople, 30000); }
 
-/* ───────────── AI 리포트 (Supabase Edge Function → OpenRouter). 실패해도 조용히 기본 결산만 보여줘요 ───────────── */
-let reportReq = null;
-function startReport() {
-  if (reportReq) return; S.report = null;
+/* ───────────── AI 리포트 (Supabase Edge Function → OpenRouter). 실패하면 기기에서 쓴 같은 분량의 리포트를 보여줘요 ───────────── */
+let reportKey = "", reportRun = 0;
+const whenVisible = () => document.visibilityState === "visible" ? Promise.resolve() : new Promise(r => { const f = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", f); r(); } }; document.addEventListener("visibilitychange", f); });
+async function askReport(body, ms) {
+  const C = window.NARRATIVE_CONFIG, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(C.SUPABASE_URL + "/functions/v1/narrative-report", { method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
+    const j = r.ok ? await r.json() : null;
+    return j && j.chapters && j.chapters.length ? j : null;
+  } catch (e) { console.warn("report", e); return null; } finally { clearTimeout(t); }
+}
+/* 절대 비지 않는 리포트
+ * 1) 기기에서 쓴 예비 리포트를 항상 먼저 준비 → 2) 설문으로 쓴 AI 리포트가 오면 그걸로(빠진 항목만 예비 글로 채움)
+ * 3) 35초가 지나도 AI 가 안 오면 예비 리포트를 보여 주고, 4) 더 좋은 글이 늦게 오면 읽는 중에는 버튼으로 권해요 */
+const REPORT_WAIT = 35000;
+function localReport(saju) {
+  const R = S.result, a = S.ans;
+  return window.LocalReport.build({ nick: S.nick, type: R.type, v: R.v, e: R.e, ans: a, kw: L("theme", a.theme), em: L("emotion", a.emotion), nextText: L("next", a.next)[0],
+    future: S.future, place: S.extra.place, first: S.extra.first, thanks: S.extra.thanks, song: R.song.title, saju, track: TRACK });
+}
+function startReport(force) {
   const C = window.NARRATIVE_CONFIG, R = S.result, a = S.ans;
-  if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || C.SUPABASE_ANON_KEY === "__FILL__") return;
-  let saju = ""; try { saju = S.birth ? window.Saju.summary(window.Saju.calc(S.birth)) : ""; } catch (e) { console.warn("saju", e); }
+  let sj = null, saju = ""; try { sj = S.birth ? window.Saju.calc(S.birth) : null; saju = sj ? window.Saju.summary(sj) : ""; } catch (e) { console.warn("saju", e); }
   const body = { nick: S.nick, type: TYPES[R.type].name, prologue: L("prologue", a.prologue)[0], storyline: L("storyline", a.storyline)[0],
     keywords: L("theme", a.theme), emotions: L("emotion", a.emotion), next: L("next", a.next)[0], mood: moodName(R.v, R.e),
     story: S.story, future: S.future, place: S.extra.place, first: S.extra.first, thanks: S.extra.thanks, insta: S.extra.insta,
     photo: S.photo, song: { title: R.song.title, artist: R.song.artist }, with: R.match ? R.match.members.map(r => r.nickname) : [], saju };
-  S.reportState = "wait";
-  const ask = (b, ms) => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), ms);
-    return fetch(C.SUPABASE_URL + "/functions/v1/narrative-report", { method: "POST", signal: ctl.signal,
-      headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, body: JSON.stringify(b) })
-      .then(r => r.ok ? r.json() : null).catch(() => null).then(j => j && j.chapters && j.chapters.length ? j : null); };
-  // 한 번 실패하면 인스타·사진 없이 다시 써요 (사용자에겐 계속 '쓰고 있어요'만 보여요)
-  reportReq = ask(body, 140000).then(j => j || ask({ ...body, insta: "", photo: null }, 60000))
-    .then(j => { S.report = j; S.reportState = j ? "done" : "none"; renderRecap(); setTimeout(() => prepStory().catch(() => {}), 600); });
+  const key = JSON.stringify(body);
+  if (!force && key === reportKey) return;   // 같은 답이면 다시 쓰지 않아요
+  reportKey = key; const run = ++reportRun, live = () => run === reportRun;
+  trackStop(); body.pattern = window.LocalReport.patternText(window.LocalReport.pattern(TRACK));
+  const loc = localReport(sj);
+  S.report = S.reportNext = null; S.reportState = "wait"; renderRecap();
+  const show = j => { S.report = j; S.reportNext = null; S.reportState = "done"; renderRecap(); setTimeout(() => prepStory().catch(() => {}), 600); };
+  const offer = ai => {
+    if (!live() || !ai) return; const j = window.LocalReport.merge(ai, loc);
+    if (!S.report || slides[cur].id !== "recapSlide") show(j);      // 아직 안 읽었으면 바로 이걸로
+    else { S.reportNext = j; const el = $("#feedBtn"); if (el) { el.hidden = false; el.textContent = moreLabel(); } }   // 읽는 중에는 글을 갑자기 바꾸지 않아요
+  };
+  if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || C.SUPABASE_ANON_KEY === "__FILL__") return show(loc);
+  setTimeout(() => { if (live() && !S.report) show(loc); }, REPORT_WAIT);
+  (async () => {
+    let j = null;
+    for (let i = 0; i < 3 && !j && live(); i++) {   // 화면 잠금·앱 전환으로 끊기면 돌아왔을 때 다시
+      if (i) await new Promise(r => setTimeout(r, 1500));
+      await whenVisible();
+      if (live() && !(S.report && S.report.usedFeed)) j = await askReport({ ...body, insta: "" }, 90000);
+    }
+    if (!live() || (S.report && S.report.usedFeed)) return;
+    if (j) offer(j); else if (!S.report) show(loc);
+  })();
+  if (body.insta) askReport(body, 145000).then(j => { if (j && j.usedFeed) offer(j); });
 }
+const moreLabel = () => S.reportNext && S.reportNext.usedFeed ? "인스타 속 장면도 담아 보기" : "더 자세한 이야기 보기";
+$("#recapCard").addEventListener("click", e => {
+  if (e.target.closest("#feedBtn") && S.reportNext) { S.report = S.reportNext; S.reportNext = null; renderRecap(); $("#recapScroll").scrollTop = 0; prepStory().catch(() => {}); }
+});
 function reportHTML(D) {
   if (S.reportState === "wait") return `<section class="rc-sec rc-in" ${D()}><div class="rc-wait"><p>${esc(S.nick)}님의 이야기를 쓰고 있어요</p><i></i><i></i><i></i></div></section>`;
   const r = S.report; if (!r) return "";
-  const t = x => esc(String(x || ""));
-  const ch = (r.chapters || []).slice(0, 3).map((c, i) => `<div class="rc-ch"><span class="n">0${i + 1}</span><span class="t">${t(c.title)}</span><p class="b">${t(c.body)}</p></div>`).join("");
-  const blk = (label, o) => o && o.body ? `<section class="rc-sec rc-in" ${D()}><p class="rc-l">${label}</p><p class="rc-v" style="font-weight:600">${t(o.title)}</p><p class="rc-body" style="margin-top:6px">${t(o.body)}</p></section>` : "";
-  return `<section class="rc-sec rc-in" ${D()}><p class="rc-l">올해의 이야기</p>${ch}</section>
-    ${blk("타고난 결", r.nature)}
-    ${blk("2027을 향해", r.next)}
-    ${(r.words || []).length ? `<section class="rc-sec rc-in" ${D()}><p class="rc-l">올해를 남기는 세 단어</p><div class="rc-chips">${r.words.slice(0, 3).map(w => `<span class="rc-chip">${t(w)}</span>`).join("")}</div></section>` : ""}`;
+  const t = x => esc(String(x || "")), box = (label, inner) => `<section class="rc-sec rc-in" ${D()}><p class="rc-l">${label}</p>${inner}</section>`;
+  const blk = (label, o) => o && o.body ? box(label, `<p class="rc-t">${t(o.title)}</p><p class="rc-body">${t(o.body)}</p>`) : "";
+  const ch = (arr) => arr.map((c, i) => `<div class="rc-ch"><span class="n">0${i + 1}</span>${c.title ? `<span class="t">${t(c.title)}</span><p class="b">${t(c.body)}</p>` : `<p class="b solo">${t(c)}</p>`}</div>`).join("");
+  return `<button class="rc-more rc-in" ${D()} id="feedBtn" type="button" ${S.reportNext ? "" : "hidden"}>${moreLabel()}</button>
+    ${blk("당신이라는 사람", r.self)}
+    ${blk("고르는 순간에 드러난 마음", r.pace)}
+    ${box("당신이 보낸 올해", ch(r.chapters.slice(0, 3)))}
+    ${blk("올해의 운세", r.y26)}
+    ${blk("내년의 운세", r.y27)}
+    ${box("내년을 더 좋게 만드는 세 가지", ch(r.tips.slice(0, 3)))}
+    ${box("올해를 남기는 세 단어", `<div class="rc-chips">${r.words.slice(0, 3).map(w => `<span class="rc-chip">${t(w)}</span>`).join("")}</div>`)}`;
 }
 /* 프로필 원: 닉네임 첫 글자 + 닉네임 해시 색 (사진 없이 겹치는 효과) */
 const avColor = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return `hsl(${h % 360} 70% 78%)`; };
@@ -1142,8 +1196,8 @@ function renderRecap() {
       <div class="rc-chips">${PERSONA[R.type].tr.map(t => `<span class="rc-chip">${t}</span>`).join("")}</div>
       <p class="pair">오늘 꼭 만나 보면 좋은 유형 <b>${PERSONA[PAIR[R.type]].name}</b></p></div>
     ${S.report && S.report.headline ? `<p class="rc-lead rc-in" style="--d:.14s">${esc(S.report.headline)}</p>` : ""}
-    <div id="peopleBox">${peopleHTML()}</div>
     ${reportHTML(D)}
+    <div id="peopleBox">${peopleHTML()}</div>
     ${sec("올해의 시작", one(L("prologue", a.prologue)[0]))}
     ${sec("올해의 흐름", one(L("storyline", a.storyline)[0]))}
     ${sec("키워드", chips(L("theme", a.theme)))}

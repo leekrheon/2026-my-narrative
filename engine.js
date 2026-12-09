@@ -20,7 +20,7 @@ const LEX = {
  * 선택지 → fx: 서사 테마 가중치, ve: [정서가 Δ, 각성도 Δ], d: 깊이 Δ, role: 곡의 역할, up/low: 밝은/무거운 감정 표시
  * (구 Q4 '기억하고 싶은 순간'은 Q3·Q5와 겹쳐 삭제 → 그 테마 신호를 Q2·Q3 가중치에 옮겼어요) */
 const STEPS = [
-  { id: "prologue", type: "single", eb: "PROLOGUE", q: "올해를 시작할 때의 당신은<br>어떤 사람이었나요?", opts: [
+  { id: "prologue", type: "single", eb: "PROLOGUE", q: "올해를 시작할 때의 당신은<br>어떤 사람이었나요?", sub: "떠오르는 대로 골라주세요. 고르는 속도와 망설임도 리포트에 담겨요.", opts: [
     { k: "hope", t: "새로운 시작에 부풀어 있던 사람", fx: { explore: 1.5, agency: 1 }, ve: [.2, .2], d: -.05 },
     { k: "run", t: "무언가를 이루기 위해 달려가던 사람", fx: { agency: 2.5 }, ve: [.1, .25] },
     { k: "change", t: "변화가 필요하다고 느끼던 사람", fx: { redemption: 1, explore: 1, contamination: .5 }, ve: [-.05, .05], d: .05 },
