@@ -67,3 +67,9 @@ alter publication supabase_realtime add table narrative_queue;
 --   narrative_people(p_ans, p_token, p_title, p_artist)    : 최근 12시간 참가자 중 닮은 3명
 --   narrative_update(p_id, p_key, p_message, p_type, p_story, p_answers) : 노래를 올린 뒤 쓴 답 덧붙이기 (p_key 는 올릴 때 answers.key 로 보낸 값)
 --   narrative_split_private : answers 중 match(겹친 키워드)만 공개 표에 남겨요
+
+-- 2026-12-10 새 설문 화면(index.html): 표와 함수는 그대로 쓰고, narrative_private.answers 에 아래 값이 더 담겨요
+--   next        : 새해에 쓰고 싶은 이야기 (이제 노래를 고른 뒤에 물어서 narrative_update 로 들어와요)
+--   place, first, thanks : 자주 머문 곳, 처음 해본 일, 고마웠던 사람
+--   narrative   : { genre, start, cast[], month, line[5](1·4·7·10·12월, 0~100), end, title }
+--   생년월일과 고르는 패턴은 저장하지 않아요 (리포트를 쓸 때만 사용)
