@@ -596,7 +596,11 @@ body.kb .slide.active[data-kind="text"],body.kb .slide.active[data-kind="nick"]{
 .ty .pair{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);word-break:keep-all}
 .ty .pair b{color:#fff;font-weight:600}
 .rc-lead{margin-top:16px;color:#fff;font-size:20px!important;font-weight:600!important;line-height:1.45!important;letter-spacing:-.03em;word-break:keep-all}
-.rc-body{margin-top:14px;color:rgba(255,255,255,.8);line-height:1.75!important;word-break:keep-all}
+.rc-body{margin-top:14px;color:rgba(255,255,255,.88);line-height:1.8!important;word-break:keep-all}
+/* 리포트 글: 부크크 명조 (㈜부크크, 무료·웹 탑재 가능, 원본 그대로 사용) */
+@font-face{font-family:"Bookk Myungjo";src:url("fonts/BookkMyungjo-Lt.woff2") format("woff2");font-weight:300 500;font-display:swap}
+@font-face{font-family:"Bookk Myungjo";src:url("fonts/BookkMyungjo-Bd.woff2") format("woff2");font-weight:600 700;font-display:swap}
+.rc-lead,.rc-t,.rc-t *,.rc-body,.rc-body *{font-family:"Bookk Myungjo","Noto Sans KR",serif}
 .rc-t{color:#fff;font-size:20px!important;font-weight:700!important;line-height:1.4!important;letter-spacing:-.03em;word-break:keep-all}
 .rc-more{display:block;width:100%;height:48px;margin-top:24px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .rc-more[hidden],.recap-cap .rc-more{display:none}
@@ -1112,6 +1116,7 @@ function localReport(saju) {
     future: S.future, place: S.extra.place, first: S.extra.first, thanks: S.extra.thanks, song: R.song.title, saju, track: TRACK });
 }
 function startReport(force) {
+  if (document.fonts) ["400", "700"].forEach(w => document.fonts.load(`${w} 16px "Bookk Myungjo"`, "가").catch(() => {}));   // 리포트를 쓰는 동안 미리 받아요
   const C = window.NARRATIVE_CONFIG, R = S.result, a = S.ans;
   let sj = null, saju = ""; try { sj = S.birth ? window.Saju.calc(S.birth) : null; saju = sj ? window.Saju.summary(sj) : ""; } catch (e) { console.warn("saju", e); }
   const body = { nick: S.nick, type: TYPES[R.type].name, prologue: L("prologue", a.prologue)[0], storyline: L("storyline", a.storyline)[0],
