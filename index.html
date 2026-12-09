@@ -45,14 +45,14 @@ h1{font-size:calc(34px*var(--f))}.ln{display:block}
 
 /* 헤더 */
 header{position:fixed;z-index:5;left:0;right:0;top:0;height:calc(76px*var(--h));pointer-events:none}
-header>*{position:absolute;top:calc(18px*var(--h));pointer-events:auto}
+header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(#1c1c1c 46%,rgba(28,28,28,0));opacity:0;transition:opacity .6s ease;pointer-events:none!important}.rep header::before{opacity:1}header>*{position:absolute;top:calc(18px*var(--h));pointer-events:auto}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
 .ib::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(22,22,23,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .45s ease}
 .lit .ib::before{opacity:1}
 .ib[hidden]{display:none}.ib svg{position:relative;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #back{left:14px;transition:opacity .4s}#snd{right:14px}#snd::before{opacity:1}#snd :is(.on,.off){transition:opacity .45s ease}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{opacity:0}
 #mark{left:50%;transform:translateX(-50%);height:44px;display:grid;place-items:center;pointer-events:none}
-#toast{grid-area:1/1;transition:opacity .35s ease,filter .4s ease,scale .5s var(--out)}
+#logo{height:21px;width:auto;display:block;filter:drop-shadow(0 0 7px rgba(28,28,28,.75))}#toast{position:absolute;top:50px;transition:opacity .35s ease,filter .4s ease,scale .5s var(--out)}
 #toast{height:40px;padding:0 18px;border-radius:20px;background:rgba(22,22,23,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;opacity:0;filter:blur(10px);scale:.25 .8}
 #mark.msg #toast{opacity:1;filter:none;scale:1}
 
@@ -184,6 +184,12 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 #oQ b{color:#fff;font-weight:700}.ost .kc:empty{display:none}
 .rp .wt{margin:calc(20px*var(--v)) 0 0;color:var(--soft);transition:opacity .4s ease}.rp .bar{width:120px;height:2px;border-radius:1px;margin:calc(26px*var(--v)) auto 0;background:rgba(255,255,255,.16);overflow:hidden}.rp .bar i{display:block;height:100%;width:40%;background:#fff;border-radius:1px;animation:run 1.9s ease-in-out infinite alternate}@keyframes run{from{translate:0}to{translate:150%}}
 .pp{display:flex;gap:14px;align-items:flex-start;padding:calc(18px*var(--v)) 0;border-bottom:1px solid rgba(255,255,255,.16)}.pp>div{flex:1}.pp b{display:block;color:#fff;font-size:calc(19px*var(--f))}.pp p{margin:4px 0 0;font-size:calc(16px*var(--f));line-height:1.55;color:#d6d8dc}.pp a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.38);color:#fff;font-size:15px;font-weight:650;text-decoration:none}
+[data-font=stellar] .row small{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:calc(15px*var(--f));letter-spacing:-.02em}
+/* 마음 건강 이야기 */
+.rp .care{border-top:0;padding-top:calc(30px*var(--v))}.care canvas{display:block;width:calc(100% + 52px);margin:0 -26px calc(6px*var(--v));height:auto}
+.rp h4{margin:calc(52px*var(--v)) 0 calc(16px*var(--v));font-weight:700;font-size:calc(22px*var(--f));line-height:1.3;color:#fff}[data-font=stellar] .rp h4{font-family:"Stellar Serif","Pretendard Variable",serif;font-weight:400;font-size:calc(33px*var(--f));line-height:1.15}
+.care ul{list-style:none;margin:calc(8px*var(--v)) 0 0;padding:0}.care li{padding:calc(18px*var(--v)) 0;border-bottom:1px solid rgba(255,255,255,.16)}.care li a{display:block;color:#fff;font-size:calc(18px*var(--f));font-weight:650;line-height:1.45;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px;text-decoration-thickness:1px}.care li p{margin:8px 0 0;font-size:calc(16px*var(--f));line-height:1.6;color:#c9ccd1}
+.care a.opt{display:grid;place-items:center;text-decoration:none}.care .cn{margin:calc(22px*var(--v)) 0 0;font-size:14px;line-height:1.6;color:#a4a7ad}
 /* 공유 */
 .kd .shb{pointer-events:auto;width:auto;display:inline-block;height:46px;min-height:44px;padding:0 24px;margin:calc(16px*var(--v)) 0 0;font-size:16px}.kd .shb[hidden]{display:none}.rp .shb{margin:calc(28px*var(--v)) 0 0;height:56px}
 #share{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:rgba(22,22,23,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transition:opacity .42s ease;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:contain;touch-action:pan-x}
@@ -222,7 +228,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 <canvas id="gl" aria-hidden="true"></canvas>
 <header>
   <button id="snd" class="ib" aria-label="배경 음악 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><g class="on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.7a7.5 7.5 0 0 1 0 10.6"/></g><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
-  <div id="mark"><div id="toast" role="status" aria-live="polite"></div></div>
+  <div id="mark"><img id="logo" src="assets/narrative-logo.png" width="758" height="144" alt="Narrative"><div id="toast" role="status" aria-live="polite"></div></div>
 </header>
 <main id="app">
   <section class="ch" data-k="intro" aria-label="프롤로그"><div class="stage"><div class="col"><div class="mid" style="top:44%">
@@ -606,11 +612,11 @@ void main(){
   gl_FragColor=vec4(c,1.);}
 </script>
 
-<script src="config.js?v=1210c"></script>
-<script src="songs.js?v=1210c"></script>
-<script src="engine.js?v=1210c"></script>
-<script src="saju.js?v=1210c"></script>
-<script src="report-local.js?v=1210c"></script>
+<script src="config.js?v=1210d"></script>
+<script src="songs.js?v=1210d"></script>
+<script src="engine.js?v=1210d"></script>
+<script src="saju.js?v=1210d"></script>
+<script src="report-local.js?v=1210d"></script>
 <script>
 {
 /* ───────── 문항: 여기만 고치면 됩니다 ───────── */
@@ -797,7 +803,7 @@ function paint(){
 
 /* ── 장이 바뀔 때 ── */
 let tmr=0,cntId=0,rolled=false;
-function enter(c){const first=cur<0;if(c<cur&&STEP[KEY[c]])trk(STEP[KEY[c]].id).backs++;cur=c;document.body.classList.toggle('lit',!['month','line','end','epi','q:pad','kind'].includes(KEY[c]));ui();if(!first){say(NAME[c]);tone(c)}
+function enter(c){const first=cur<0;if(c<cur&&STEP[KEY[c]])trk(STEP[KEY[c]].id).backs++;cur=c;document.body.classList.toggle('lit',!['month','line','end','epi','q:pad','kind'].includes(KEY[c]));ui();document.body.classList.toggle('rep',c===LAST);if(!first)tone(c);
   if(c===at('month')&&!rolled&&ans.month==null){rolled=true;const t0=performance.now();const f=t=>{if(ans.month!=null)return;const k=clamp((t-t0-200)/1900,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setM(Math.round(1+5*(RM?1:e)));if(k<1)requestAnimationFrame(f);else ch[at('month')].classList.add('glow')};requestAnimationFrame(f)}
   const k=KEY[c];if(k==='q:nick')recents();if(k==='ost')ost();if(k==='epi')result();if(['title','epi','kind','report'].includes(k))makeReport();if(c>at('q:insta')&&N.extra.insta)feedFor(N.extra.insta);
   if(!first&&c===at('ost')+1&&LIVE&&!sent&&!sending&&N.nick)say('노래를 올리면 답도 저장돼요');sync()}
@@ -915,7 +921,23 @@ function renderReport(r){clearInterval(waitT);book=r;const who=N.nick||'당신',
   const pp=mkEl('section');pp.id='people';pp.hidden=true;parts.push(pp);
   if(song)parts.push(sec('올해의 OST',song.title,mkEl('p','sg rv',song.artist),bd(song._why({nick:who}))));if(N.future)parts.push(sec('내년의 나',`“${N.future}”`));
   const b=mkEl('button','opt shb rv');b.append(mkEl('i'),mkEl('span','','이미지로 저장하고 공유하기'));b.onclick=()=>openShare();parts.push(b);
-  $('#rp').replaceChildren(...parts);showPeople();reveal()}
+  parts.push(careOf());$('#rp').replaceChildren(...parts);showPeople();reveal();careArt()}
+
+/* ───────── 마음 건강 이야기와 초대 선물 (협찬: 마인드카페) ─────────
+ * 선물 구성은 마인드카페가 2026-12-09 에 보내 준 안내 그대로. 바뀌면 GIFT 만 고치면 된다. 협찬이라는 사실은 마지막 줄에 밝힌다. */
+const CARE={flutter:'설렘이 많았던 해에는 마음도 그만큼 바쁘게 뛰었을 거예요. 좋은 일에도 쉬는 시간은 필요해요.',happy:'행복했던 해일수록 지친 마음을 미처 알아채지 못할 때가 있어요. 잘 지낸 나도 돌봄을 받을 자격이 있어요.',thanks:'고마운 사람을 떠올리는 동안, 나에게 고맙다고 말하는 일은 자주 뒤로 밀려요. 올해는 그 인사를 나에게도 건네 주세요.',proud:'해낸 일이 많았던 만큼 긴장을 풀 틈은 적었을 거예요. 잘 쉬는 것도 다음을 준비하는 일이에요.',peace:'평온함은 저절로 오지 않아요. 올해 당신이 조용히 지켜 낸 리듬이 있었을 거예요.',miss:'그리움은 그만큼 마음을 주었다는 뜻이에요. 서둘러 지우지 않아도 괜찮아요.',lonely:'외로움은 혼자라서가 아니라, 마음을 나눌 자리가 필요하다는 신호일 때가 많아요.',anxious:'불안이 자주 찾아온 건 마음이 약해서가 아니에요. 잘하고 싶은 일이 그만큼 많았다는 뜻이기도 해요.',regret:'아쉬움이 남았다면 그만큼 진심이었다는 뜻이에요. 후회 대신 수고했다는 말을 먼저 건네 보세요.',stuck:'막막한 날에는 답을 찾는 것보다 숨을 고르는 일이 먼저예요. 멈춰 있던 시간도 올해의 일부예요.'};
+const GIFT=[['나를 찾아서 프리미엄, 심리검사 이용권 1매','오늘 읽은 내 이야기를 조금 더 깊이 들여다보고 싶을 때. 성향과 스트레스, 회복하는 힘을 20분쯤 걸려 차분히 살펴봐요.','https://www.mindcafe.co.kr/pc/interpret?id=1789307287-0'],['코끼리 수면·명상 무료 이용권 1매','생각이 많아 잠들기 어려운 밤에. 눈을 감고 따라가기만 하면 돼요.','https://kokkiri.kr/'],['마인드비타 스트레스 케어 1개','긴장이 풀리지 않는 날에. 스트레스로 인한 긴장 완화에 도움을 줄 수 있는 L-테아닌이 들어 있어요.','https://macamall.co.kr/product/detail.html?product_no=44'],['마인드비타 멜라츄 2개','하루를 천천히 마무리하는 저녁 루틴으로.','https://macamall.co.kr/product/detail.html?product_no=90']];
+function careOf(){const e=mkEl('section','care'),p=x=>mkEl('p','bd rv',x),em=[].concat(N.ans.emotion||[]),k=['anxious','lonely','stuck','miss','regret'].find(x=>em.includes(x))||em[0];e.id='care';
+  const art=mkEl('canvas','rv');art.width=1080;art.height=760;art.setAttribute('aria-hidden','true');
+  const ul=mkEl('ul');GIFT.forEach(([t,d,u])=>{const li=mkEl('li','rv'),a=mkEl('a','',t);a.href=u;a.target='_blank';a.rel='noopener';li.append(a,mkEl('p','',d));ul.append(li)});
+  const m=mkEl('a','opt shb rv');m.append(mkEl('i'),mkEl('span','','마음 이야기 나눌 곳 둘러보기'));m.href='https://www.mindcafe.co.kr/';m.target='_blank';m.rel='noopener';
+  e.append(art,mkEl('p','eb rv','리포트를 덮기 전에'),mkEl('h3','rv','한 해를 지나온 마음에게'),p(CARE[k]||'한 해 동안 몸은 자주 챙겼어도, 마음에는 안부를 묻지 못한 날이 많았을 거예요.'),p('오늘 밤에는 지금 기분에 이름을 하나만 붙여 보세요. 걱정인지, 서운함인지, 그냥 피곤함인지. 이름을 붙이고 나면 감정과 나 사이에 조금 거리가 생겨요. 그 틈에서 마음이 쉬어요.'),p('혼자 정리하기 어려운 날도 있어요. 그럴 때는 말할 곳이 하나 있는 것만으로 꽤 가벼워져요. 마인드카페는 이름을 밝히지 않고 고민을 나누고, 원하면 심리검사와 전문가 상담까지 이어 갈 수 있는 곳이에요.'),
+    mkEl('h4','rv','오늘 초대받은 분들께'),p('그래서 마인드카페와 함께, 이 자리에 와 주신 한 분 한 분께 15만 원 상당의 마음 돌봄 선물을 준비했어요. 새해가 오기 전 21일 동안 천천히 꺼내 써 보세요.'),ul,m,mkEl('p','cn rv','선물은 〈2027 EARLY ACCESS〉 초대 손님께 현장에서 드려요. 드시는 제품은 포장의 성분과 주의사항을 먼저 확인해 주세요. 마인드카페 협찬.'));return e}
+/* 그림: 물결 장면을 한 번 그려 위아래를 바탕색으로 녹인다 */
+async function careArt(){const c=$('#care canvas');if(!c)return;const pl=await plate(15,{x:.2}),g=c.getContext('2d');if(!c.isConnected)return;g.drawImage(pl,0,-(IH-c.height));pl.width=0;const k=g.createLinearGradient(0,0,0,c.height);k.addColorStop(0,'rgba(28,28,28,1)');k.addColorStop(.3,'rgba(28,28,28,0)');k.addColorStop(.72,'rgba(28,28,28,0)');k.addColorStop(1,'rgba(28,28,28,1)');g.fillStyle=k;g.fillRect(0,0,c.width,c.height)}
+/* 리포트를 읽고 이미지를 저장한 뒤 창을 닫으면, 이어지는 이야기로 천천히 내려간다 (한 번만) */
+let shSaved=false,cared=false;
+function toCare(){const e=$('#care');if(!e||cared||!shSaved||cur!==LAST)return;cared=true;const b=Math.min(maxY(),scrollY+e.getBoundingClientRect().top-H*.04);if(b<=scrollY)return;wheeling=false;if(RM)return scrollTo(0,b);ease={a:scrollY,b,t:0,d:clamp((b-scrollY)/H*.9,1.4,3)}}
 
 /* ───────── 인스타 공유 이미지 (1080×1920) ─────────
  * 배경과 오브제는 화면과 같은 셰이더로 한 장씩 새로 그리고, 글자는 그 위에 같은 글꼴로 다시 쓴다(화면 캡처가 아니라서 선명하다).
@@ -978,10 +1000,10 @@ async function makeShots(run){const live=()=>run===shRun;
 function openShare(){if(!kind)return say('앞의 질문에 먼저 답해 주세요');const b=$('#share');shFrom=document.activeElement;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'));['#app','header','footer'].forEach(q=>$(q).inert=true);$('#shX').focus({preventScroll:true});
   const k=JSON.stringify([N.nick,kind,ans,line.map(l=>l.t),song&&song.title,book&&[book.headline,book.self.body,book.job.body]]);if(k!==shKey||!shots.length){shKey=k;const run=++shRun;shots.forEach(s=>s.src.startsWith('blob:')&&URL.revokeObjectURL(s.src));shots=[];shTotal=0;shDone=false;$('#shStrip').replaceChildren();$('#shStrip').scrollLeft=0;shSay(INAPP?'이미지를 길게 누르면 저장할 수 있어요.':'');
     makeShots(run).catch(e=>{console.warn('share',e);if(run===shRun){shKey='';shSay('이미지를 만들지 못했어요. 닫았다가 다시 열어 주세요.');if(shots.length){shDone=true;shUI()}}})}shUI()}
-function closeShare(){const b=$('#share');b.classList.remove('on');['#app','header','footer'].forEach(q=>$(q).inert=false);setTimeout(()=>b.hidden=true,450);shFrom?.focus?.({preventScroll:true})}
-const down=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)};
+function closeShare(){const b=$('#share');b.classList.remove('on');['#app','header','footer'].forEach(q=>$(q).inert=false);setTimeout(()=>b.hidden=true,450);shFrom?.focus?.({preventScroll:true});setTimeout(toCare,480)}
+const down=f=>{shSaved=true;const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)};
 async function shareFiles(files,fallback){if(INAPP&&!canShare(files))return shSay('이 앱에서는 바로 공유할 수 없어요. 이미지를 길게 눌러 저장하거나, 메뉴에서 다른 브라우저로 열어 주세요.');
-  if(!canShare(files))return fallback();shBusy=true;shUI();try{await navigator.share({files})}catch(e){if(e.name==='NotAllowedError')shSay('한 번 더 눌러 주세요.');else if(e.name!=='AbortError'){console.warn(e);await fallback()}}finally{shBusy=false;shUI()}}
+  if(!canShare(files))return fallback();shBusy=true;shUI();try{await navigator.share({files});shSaved=true}catch(e){if(e.name==='NotAllowedError')shSay('한 번 더 눌러 주세요.');else if(e.name!=='AbortError'){console.warn(e);await fallback()}}finally{shBusy=false;shUI()}}
 const saveAll=async fs=>{shBusy=true;shUI();for(const f of fs){down(f);await wait(450)}shBusy=false;shUI();shSay(`${fs.length}장을 저장했어요. 브라우저가 물어보면 여러 파일 받기를 허용해 주세요.`)};
 $('#shX').onclick=closeShare;$('#shStrip').addEventListener('scroll',shUI,{passive:true});
 $('#shGo').onclick=()=>{const s=shots[shAt()];if(s)shareFiles([s.file],()=>{down(s.file);shSay('이미지를 저장했어요. 인스타그램에서 사진을 골라 올려 주세요.')})};
@@ -1057,10 +1079,11 @@ async function watch(){while(sent&&sent.id){if(!document.hidden)try{const ids=[s
 /* AI 리포트: 실패하거나 늦으면 기기에서 쓴 리포트를 보여 준다 */
 const FN='/functions/v1/narrative-report',feeds={};
 const visible=()=>document.hidden?new Promise(r=>document.addEventListener('visibilitychange',function f(){if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}})):Promise.resolve();
-const feedFor=h=>!LIVE||!h?Promise.resolve(null):feeds[h]||(feeds[h]=(async()=>{try{const j=await api(FN,{body:{action:'feed',insta:h},ms:100000});if(j&&j.posts&&j.posts.length)return j}catch(e){console.warn('feed',e)}return null})());
+const feedFor=h=>!LIVE||!h?Promise.resolve(null):feeds[h]||(feeds[h]=(async()=>{for(let n=0;n<5;n++){const t=Date.now();try{const j=await api(FN,{body:{action:'feed',insta:h},ms:100000});if(j&&j.posts&&j.posts.length)return j}catch(e){console.warn('feed',e);return null}
+  const d=Date.now()-t;if(d<11000||d>16000)return null;await wait(5000+Math.random()*4000)}return null})());   // 12초쯤 만에 빈손이면 수집 자리가 꽉 찬 것: 잠시 뒤 다시
 const ask=async(body,live)=>{for(let i=0;i<2&&live();i++){if(i)await wait(1500);await visible();try{const j=await api(FN,{body,ms:145000});if(j&&j.chapters&&j.chapters.length)return j}catch(e){console.warn('report',e)}}return null};
-async function aiReport(body,insta,live){const base=ask(body,live),limit=wait(insta?110000:80000).then(()=>null);let j=null;
-  if(insta)j=await Promise.race([feedFor(insta).then(feed=>feed&&live()?ask({...body,feed},live):null),limit]);return j||Promise.race([base,limit])}
+async function aiReport(body,insta,live){const limit=wait(insta?125000:80000).then(()=>null);
+  return Promise.race([(async()=>{const feed=insta?await Promise.race([feedFor(insta),wait(45000).then(()=>null)]):null;if(!live())return null;return(await ask(feed?{...body,feed}:body,live))||(feed&&live()?ask(body,live):null)})(),limit])}
 /* 오늘 이야기해 볼 만한 사람: 답은 서버 안에서만 비교하고 겹친 것만 받는다 */
 let folks=[],folksT=0;
 const ASK={theme:{challenge:'올해 가장 큰 도전이 뭐였는지',growth:'올해 가장 많이 자랐다고 느낀 순간을',love:'올해 가장 사랑했던 것을',parting:'올해 보내 준 것을',bond:'올해 새로 생긴 인연을',achieve:'올해 이룬 것 중 가장 뿌듯한 것을',wander:'올해 헤맸던 길을',recover:'무엇으로 다시 힘을 얻었는지',discover:'올해 새로 발견한 것을',rest:'올해 제일 좋았던 쉼을',change:'올해 가장 크게 바뀐 것을',courage:'올해 용기 냈던 순간을'},

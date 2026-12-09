@@ -6,10 +6,12 @@
 // → { headline, self, pace, chapters[3], y26, y27, job, money, love, health, tips[3], closing }   (본문 안의 // 는 문단 나눔)
 //
 // 글쓰기 순서: OpenRouter → Claude API → (둘 다 안 되면 502) 브라우저의 report-local.js
+// 모델: 리포트는 Sonnet, 게시물 관찰 메모는 Haiku
 // Secrets: OPENROUTER_API_KEY, ANTHROPIC_API_KEY (예비), APIFY_TOKEN (선택), OPENROUTER_MODEL (선택)
 // 인스타 수집은 실패해도 조용히 넘어가요. 요청 내용·수집 결과는 저장하지 않아요.
 
 const MODEL = Deno.env.get("OPENROUTER_MODEL") || "anthropic/claude-sonnet-5.5";
+const LITE = "anthropic/claude-haiku-5.5";   // 게시물 관찰 메모. tier: "lite" 는 비교 시험용 (리포트 전체는 Sonnet 쪽이 글과 규칙 지키기가 더 나았어요)
 const OR_BACKUP = "google/gemini-3.8-flash";   // Claude API 키가 없을 때만 쓰는 OpenRouter 안의 예비 모델
 const CLAUDE = "claude-sonnet-5-5";
 const CALL_MS = 70_000;   // 두 번 시도해도 함수 제한 시간(150초) 안
@@ -48,6 +50,17 @@ function parseReport(txt: string) {
 }
 const list = (v: unknown, n = 5) => (Array.isArray(v) ? v : []).map((x) => clip(x, 30)).filter(Boolean).slice(0, n);
 
+// 쓴 양은 함수 로그에만 남겨요 (내용은 남기지 않아요)
+const spent = (what: string, model: string, u: any) => console.log(JSON.stringify({ spent: what, model, in: u?.prompt_tokens, cached: u?.prompt_tokens_details?.cached_tokens, out: u?.completion_tokens, usd: u?.cost }));
+// 남은 한도 점검: 결과는 함수 로그에만 적고 밖으로는 돌려주지 않아요
+async function logQuota() {
+  const get = async (u: string, h: Record<string, string>) => { try { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(8_000) }); return r.ok ? (await r.json()).data : { status: r.status }; } catch (e) { return { error: String(e).slice(0, 80) }; } };
+  const o = { Authorization: `Bearer ${Deno.env.get("OPENROUTER_API_KEY")}` }, a = { Authorization: `Bearer ${Deno.env.get("APIFY_TOKEN")}` };
+  const [k, c, me, l] = await Promise.all([get("https://openrouter.ai/api/v1/key", o), get("https://openrouter.ai/api/v1/credits", o), get("https://api.apify.com/v2/users/me", a), get("https://api.apify.com/v2/users/me/limits", a)]);
+  console.log(JSON.stringify({ quota: { openrouter: { limit: k?.limit, left: k?.limit_remaining, usage: k?.usage, daily: k?.usage_daily, free: k?.is_free_tier, status: k?.status }, credits: c,
+    apify: { plan: me?.plan?.id, paying: me?.isPaying, status: me?.status, max: l?.limits, now: l?.current, cycle: l?.monthlyUsageCycle }, claudeKey: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL } }));
+}
+
 type Post = { caption: string; date: string; place: string; image?: string };
 
 async function instaPosts(handle: string): Promise<Post[]> {
@@ -58,11 +71,15 @@ async function instaPosts(handle: string): Promise<Post[]> {
   try {
     // 실행이 시간 초과로 끝나도 그때까지 모인 게시물은 데이터셋에 남아 있어서, 실행 → 데이터셋 조회 두 단계로 가져와요
     const tk = encodeURIComponent(token);
-    const run = await fetch(`https://api.apify.com/v2/acts/apify~instagram-scraper/runs?token=${tk}&timeout=50&memory=1024&waitForFinish=55`, {
+    const start = () => fetch(`https://api.apify.com/v2/acts/apify~instagram-scraper/runs?token=${tk}&timeout=50&memory=1024&waitForFinish=55`, {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ directUrls: [`https://www.instagram.com/${handle}/`], resultsType: "posts", resultsLimit: 12, onlyPostsNewerThan: "2026-01-01", addParentData: false }),
     });
-    if (!run.ok) return [];
+    let run = await start();
+    for (let i = 0; i < 2 && !run.ok && (run.status === 402 || run.status === 429 || run.status >= 500); i++) {   // 한꺼번에 몰려 자리가 없으면 잠시 뒤 다시
+      console.warn("apify busy", run.status); await new Promise((r) => setTimeout(r, 6_000)); run = await start();
+    }
+    if (!run.ok) { console.warn("apify failed", run.status); return []; }
     const ds = (await run.json())?.data?.defaultDatasetId;
     if (!ds) return [];
     const res = await fetch(`https://api.apify.com/v2/datasets/${ds}/items?token=${tk}&clean=1&limit=12`, { signal: ctl.signal });
@@ -98,11 +115,12 @@ async function readFeed(handle: string): Promise<Feed> {
     const ask = async (pics: string[]) => {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST", signal: AbortSignal.timeout(14_000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: OR_BACKUP, max_tokens: 3000, reasoning: { effort: "low" }, messages: [{ role: "system", content: FEED_SYSTEM },
+        body: JSON.stringify({ model: LITE, max_tokens: 3000, reasoning: { effort: "low" }, messages: [{ role: "system", content: FEED_SYSTEM },
           { role: "user", content: [{ type: "text", text: feedLines(posts) }, ...pics.map((url) => ({ type: "image_url", image_url: { url } }))] }] }),
       });
       if (!res.ok) throw new Error("digest " + res.status + " " + (await res.text()).slice(0, 150));
-      return clip((await res.json()).choices?.[0]?.message?.content, 1400);
+      const j = await res.json(); spent("digest", LITE, j.usage);
+      return clip(j.choices?.[0]?.message?.content, 1400);
     };
     try { digest = await ask(posts.map((p) => p.image).filter(Boolean).slice(0, 8) as string[]); }
     catch (e) { console.warn(String(e).slice(0, 200)); try { digest = await ask([]); } catch (_) { /* 게시물만으로 써요 */ } }
@@ -219,6 +237,7 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return new Response("{}", { status: 400, headers: H }); }
 
+  if (b.action === "quota") { await logQuota(); return new Response("{}", { headers: H }); }
   const handle = clip(b.insta, 30).replace(/^@/, "");
   if (b.action === "feed") return new Response(JSON.stringify(handle ? await readFeed(handle) : { posts: [], digest: "" }), { headers: H });
   const given = b.feed as any;
@@ -249,11 +268,13 @@ Deno.serve(async (req) => {
     clip(b.stars, 400) ? `별의 흐름: ${clip(b.stars, 400)}` : "",
     posts.length ? `게시물 (2026년, 최신순):\n${feedLines(posts)}` : "",
     posts.length && feed.digest ? `게시물 관찰 메모: ${feed.digest}` : "",
-  ].filter((l) => l && !/: $/.test(l)).join("\n");
+  ].filter((l) => l && !/: $/.test(l)).join("\n")
+    // part: 운세 네 장과 나머지를 따로 쓸 때
+    + (b.part === "fortune" ? "\n\n[이번 요청] JOB, MONEY, LOVE, HEALTH 네 줄만 출력해요." : b.part === "main" ? "\n\n[이번 요청] JOB, MONEY, LOVE, HEALTH 네 줄은 빼고 나머지 줄만 출력해요." : "");
 
   const check = (txt: string, why: unknown) => {
     const out = parseReport(txt);
-    if (!out.self?.body || !out.chapters.length) throw new Error("incomplete " + why);
+    if (b.part === "fortune" ? !out.job?.body || !out.health?.body : !out.self?.body || !out.chapters.length) throw new Error("incomplete " + why);
     return out;
   };
   const viaOpenRouter = async (model: string) => {
@@ -262,11 +283,12 @@ Deno.serve(async (req) => {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": "https://www.imby.team", "X-Title": "2026 My Narrative" },
       body: JSON.stringify({
         model, max_tokens: 10000, reasoning: { effort: "low" },
-        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: facts }],
+        usage: { include: true },
+        messages: [{ role: "system", content: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }] }, { role: "user", content: facts }],   // 같은 지침은 캐시로 읽어 빠르고 싸게
       }),
     });
     if (!res.ok) throw new Error("openrouter " + res.status + " " + (await res.text()).slice(0, 200));
-    const c = (await res.json()).choices?.[0];
+    const j = await res.json(), c = j.choices?.[0]; spent("report", model, j.usage);
     return check(String(c?.message?.content || ""), c?.finish_reason);
   };
   const viaClaude = async () => {
@@ -276,6 +298,7 @@ Deno.serve(async (req) => {
     return check(m.content.map((c) => (c.type === "text" ? c.text : "")).join(""), m.stop_reason);
   };
   const tries: [string, () => Promise<any>][] = [];
+  if (key && b.tier === "lite") tries.push(["openrouter-lite", () => viaOpenRouter(LITE)]);
   if (key && b.via !== "claude") tries.push(["openrouter", () => viaOpenRouter(MODEL)]);   // via: "claude" 는 예비 경로 점검용
   if (claudeKey) tries.push(["claude", viaClaude]);
   else if (key) tries.push(["openrouter-backup", () => viaOpenRouter(OR_BACKUP)]);
