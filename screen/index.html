@@ -9,33 +9,40 @@
 <script src="../config.js"></script>
 <script src="../engine.js"></script>
 <style>
+@font-face{font-family:"Stellar Serif";src:url("../fonts/Stellar_Serif_Bold_Condensed.woff2") format("woff2");font-weight:100 900;font-display:swap}
 /* 스펙: screen/DESIGN.md — 1920×1080 캔버스를 --u 로 균일 축소 */
-:root{--u:min(calc(100vh / 1080),calc(100vw / 1920));--acc:210,214,220;--ease:cubic-bezier(.2,.8,.2,1);
+:root{--u:min(calc(100vh / 1080),calc(100vw / 1920));--acc:210,214,220;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
   --w60:rgba(255,255,255,.6);--w50:rgba(255,255,255,.5);--w40:rgba(255,255,255,.4);--hair:rgba(255,255,255,.08)}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.012,.048,.104 4.2%,.371 10.4%,.655 16%,.882,1.04 25.5%,1.107,1.132 31.5%,1.128,1.103 37.5%,1.026 45%,.99 50.5%,.981 55%,.985 61%,1.001 72%,1.003 80%,1)}}
 *{box-sizing:border-box;margin:0;padding:0;letter-spacing:-.03em}
 html,body{height:100%;background:#0b0b0c;color:#fff;overflow:hidden;font-family:"Noto Sans KR",sans-serif;font-weight:400;line-height:1.4;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit;border:0;background:none;outline:none;letter-spacing:-.03em}
 /* ── 배경: 앨범아트 컬러 워시 ── */
-.amb{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.4s var(--ease);pointer-events:none;overflow:hidden}
+.amb{will-change:opacity;position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.4s var(--ease);pointer-events:none;overflow:hidden}
 .amb.on{opacity:1}
-.amb canvas{position:absolute;inset:-20%;width:140%;height:140%;filter:blur(calc(var(--u)*120)) saturate(1.4);opacity:.9}
+.amb canvas{position:absolute;inset:-20%;width:140%;height:140%;opacity:.9}
 .amb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.7))}
 /* ── 스테이지 (1920×1080 캔버스, u 단위) ── */
 .stage{position:fixed;left:50%;top:50%;width:calc(var(--u)*1920);height:calc(var(--u)*1080);transform:translate(-50%,-50%);z-index:3}
 .np{position:absolute;left:calc(var(--u)*96);top:calc(var(--u)*72);width:calc(var(--u)*600)}
 .brand{position:absolute;right:calc(var(--u)*96);top:calc(var(--u)*74);height:calc(var(--u)*34);width:auto;display:block}
-#art{position:relative;width:calc(var(--u)*600);aspect-ratio:1;border-radius:calc(var(--u)*12);overflow:hidden;background:#1a1b1d;
+#art{transition:transform .7s var(--ease);position:relative;width:calc(var(--u)*600);aspect-ratio:1;border-radius:calc(var(--u)*12);overflow:hidden;background:#1a1b1d;
   box-shadow:0 calc(var(--u)*40) calc(var(--u)*100) calc(var(--u)*-20) rgba(0,0,0,.7),0 calc(var(--u)*12) calc(var(--u)*32) rgba(0,0,0,.35)}
-#art .a{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .5s var(--ease)}
-#art .a.on{opacity:1}
+body.paused #art{transform:scale(.965)}
+#art .a{position:absolute;inset:0;background:center/cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.3s var(--ease)}
+#art .a.on{opacity:1;transform:none}
 #art .ph{display:grid;place-items:center;font-size:calc(var(--u)*96);color:var(--w40)}
-.info{position:relative;margin-top:calc(var(--u)*32);transition:opacity .4s var(--ease),transform .4s var(--ease)}
-.info.out{opacity:0;transform:translateY(calc(var(--u)*8))}
+.info{position:relative;margin-top:calc(var(--u)*32);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.info.out{transition-duration:.3s;opacity:0;transform:translateY(calc(var(--u)*8))}
 #npTitle{font-size:calc(var(--u)*34);font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #npArtist{font-size:calc(var(--u)*21);color:var(--w60);line-height:1.25;margin-top:calc(var(--u)*2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prog{margin-top:calc(var(--u)*20)}
+.bar,.times{transition:opacity .6s ease}
+body.waiting .times{opacity:0}
+body.waiting .bar{animation:wait 1.8s ease-in-out infinite alternate}
+@keyframes wait{from{opacity:.45}to{opacity:1}}
 .bar{height:calc(var(--u)*6);min-height:3px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:rgba(255,255,255,.85);border-radius:99px}
+.bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);will-change:transform;background:rgba(255,255,255,.85);border-radius:99px}
 .times{display:flex;justify-content:space-between;margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*15));color:var(--w60);line-height:1.4}
 .msg{margin-top:calc(var(--u)*24);transition:opacity .5s var(--ease) .12s,transform .5s var(--ease) .12s}
 .msg.out{opacity:0;transform:translateY(calc(var(--u)*12));transition-delay:0s;transition-duration:.3s}
@@ -46,7 +53,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:none;le
 /* ── 다음 곡 ── */
 .panel{position:absolute;left:calc(var(--u)*824);right:calc(var(--u)*96);top:calc(var(--u)*72)}
 .ph-h h2{font-size:calc(var(--u)*28);font-weight:600;line-height:1.25}
-#count{display:block;margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*16));color:var(--w50)}
+#count{display:block;min-height:1.4em;margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*16));color:var(--w50)}
 .qwrap{position:relative;margin-top:calc(var(--u)*20);height:calc(var(--u)*136*4)}
 #list{position:absolute;inset:0;list-style:none}
 #list li{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*136);transform:translate3d(0,calc(var(--i) * 100%),0);transition:transform .5s var(--ease)}
@@ -68,26 +75,33 @@ li.gone .ri{opacity:0}
 .ago{font-size:max(11px,calc(var(--u)*15));color:var(--w50);white-space:nowrap}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .4s var(--ease)}
 .empty b{font-size:calc(var(--u)*26);font-weight:600;line-height:1.25}
-.empty span{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*17));color:var(--w60)}
 .empty.hide{opacity:0}
 #more{height:calc(var(--u)*44);display:flex;align-items:center;padding-left:calc(var(--u)*132);color:var(--w60);font-size:max(12px,calc(var(--u)*16))}
 /* ── QR ── */
 .qr{position:absolute;right:calc(var(--u)*96);bottom:calc(var(--u)*56);display:flex;align-items:center;gap:calc(var(--u)*28);padding:calc(var(--u)*16) calc(var(--u)*40) calc(var(--u)*16) calc(var(--u)*16);border-radius:calc(var(--u)*28);background:rgba(255,255,255,.1)}
 #qr{width:calc(var(--u)*204);height:calc(var(--u)*204);padding:calc(var(--u)*18);background:#fff;border-radius:calc(var(--u)*16);flex:none}
 #qr svg{display:block;width:100%;height:100%}
-.qrt{font-size:max(12px,calc(var(--u)*24));font-weight:600;line-height:1.25}
+.qrt{font-family:"Stellar Serif","Noto Sans KR",serif;font-size:max(16px,calc(var(--u)*42));font-weight:400;line-height:1.12;letter-spacing:.005em;font-synthesis:none;white-space:nowrap}
 /* ── 운영 컨트롤 (흰 필, 유휴 시 숨김) ── */
 .ctrl{position:fixed;left:50%;bottom:24px;z-index:6;display:flex;gap:4px;align-items:center;padding:6px;border-radius:14px;background:#fff;color:#111;
-  box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
-.ctrl.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  box-shadow:0 12px 40px rgba(0,0,0,.35);will-change:transform,opacity;
+  transform:translate(-50%,120px) scale(.92);opacity:0;pointer-events:none;transition:opacity .45s ease .1s,transform .6s cubic-bezier(.5,0,.75,.2)}
+.ctrl.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity .2s ease,transform .95s var(--spring)}
+/* 바가 떠오를 때 버튼이 한 박자씩 늦게 따라 올라와 자리 잡음 */
+.ctrl .btn>*,#status{transform:translateY(16px);transition:transform .3s ease}
+.ctrl.show .btn>*,.ctrl.show #status{transform:none;transition:transform .85s var(--spring) .06s}
+.ctrl.show #startBtn>*{transition-delay:.1s}.ctrl.show #pauseBtn>*{transition-delay:.14s}.ctrl.show #skipBtn>*{transition-delay:.18s}
 .btn{height:36px;padding:0 16px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px;color:#111}
 .btn:hover{background:rgba(0,0,0,.06)}
 .btn:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
 .btn:disabled{opacity:.28;cursor:default}
-.ctrl .btn{height:48px;min-width:48px;padding:0 12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ctrl .btn{flex:none;transition:background .2s ease,opacity .3s ease,transform .5s var(--spring);height:48px;min-width:48px;padding:0 12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ctrl .btn:active:not(:disabled){transform:scale(.84);transition-duration:.2s,.3s,.1s}
+.ctrl .btn.swap>*{animation:swap .5s var(--spring) both}
+@keyframes swap{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
 .ctrl .btn[hidden]{display:none}
 .ctrl .btn svg,.ctrl .btn img{display:block;width:24px;height:24px;flex:none}
-#status{color:rgba(0,0,0,.6);font-size:13px;padding:0 12px;white-space:nowrap}#status:empty{display:none}
+#status{position:absolute;left:50%;bottom:calc(100% + 12px);padding:7px 14px;border-radius:99px;background:rgba(40,40,42,.92);color:#fff;font-size:13px;white-space:nowrap;translate:-50% 0}#status:empty{display:none}
 #gate{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
 #gate form{display:flex;flex-direction:column;gap:12px;width:380px;background:#1c1c1e;border-radius:20px;padding:28px}
 #gate b{font-size:18px;font-weight:600}
@@ -115,9 +129,9 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;transition-delay:0s!important}}
 </style>
 </head>
-<body>
-<div class="amb" id="amb0"><canvas width="24" height="24"></canvas></div>
-<div class="amb" id="amb1"><canvas width="24" height="24"></canvas></div>
+<body class="waiting">
+<div class="amb" id="amb0"><canvas width="96" height="96"></canvas></div>
+<div class="amb" id="amb1"><canvas width="96" height="96"></canvas></div>
 
 <main class="stage">
   <img class="brand" src="../assets/narrative-logo.png" width="758" height="144" alt="Narrative">
@@ -134,13 +148,13 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 
   <section class="panel">
     <div class="ph-h"><h2>다음 곡</h2><span id="count"></span></div>
-    <div class="qwrap"><div class="empty" id="empty"><b>아직 대기 중인 곡이 없어요</b><span>QR을 찍고 첫 곡을 보내주세요</span></div><ul id="list"></ul></div>
+    <div class="qwrap"><div class="empty" id="empty"><b>아직 현재 진행 중인 곡이 없습니다.</b></div><ul id="list"></ul></div>
     <div id="more"></div>
   </section>
 
   <div class="qr">
     <div id="qr"></div>
-    <div class="qrt">휴대폰으로<br>올해의 서사 바로 알아보기</div>
+    <div class="qrt">올해의 서사<br>휴대폰으로 써내려가기</div>
   </div>
 </main>
 
@@ -166,6 +180,13 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 const status = m => { $("#status").textContent = m; if (m) showCtrl(4000); };
+/* 글자나 버튼이 바뀌어 바 너비가 달라질 때 툭 끊기지 않고 늘어나고 줄어들게 */
+let morphing = null;
+function morph(change) {
+  const c = $("#ctrl"), from = c.getBoundingClientRect().width; morphing?.cancel(); change();
+  const to = c.offsetWidth; if (RM.matches || !c.classList.contains("show") || Math.abs(from - to) < 2) return;
+  morphing = c.animate([{ width: from + "px" }, { width: to + "px" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const ago = iso => { const d = (clk() + (hostLive() ? mir.off : 0) - new Date(iso)) / 1000; if (!(d >= 0) || d < 60) return "방금 전"; if (d < 3600) return Math.floor(d / 60) + "분 전"; return Math.floor(d / 3600) + "시간 전"; };
@@ -198,6 +219,7 @@ let player = null, deviceId = null, reconnecting = false, reconT = 0;
 /* 화면 맞추기 상태: 소리를 내는 노트북(재생 노트북) 하나가 기준이고, 나머지는 그 화면을 그대로 비춤 */
 const clk0 = Date.now() - performance.now(), clk = () => clk0 + performance.now();
 const mir = { host: null, cand: null, heard: 0, q: 0, off: 0, samples: [], paused: false };
+const following = () => !running && !!mir.host;   // 잠깐 끊겨도 따라가던 화면은 유지
 const hostLive = () => !running && !!mir.host && performance.now() - mir.heard < 8000;
 let shown = null, shownArt = null, since = 0, resume = null;
 
@@ -214,19 +236,24 @@ const label = id => $(id).dataset.label;
 function setBtn(id, icon, text) {
   const b = $(id); if (b.dataset.label === text) return;
   b.dataset.label = text; b.title = text; b.setAttribute("aria-label", text);
-  b.innerHTML = ICON[icon] + (SPOKEN.has(text) ? `<span>${text}</span>` : "");
+  const first = !b.innerHTML, html = ICON[icon] + (SPOKEN.has(text) ? `<span>${text}</span>` : "");
+  if (b._html === html) return; b._html = html; morph(() => { b.innerHTML = html; });
+  if (!first) { b.classList.remove("swap"); void b.offsetWidth; b.classList.add("swap"); }
 }
 /* 재생이 시작되면 시작 버튼은 빠지고 일시정지 버튼 하나로 조작 */
-const setStart = t => { setBtn("#startBtn", "play", t); $("#startBtn").hidden = t === "재생 중"; };
+const setStart = t => { setBtn("#startBtn", "play", t); const hide = t === "재생 중"; if ($("#startBtn").hidden !== hide) morph(() => { $("#startBtn").hidden = hide; }); };
 const setPause = paused => setBtn("#pauseBtn", paused ? "play" : "pause", paused ? "계속 재생" : "일시정지");
 setStart("시작"); setPause(false); setBtn("#skipBtn", "skip", "건너뛰기");
 
-/* ── 운영 컨트롤: 마우스 움직임 시 3초간 노출 ── */
-let ctrlT = 0;
-const showCtrl = (ms = 3000) => { $("#ctrl").classList.add("show"); clearTimeout(ctrlT);
-  ctrlT = setTimeout(() => { if (!$("#ctrl").matches(":hover")) $("#ctrl").classList.remove("show"); else showCtrl(); }, ms); };
+/* ── 운영 컨트롤: 움직임·클릭이 3초 없으면 아래로 내려가고, 움직이면 떠오름 ── */
+let ctrlT = 0, ctrlEnd = 0;
+const showCtrl = (ms = 3000) => {   // 짧은 알림이 남은 시간을 줄이지 않게, 더 늦은 쪽을 따름
+  ctrlEnd = Math.max(ctrlEnd, performance.now() + ms); $("#ctrl").classList.add("show"); clearTimeout(ctrlT);
+  ctrlT = setTimeout(() => { $("#ctrl").classList.remove("show"); ctrlEnd = 0; }, ctrlEnd - performance.now());
+};
 addEventListener("mousemove", () => showCtrl()); addEventListener("keydown", () => showCtrl());
-showCtrl(6000);
+addEventListener("pointerdown", () => showCtrl());
+showCtrl(5000);
 
 /* ── QR ── */
 import("https://esm.sh/qrcode@1.5.4").then(async m => {
@@ -361,7 +388,7 @@ const preload = url => { if (url && !preloaded.has(url)) { preloaded.add(url); c
 
 /* ── Supabase ── */
 const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { realtime: { worker: !!window.Worker } })   /* 탭이 뒤에 있어도 연결 유지 */;
 
 /* ── 대기열 상태 (id 키 기반 diff — 전체 재렌더 없음) ── */
 let queue = [], hist = [], dbPlaying = null, firstLoad = true;
@@ -392,7 +419,7 @@ async function loadQueue() {
     dbPlaying = a.data.find(r => r.status === "playing") || null;
     if (!b.error) hist = b.data;
     requestAnimationFrame(paint);
-    if (!running && !current && !hostLive()) showNow(dbPlaying, dbPlaying && cachedArt(dbPlaying));
+    if (!running && !current && !following()) showNow(dbPlaying, dbPlaying && cachedArt(dbPlaying));
     if (running && !current && queue.length) kick();   // 클래식이 흐르던 중이면 kick 이 바로 끊음
   } catch (e) { console.error(e); }
   finally { loading = false; if (again) { again = false; scheduleLoad(0); } }
@@ -428,6 +455,8 @@ function leave(el) {
   if (RM.matches || el.classList.contains("gone")) return el.remove();
   el.classList.add("leave"); setTimeout(() => el.remove(), 380);
 }
+/* 사람이 보낸 곡이 나오는 중이면 '진행 중인 곡이 없다'는 말이 틀리므로 대기 곡 기준으로 말함 */
+const emptyText = () => { const t = shown && !shown.filler ? "아직 대기 중인 곡이 없습니다." : "아직 현재 진행 중인 곡이 없습니다.", b = $("#empty b"); if (b.textContent !== t) b.textContent = t; };
 function paint() {
   const vis = queue.slice(0, ROWS), ids = new Set(vis.map(r => r.id));
   for (const [id, el] of rowEls) if (!ids.has(id)) { rowEls.delete(id); leave(el); }
@@ -443,9 +472,9 @@ function paint() {
     el._i = i;
   });
   for (const g of queue) for (const r of g.members) seen.add(r.id);
-  $("#empty").classList.toggle("hide", queue.length > 0);
+  emptyText(); $("#empty").classList.toggle("hide", queue.length > 0);
   const ppl = queue.reduce((a, g) => a + g.members.length, 0);
-  $("#count").textContent = queue.length ? `${queue.length}곡 · ${ppl}명 대기 중` : "휴대폰으로 보내주세요";
+  $("#count").textContent = queue.length ? `${queue.length}곡 · ${ppl}명 대기 중` : "";
   const more = queue.length - ROWS; $("#more").textContent = more > 0 ? `+${more}곡` : "";
   paintHist();
   firstLoad = false;
@@ -482,7 +511,6 @@ sb.channel("screen").on("postgres_changes", { event: "*", schema: "public", tabl
   if (s === "CHANNEL_ERROR" || s === "TIMED_OUT") console.warn("realtime", s);
 });
 setInterval(() => scheduleLoad(0), 10000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleLoad(0); });
 loadQueue();
 
 /* ── 화면 맞추기: 여러 노트북이 같은 곡·같은 초·같은 일시정지·같은 앨범 사진을 보여줌 ──
@@ -559,7 +587,13 @@ function pub() {
     const sig = list.map(x => x[0]).join("\n"); if (sig !== artSig) { artSig = sig; send({ k: "arts", list }); }
   });
 }
-setInterval(pub, 1000);
+/* 다른 탭을 보고 있어도 방송이 느려지지 않도록 워커 타이머 사용 */
+try { const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"], { type: "text/javascript" }))); w.onmessage = pub; w.onerror = () => setInterval(pub, 1000); }
+catch { setInterval(pub, 1000); }
+/* 화면이 꺼지면 연결도 끊기므로 켜 둠. 돌아오거나 인터넷이 다시 잡히면 바로 맞춤 */
+const awake = () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(() => {}); };
+const resync = () => { if (document.hidden) return; awake(); hello(); if (mir.host) burst(mir.host); pub(); scheduleLoad(0); };
+awake(); document.addEventListener("visibilitychange", resync); addEventListener("online", resync);
 /* 나머지 노트북: 그대로 따라 그림 */
 async function rowsOf(ids) {
   const miss = ids.filter(i => !rowCache.has(i));
@@ -591,10 +625,16 @@ function stepDown() {
   $("#startBtn").disabled = false; status("다른 노트북에서 재생해요"); hello();
 }
 const cmd = (c, x = {}) => send({ k: "cmd", c, id: nowId(), at: clk() + mir.off, ...x });
-/* 재생 노트북이 8초 넘게 조용하면 연결이 끊긴 것: 화면은 두고 다시 찾음 */
+/* 재생 노트북이 8초 넘게 조용하면 다시 찾되, 곡과 진행바는 그대로 흘러가게 둠. 곡이 끝나고도 15초(멈춘 상태면 1분) 동안 소식이 없을 때만 비움 */
+let lost = false;
 setInterval(() => {
-  if (!running && mir.host && !hostLive()) { mir.host = mir.last = null; current = null; filler = null; curGroup = []; status("재생 노트북과 연결이 끊겨 다시 찾는 중이에요"); hello(); scheduleLoad(0); }
-  if (!running && !startArmed && !$("#startBtn").disabled) { const t = hostLive() ? "이 노트북에서 재생" : "시작"; if (label("#startBtn") !== "다시 시작") setStart(t); }
+  const gone = following() && !hostLive();
+  if (gone) {
+    hello(); if (!lost) { lost = true; status("연결이 잠깐 끊겨 다시 맞추는 중이에요"); }
+    const quiet = performance.now() - mir.heard, left = ps.playing ? ps.dur - curPos() : 45000;
+    if (quiet > 15000 + Math.max(0, left)) { mir.host = mir.last = null; current = null; filler = null; curGroup = []; showGroup(false); showNow(dbPlaying); scheduleLoad(0); }
+  } else if (lost) { lost = false; if (hostLive()) status(""); }
+  if (!running && !startArmed && !$("#startBtn").disabled) { const t = following() ? "이 노트북에서 재생" : "시작"; if (label("#startBtn") !== "다시 시작") setStart(t); }
 }, 1000);
 setInterval(hello, 15000);
 
@@ -610,7 +650,7 @@ if (DEMO) window.__screen = {
 /* ── Now Playing 렌더 (크로스페이드) ── */
 let nowKey = "", ambIdx = 0;
 function showNow(row, art) {
-  shown = row || null; shownArt = art || null; pub();
+  shown = row || null; shownArt = art || null; emptyText(); pub();
   const k = row ? row.id + "|" + (art || "") + "|" + (row.message || "") : "idle";
   if (k === nowKey) return;
   const sameRow = row && nowKey.split("|")[0] === String(row.id); nowKey = k;
@@ -626,10 +666,10 @@ function showNow(row, art) {
     const box = $("#msg"), msg = row?.message?.trim();
     const meta = row ? (row.nickname || "누군가") + "님의 내년" : "";
     box.classList.toggle("plain", !msg); box.classList.toggle("long", !!msg && msg.length > 40);
-    if (msg) { $("#msgText").textContent = "“" + msg + "”"; $("#msgMeta").textContent = meta ? "— " + meta : ""; }
+    if (msg) { $("#msgText").textContent = "“" + msg + "”"; $("#msgMeta").textContent = meta; }
     else if (row && !row.filler) { // story는 비공개 답변이라 화면에 절대 쓰지 않음
       $("#msgText").textContent = row.narrative_type ? row.narrative_type + "의 한 해" : "";
-      $("#msgMeta").textContent = "— " + (row.nickname || "누군가") + "님의 OST"; }
+      $("#msgMeta").textContent = (row.nickname || "누군가") + "님의 OST"; }
     else { $("#msgText").textContent = "당신의 2026을 한 곡으로 들려주세요"; $("#msgMeta").textContent = "2026 My Narrative"; }
   };
   if (sameRow || RM.matches) { apply(); applyMsg(); return; }
@@ -656,25 +696,46 @@ function setArt(row, art) {
   else { layer.classList.add("ph"); layer.textContent = "♪"; if (row) layer.style.backgroundImage = phBg(row); }
   box.appendChild(layer);
   requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on")));
-  setTimeout(() => { while (box.children.length > 1 && box.firstChild !== layer) box.firstChild.remove(); }, 1000);
+  setTimeout(() => { while (box.children.length > 1 && box.firstChild !== layer) box.firstChild.remove(); }, 1400);
   ambient(row, art);
 }
+/* 배경 흐림은 CSS filter 대신 작은 캔버스에 곡마다 한 번만 그려 둠 (큰 화면에서 전환할 때 끊기지 않게) */
+const amb24 = Object.assign(document.createElement("canvas"), { width: 24, height: 24 }).getContext("2d", { willReadFrequently: true });
+function washInto(cv) {
+  const N = cv.width, x = cv.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingQuality = "high"; x.drawImage(amb24.canvas, 0, 0, N, N);
+  const im = x.getImageData(0, 0, N, N), d = im.data; let a = new Float32Array(N * N * 3), b = new Float32Array(N * N * 3);
+  for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) a[i * 3 + c] = d[i * 4 + c];
+  const pass = (src, dst, step, sigma) => {   // step 1 = 가로, N = 세로
+    const r = Math.ceil(sigma * 2.5), k = []; let w = 0; for (let j = -r; j <= r; j++) { const v = Math.exp(-j * j / (2 * sigma * sigma)); k.push(v); w += v; }
+    for (let y = 0; y < N; y++) for (let X = 0; X < N; X++) for (let c = 0; c < 3; c++) { let t = 0;
+      for (let j = -r; j <= r; j++) { const q = Math.min(N - 1, Math.max(0, (step === 1 ? X : y) + j)); t += k[j + r] * src[(step === 1 ? y * N + q : q * N + X) * 3 + c]; }
+      dst[(y * N + X) * 3 + c] = t / w; }
+  };
+  pass(a, b, 1, 4.3); pass(b, a, N, 7.6);
+  for (let i = 0; i < N * N; i++) { const l = .213 * a[i * 3] + .715 * a[i * 3 + 1] + .072 * a[i * 3 + 2];
+    for (let c = 0; c < 3; c++) d[i * 4 + c] = l + (a[i * 3 + c] - l) * 1.4; d[i * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0);
+}
+let ambSeq = 0;
 function ambient(row, art) {
-  const next = $("#amb" + (ambIdx ^= 1)), prev = $("#amb" + (ambIdx ^ 1));
-  const cv = next.querySelector("canvas"), x = cv.getContext("2d", { willReadFrequently: true });
+  const me = ++ambSeq;
+  const x = amb24;
   const commit = rgb => {
+    const next = $("#amb" + (ambIdx ^= 1)), prev = $("#amb" + (ambIdx ^ 1));
+    washInto(next.querySelector("canvas"));
     next.style.setProperty("--c", rgb.join(","));
     document.documentElement.style.setProperty("--acc", rgb.map(v => Math.min(255, v + 70)).join(","));
     next.classList.add("on"); prev.classList.remove("on");
   };
   if (!row) { x.fillStyle = "#222"; x.fillRect(0, 0, 24, 24); return commit([120, 125, 132]); }
-  const fallback = () => { const k = hue(row.song_title + row.artist); x.fillStyle = `hsl(${k} 30% 30%)`; x.fillRect(0, 0, 24, 24);
+  const fallback = () => { if (me !== ambSeq) return; const k = hue(row.song_title + row.artist); x.fillStyle = `hsl(${k} 30% 30%)`; x.fillRect(0, 0, 24, 24);
     x.fillStyle = `hsl(${(k + 50) % 360} 25% 15%)`; x.fillRect(12, 0, 12, 24); commit(hslRgb(k, .3, .45)); };
   if (!art) return fallback();
   const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
   img.onload = () => {
-    x.drawImage(img, 0, 0, 24, 24);
-    try { commit(dominant(x.getImageData(0, 0, 24, 24).data)); } catch { commit([150, 155, 162]); }
+    if (me !== ambSeq) return;   // 그 사이 다른 곡으로 바뀜
+    x.drawImage(img, 0, 0, 24, 24); commit(dominant(x.getImageData(0, 0, 24, 24).data));
   };
   img.onerror = fallback; img.src = art;
 }
@@ -701,18 +762,29 @@ function flyToNow(row) {
 }
 
 /* ── 진행바 (rAF 보간, transform만 사용) ── */
-const ps = { pos: 0, dur: 0, at: 0, playing: false };
-let lastSec = -1, rafOn = false;
+const ps = { pos: 0, dur: 0, at: 0, playing: false, err: 0, t0: 0, id: null };
+let lastSec = "", rafOn = false, lastDraw = 0;
+const truePos = now => Math.min(ps.dur, ps.pos + (ps.playing ? Math.max(0, now - ps.at) : 0));
+/* 화면에 보이는 위치 = 실제 위치 + 남은 오차. 작은 오차는 튀지 않고 1.5초에 걸쳐 스르르 맞춤 */
+const seenPos = now => Math.max(0, Math.min(ps.dur, truePos(now) + ps.err * Math.max(0, 1 - (now - ps.t0) / 1500)));
 function setProg(pos, dur, playing = false, at = performance.now()) {
-  ps.pos = pos; ps.dur = dur; ps.at = at; ps.playing = playing; pub();
+  const now = performance.now(), id = shown?.id ?? null, before = seenPos(now), was = truePos(now);
+  const same = ps.dur > 0 && id === ps.id && Math.abs(dur - ps.dur) < 1500, flip = playing !== ps.playing;
+  ps.pos = pos; ps.dur = dur; ps.at = at; ps.playing = playing; ps.id = id;
+  const gap = before - truePos(now), smooth = same && playing && Math.abs(gap) < 1200; ps.err = smooth ? gap : 0; ps.t0 = now;
+  if (!same || flip || Math.abs(was - truePos(now)) > 250) pub();   // 평소에는 1초 방송이면 충분. 바뀐 순간만 바로 알림
   document.body.classList.toggle("playing", playing);
-  if (!rafOn) { rafOn = true; requestAnimationFrame(tick); }
+  document.body.classList.toggle("paused", dur > 0 && !playing && pos > 0);
+  document.body.classList.toggle("waiting", !dur);
+  lastDraw = 0; if (!rafOn) { rafOn = true; requestAnimationFrame(tick); }
 }
 function tick(now) {
-  const p = ps.dur ? Math.min(ps.dur, ps.pos + (ps.playing ? Math.max(0, now - ps.at) : 0)) : 0;
-  $("#prog").style.transform = `scaleX(${ps.dur ? p / ps.dur : 0})`;
-  const sec = Math.floor(p / 1000) * 100000 + Math.floor(ps.dur / 1000);
-  if (sec !== lastSec) { lastSec = sec; $("#tCur").textContent = fmt(p); $("#tDur").textContent = "-" + fmt(ps.dur - p); }
+  if (now - lastDraw >= 60) {   // 1초에 몇 픽셀만 움직이므로 초당 15번이면 충분히 매끄러움
+    lastDraw = now; const p = ps.dur ? seenPos(now) : 0;
+    $("#prog").style.transform = `scaleX(${ps.dur ? p / ps.dur : 0})`;
+    const a = fmt(p), b = "-" + fmt(ps.dur - p);
+    if (a + b !== lastSec) { lastSec = a + b; $("#tCur").textContent = a; $("#tDur").textContent = b; }
+  }
   if (ps.playing) requestAnimationFrame(tick); else rafOn = false;
 }
 const curPos = () => ps.pos + (ps.playing ? performance.now() - ps.at : 0);
@@ -941,7 +1013,7 @@ let startArmed = false, armT = 0;
 $("#startBtn").onclick = async () => {
   if (!KEY) return askKey(() => $("#startBtn").click());
   if (!tok()) return login();
-  if (hostLive() && !startArmed) {   // 이미 다른 노트북이 재생 중: 소리를 옮길지 한 번 더 확인
+  if (following() && !startArmed) {   // 이미 다른 노트북이 재생 중: 소리를 옮길지 한 번 더 확인
     startArmed = true; setStart("한 번 더 누르면 소리를 여기로"); showCtrl(5000);
     clearTimeout(armT); armT = setTimeout(() => { startArmed = false; }, 5000); return;
   }
@@ -950,17 +1022,17 @@ $("#startBtn").onclick = async () => {
     $("#startBtn").disabled = true; status("플레이어 연결 중…");
     if (!player) await setupPlayer();
     await player.activateElement();
-    const take = hostLive() && current ? { id: current.id, pos: curPos() } : null;
+    const take = following() && current ? { id: current.id, pos: curPos() } : null;
     if (hostLive()) { await cmd("yield"); await sleep(400); if (take) take.pos = curPos(); }
     await api("/me/player", { method: "PUT", body: JSON.stringify({ device_ids: [deviceId], play: false }) });
-    if (hostLive()) { resume = take; current = null; curGroup = []; }
+    if (following()) { resume = take; current = null; curGroup = []; }
     filler = null;
     since = clk() + (mir.host ? mir.off : 0); mir.host = mir.last = null;
     running = true; setStart("재생 중"); updateLogin(); pub();
     if (current && !started) playCurrent(); else kick();
   } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
 };
-$("#skipBtn").onclick = () => { if (!KEY) return askKey(); hostLive() ? cmd("skip") : skipNow(); };
+$("#skipBtn").onclick = () => { if (!KEY) return askKey(); hostLive() ? cmd("skip") : following() ? status("연결을 다시 맞추는 중이에요. 잠시 후 눌러주세요") : skipNow(); };
 async function skipNow() { if (!current && filler && running) { resetPause(); return startFiller(); } if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
 // 일시정지 / 계속 재생 (워치독·종료 감지는 멈춘 동안 정지, 멈춘 시간만큼 보정)
 let userPaused = false, pausedAt = 0, pausedId = null;
