@@ -77,3 +77,6 @@ alter publication supabase_realtime add table narrative_queue;
 -- 리포트 끝에서 받는 이메일: 표는 직접 못 읽고, 동의를 모두 한 주소만 함수로 추가 (중복이면 조용히 true)
 --   narrative_email(email, privacy_ok, marketing_ok, consent_version, created_at)
 --   narrative_subscribe(p_email, p_privacy, p_marketing, p_version) → boolean
+
+-- 공개 키 권한: narrative_queue 는 화면에 필요한 열만 읽기(device_token 제외), 신청에 필요한 열만 추가. 나머지 표는 전부 막음
+-- narrative_slot_take / narrative_slot_free : 인스타 동시 수집 4자리, narrative_allow : AI·수집 시간당 상한 (service_role 전용)

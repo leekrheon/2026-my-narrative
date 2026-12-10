@@ -42,6 +42,11 @@ const STEPS = [
     { k: "rest", t: "쉼", fx: { rest: 3 }, ve: [.1, -.25] },
     { k: "change", t: "변화", fx: { explore: 1.5, agency: 1.5 }, ve: [.05, .15] },
     { k: "courage", t: "용기", fx: { agency: 1.5, redemption: 1.5 }, ve: [.15, .15] },
+    { k: "focus", t: "몰입", fx: { agency: 2.5, explore: .5 }, ve: [.15, .15] },
+    { k: "freedom", t: "자유", fx: { explore: 2, rest: 1 }, ve: [.2, .05] },
+    { k: "trust", t: "믿음", fx: { communion: 2, redemption: 1 }, ve: [.15, -.05] },
+    { k: "balance", t: "균형", fx: { rest: 2, agency: .5 }, ve: [.1, -.15] },
+    { k: "luck", t: "행운", fx: { explore: 1.5, communion: 1 }, ve: [.25, .1], d: -.05 },
   ]},
   { id: "emotion", type: "multi", max: 3, eb: "EMOTION OF THE YEAR", q: "올해 가장 자주 찾아왔던<br>감정은 무엇인가요?", opts: [
     { k: "flutter", t: "설렘", fx: { explore: 1, communion: 1 }, ve: [.25, .25], d: -.05, up: 1 },
@@ -54,6 +59,11 @@ const STEPS = [
     { k: "anxious", t: "불안", fx: { contamination: 1.5, explore: .5 }, ve: [-.25, .15], d: .05, low: 1 },
     { k: "regret", t: "아쉬움", fx: { contamination: 1, explore: .5 }, ve: [-.15, -.05], d: .05, low: 1 },
     { k: "stuck", t: "막막함", fx: { explore: 1.5, contamination: 1 }, ve: [-.2, -.05], d: .1, low: 1 },
+    { k: "fun", t: "즐거움", fx: { communion: 1, explore: 1 }, ve: [.3, .2], d: -.05, up: 1 },
+    { k: "sure", t: "자신감", fx: { agency: 2 }, ve: [.2, .2], d: -.05, up: 1 },
+    { k: "relief", t: "후련함", fx: { redemption: 2 }, ve: [.2, 0], up: 1 },
+    { k: "tired", t: "지침", fx: { contamination: 1, rest: 1 }, ve: [-.2, -.2], d: .1, low: 1 },
+    { k: "envy", t: "부러움", fx: { contamination: 1, agency: 1 }, ve: [-.1, .1], d: .05, low: 1 },
   ]},
   { id: "next", type: "single", eb: "NEXT CHAPTER", q: "다가오는 새해,<br>어떤 이야기를<br>써 내려가고 싶나요?", opts: [
     { k: "wider", t: "더 넓은 세상으로 나아가는 이야기", fx: { explore: 1.5, agency: .5 }, ve: [.1, .1], role: "fire" },
@@ -191,12 +201,14 @@ const KIND_FX = {
   prologue: { hope: { link: .6, seek: .6 }, run: { drive: 1.5 }, change: { loop: 1.2 }, calm: { calm: 1.5 }, lost: { seek: .7, write: .7 }, plain: { deep: 1.2 } },
   storyline: { steady: { drive: 2 }, chance: { link: 1, seek: 1 }, rise: { loop: 3 }, restart: { loop: 1, seek: 1 }, solid: { deep: 2.5, calm: .5 }, search: { seek: 1, write: 1.5 } },
   theme: { challenge: { drive: 2 }, growth: { loop: 1, drive: .7, deep: .5 }, love: { warm: 3 }, parting: { write: 3 }, bond: { link: 3 }, achieve: { drive: 3 }, wander: { write: 1.5, seek: 1 },
-    recover: { loop: 3 }, discover: { seek: 3 }, rest: { calm: 3 }, change: { loop: 1, seek: 1 }, courage: { drive: 1, link: .7, loop: .7 } },
-  emotion: { flutter: { warm: 1, seek: 1 }, happy: { warm: 2 }, thanks: { link: 1.5, warm: 1 }, proud: { drive: 2 }, peace: { calm: 2.5 }, miss: { write: 2.5, warm: .5 }, lonely: { deep: 2.2 }, anxious: { deep: 1.2, drive: .5 }, regret: { write: 1.5, loop: .6 }, stuck: { seek: .8, deep: .8, loop: .5 } },
+    recover: { loop: 3 }, discover: { seek: 3 }, rest: { calm: 3 }, change: { loop: 1, seek: 1 }, courage: { drive: 1, link: .7, loop: .7 },
+    focus: { drive: 2, deep: 1 }, freedom: { seek: 2, calm: 1 }, trust: { link: 1.5, warm: 1.5 }, balance: { calm: 3 }, luck: { link: 1, seek: 1, warm: .5 } },
+  emotion: { flutter: { warm: 1, seek: 1 }, happy: { warm: 2 }, thanks: { link: 1.5, warm: 1 }, proud: { drive: 2 }, peace: { calm: 2.5 }, miss: { write: 2.5, warm: .5 }, lonely: { deep: 2.2 }, anxious: { deep: 1.2, drive: .5 }, regret: { write: 1.5, loop: .6 }, stuck: { seek: .8, deep: .8, loop: .5 },
+    fun: { warm: 1.5, link: 1 }, sure: { drive: 2 }, relief: { loop: 2, calm: .5 }, tired: { deep: 1.2, calm: .8 }, envy: { drive: .8, write: 1 } },
   next: { wider: { seek: 2 }, self: { calm: .8, warm: .8, deep: .8 }, dream: { drive: 1.5, loop: .5 }, people: { link: 2, warm: .8 }, ease: { calm: 2 }, free: { write: 1, seek: .7 } },
 };
 const KINDS = ["drive", "warm", "link", "loop", "seek", "deep", "write", "calm"];
-const KIND_NORM = { drive: [2.28, 1.51], warm: [1.72, 1.13], link: [1.06, 1.2], loop: [1.72, 1.44], seek: [1.7, 1.21], deep: [1.53, 1.24], write: [1.49, 1.37], calm: [1.45, 1.26] };
+const KIND_NORM = { drive: [2.29, 1.52], warm: [1.68, 1.10], link: [1.16, 1.20], loop: [1.66, 1.45], seek: [1.69, 1.21], deep: [1.53, 1.24], write: [1.29, 1.27], calm: [1.73, 1.37] };
 function kindScores(input) {
   const ans = input.ans || {}, sc = Object.fromEntries(KINDS.map(k => [k, 0]));
   Object.entries(KIND_FX).forEach(([q, m]) => { const ks = arr(ans[q]); ks.forEach(k => Object.entries(m[k] || {}).forEach(([t, v]) => sc[t] += v / Math.sqrt(ks.length))); });

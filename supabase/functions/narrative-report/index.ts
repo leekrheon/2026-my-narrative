@@ -59,8 +59,29 @@ async function logQuota() {
   const get = async (u: string, h: Record<string, string>) => { try { const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(8_000) }); return r.ok ? (await r.json()).data : { status: r.status }; } catch (e) { return { error: String(e).slice(0, 80) }; } };
   const o = { Authorization: `Bearer ${Deno.env.get("OPENROUTER_API_KEY")}` }, a = { Authorization: `Bearer ${Deno.env.get("APIFY_TOKEN")}` };
   const [k, c, me, l] = await Promise.all([get("https://openrouter.ai/api/v1/key", o), get("https://openrouter.ai/api/v1/credits", o), get("https://api.apify.com/v2/users/me", a), get("https://api.apify.com/v2/users/me/limits", a)]);
+  const num = (v: unknown) => typeof v === "number" && isFinite(v) ? v : null, used = num(l?.current?.monthlyUsageUsd), max = num(l?.limits?.maxMonthlyUsageUsd);
+  if (num(k?.limit) && num(k?.limit_remaining) !== null) await db("narrative_quota_save", { p_what: "openrouter", p_used: k.limit - k.limit_remaining, p_max: k.limit });
+  if (used !== null && max) await db("narrative_quota_save", { p_what: "apify", p_used: used, p_max: max });
   console.log(JSON.stringify({ quota: { openrouter: { limit: k?.limit, left: k?.limit_remaining, usage: k?.usage, daily: k?.usage_daily, free: k?.is_free_tier, status: k?.status }, credits: c,
     apify: { plan: me?.plan?.id, paying: me?.isPaying, status: me?.status, max: l?.limits, now: l?.current, cycle: l?.monthlyUsageCycle }, claudeKey: !!Deno.env.get("ANTHROPIC_API_KEY"), model: MODEL } }));
+}
+
+// 쓰고 난 뒤 조용히 남은 양을 적어 둬요 (시간당 12번까지). 메일 알림은 이 기록을 보고 보내요
+const noteQuota = () => { const p = (async () => { if (await allow("quota", 12)) await logQuota(); })().catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil(p); } catch { /* 로컬 */ } };
+const usedUp = (what: string) => db("narrative_quota_save", { p_what: what, p_out: true });
+
+// DB 도우미: 동시 수집 자리와 시간당 상한. DB 가 안 되면 막지 않고 그냥 진행해요
+async function db(fn: string, body: unknown): Promise<any> {
+  const u = Deno.env.get("SUPABASE_URL"), k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"); if (!u || !k) return undefined;
+  try { const r = await fetch(`${u}/rest/v1/rpc/${fn}`, { method: "POST", signal: AbortSignal.timeout(5_000), headers: { apikey: k, Authorization: `Bearer ${k}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }), t = await r.text(); if (!r.ok) { console.warn("db", fn, r.status); return undefined; } return t ? JSON.parse(t) : null; }
+  catch (e) { console.warn("db", fn, String(e).slice(0, 80)); return undefined; }
+}
+const allow = async (kind: string, max: number) => (await db("narrative_allow", { p_kind: kind, p_max: max })) !== false;
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/* 수집 서비스의 '동시 5개'는 누른 순간이 아니라 실행 중인 작업 수(하나에 20~50초)예요. 그래서 4자리만 두고, 없으면 조금씩 다른 간격으로 기다려요 */
+async function seat(): Promise<string | null | undefined> {
+  await pause(Math.random() * 600);
+  for (const end = Date.now() + 22_000; ;) { const s = await db("narrative_slot_take", { p_max: 4, p_sec: 75 }); if (s !== null) return s; if (Date.now() > end) return null; await pause(1_500 + Math.random() * 1_500); }
 }
 
 type Post = { caption: string; date: string; place: string; image?: string };
@@ -81,7 +102,11 @@ async function instaPosts(handle: string): Promise<Post[]> {
     for (let i = 0; i < 2 && !run.ok && (run.status === 402 || run.status === 429 || run.status >= 500); i++) {   // 한꺼번에 몰려 자리가 없으면 잠시 뒤 다시
       console.warn("apify busy", run.status); await new Promise((r) => setTimeout(r, 6_000)); run = await start();
     }
-    if (!run.ok) { console.warn("apify failed", run.status); return []; }
+    if (!run.ok) {
+      const why = (await run.text()).slice(0, 300); console.warn("apify failed", run.status, why);
+      if (/usage|billing|payment|plan/i.test(why) && !/concurrent|memory/i.test(why) && [402, 403].includes(run.status)) await usedUp("apify");
+      return [];
+    }
     const ds = (await run.json())?.data?.defaultDatasetId;
     if (!ds) return [];
     const res = await fetch(`https://api.apify.com/v2/datasets/${ds}/items?token=${tk}&clean=1&limit=12`, { signal: ctl.signal });
@@ -119,8 +144,11 @@ async function photo(u: string): Promise<string | null> {
   } catch (_) { return null; }
 }
 // 게시물 + 사진까지 읽은 관찰 메모. 메모를 못 만들어도 게시물은 그대로 써요
-async function readFeed(handle: string): Promise<Feed> {
-  const posts = await instaPosts(handle), key = Deno.env.get("OPENROUTER_API_KEY");
+async function readFeed(handle: string): Promise<Feed & { busy?: boolean }> {
+  const s = await seat(); if (s === null) return { posts: [], digest: "", busy: true };
+  let posts: Post[] = [];
+  try { if (await allow("feed", 150)) posts = await instaPosts(handle); } finally { if (s) await db("narrative_slot_free", { p_id: s }); }
+  const key = Deno.env.get("OPENROUTER_API_KEY");
   let digest = "";
   if (posts.length && key) {
     const ask = async (pics: string[], ms: number) => {
@@ -164,12 +192,15 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("OPENROUTER_API_KEY"), claudeKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key && !claudeKey) return new Response(JSON.stringify({ error: "not_configured" }), { status: 503, headers: H });
 
+  if (+(req.headers.get("content-length") || 0) > 80_000) return new Response("{}", { status: 413, headers: H });
+
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return new Response("{}", { status: 400, headers: H }); }
 
-  if (b.action === "quota") { await logQuota(); return new Response("{}", { headers: H }); }
+  if (b.action === "quota") { if (await allow("quota", 12)) await logQuota(); return new Response("{}", { headers: H }); }
   const handle = clip(b.insta, 30).replace(/^@/, "");
   if (b.action === "feed") return new Response(JSON.stringify(handle ? await readFeed(handle) : { posts: [], digest: "" }), { headers: H });
+  if (!await allow("report", 240)) return new Response(JSON.stringify({ error: "busy" }), { status: 429, headers: H });
   const given = b.feed as any;
   const feed: Feed = given && Array.isArray(given.posts)
     ? { digest: clip(given.digest, 1400), posts: given.posts.slice(0, 12).map((p: any) => ({ caption: clip(p?.caption, 280), date: clip(p?.date, 10), place: clip(p?.place, 40) })) }
@@ -219,6 +250,7 @@ Deno.serve(async (req) => {
         messages: [{ role: "system", content: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }] }, { role: "user", content: facts }],   // 같은 지침은 캐시로 읽어 빠르고 싸게
       }),
     });
+    if (res.status === 402 || res.status === 403 && /limit|credit/i.test(await res.clone().text())) await usedUp("openrouter");
     if (!res.ok) throw new Error("openrouter " + res.status + " " + (await res.text()).slice(0, 200));
     const j = await res.json(), c = j.choices?.[0]; spent("report", model, j.usage);
     return check(String(c?.message?.content || ""), c?.finish_reason);
@@ -234,6 +266,7 @@ Deno.serve(async (req) => {
   if (key && b.via !== "claude") tries.push(["openrouter", () => viaOpenRouter(MODEL)]);   // via: "claude" 는 예비 경로 점검용
   if (claudeKey) tries.push(["claude", viaClaude]);
   else if (key) tries.push(["openrouter-backup", () => viaOpenRouter(OR_BACKUP)]);
+  noteQuota();
   for (const [via, run] of tries) {
     try { return new Response(JSON.stringify({ ...(await run()), usedFeed: posts.length > 0, via }), { headers: H }); }
     catch (e) { console.warn("report failed via", via, String(e).slice(0, 200)); }
