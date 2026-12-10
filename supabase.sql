@@ -73,3 +73,7 @@ alter publication supabase_realtime add table narrative_queue;
 --   place, first, thanks : 자주 머문 곳, 처음 해본 일, 고마웠던 사람
 --   narrative   : { genre, start, cast[], month, line[5](1·4·7·10·12월, 0~100), end, title }
 --   생년월일과 고르는 패턴은 저장하지 않아요 (리포트를 쓸 때만 사용)
+
+-- 리포트 끝에서 받는 이메일: 표는 직접 못 읽고, 동의를 모두 한 주소만 함수로 추가 (중복이면 조용히 true)
+--   narrative_email(email, privacy_ok, marketing_ok, consent_version, created_at)
+--   narrative_subscribe(p_email, p_privacy, p_marketing, p_version) → boolean

@@ -153,7 +153,8 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 #orb{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;z-index:1;display:grid;place-items:center;touch-action:none}
 #orb::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(28,28,28,.6),0 0 14px 3px rgba(255,255,255,.35)}
 #nickIn{font-size:calc(42px*var(--f));font-weight:700}
-.ost{position:absolute;left:26px;right:26px;top:49%;transform:translateY(-50%);text-align:center}
+.gt{font-size:calc(15.5px*var(--f))}@media(max-height:720px){#oW{display:none}}
+.ost{position:absolute;left:26px;right:26px;top:calc(60% + 6px);transform:translateY(-50%);text-align:center}
 .ost .big{font-size:calc(46px*var(--f));font-weight:700;font-stretch:112%;letter-spacing:-.04em;line-height:1.12;color:#fff;margin:10px 0 0;text-wrap:balance;overflow-wrap:anywhere}
 .ost .ar{margin:12px 0 0;font-size:calc(20px*var(--f));font-weight:600;color:var(--ink)}
 .note{text-shadow:0 0 8px #1c1c1c,0 0 14px #1c1c1c}
@@ -191,11 +192,15 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 .rp .wt{margin:calc(20px*var(--v)) 0 0;color:var(--soft);transition:opacity .4s ease}.rp .bar{width:120px;height:2px;border-radius:1px;margin:calc(26px*var(--v)) auto 0;background:rgba(255,255,255,.16);overflow:hidden}.rp .bar i{display:block;height:100%;width:40%;background:#fff;border-radius:1px;animation:run 1.9s ease-in-out infinite alternate}@keyframes run{from{translate:0}to{translate:150%}}
 .pp{display:flex;gap:14px;align-items:flex-start;padding:calc(18px*var(--v)) 0;border-bottom:1px solid rgba(255,255,255,.16)}.pp>div{flex:1}.pp b{display:block;color:#fff;font-size:calc(19px*var(--f))}.pp p{margin:4px 0 0;font-size:calc(16px*var(--f));line-height:1.55;color:#d6d8dc}.pp a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.38);color:#fff;font-size:15px;font-weight:650;text-decoration:none}
 [data-font=stellar] .row small{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;font-size:calc(15px*var(--f));letter-spacing:-.02em}
-/* 마음 건강 이야기 */
+/* 내러티브 클럽, 마이루틴 */
 .rp .care{border-top:0;padding-top:calc(30px*var(--v))}.care canvas{display:block;width:calc(100% + 52px);margin:0 -26px calc(6px*var(--v));height:auto}
 .rp h4{margin:calc(52px*var(--v)) 0 calc(16px*var(--v));font-weight:700;font-size:calc(22px*var(--f));line-height:1.3;color:#fff}[data-font=stellar] .rp h4{font-family:"Stellar Serif","Pretendard Variable",serif;font-weight:400;font-size:calc(33px*var(--f));line-height:1.15}
-.care ul{list-style:none;margin:calc(8px*var(--v)) 0 0;padding:0}.care li{padding:calc(18px*var(--v)) 0;border-bottom:1px solid rgba(255,255,255,.16)}.care li a{display:block;color:#fff;font-size:calc(18px*var(--f));font-weight:650;line-height:1.45;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px;text-decoration-thickness:1px}.care li p{margin:8px 0 0;font-size:calc(16px*var(--f));line-height:1.6;color:#c9ccd1}
-.care a.opt{display:grid;place-items:center;text-decoration:none}.care .cn{margin:calc(22px*var(--v)) 0 0;font-size:14px;line-height:1.6;color:#a4a7ad}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mail{margin:calc(26px*var(--v)) 0 0}.mail #mail{display:block;width:100%;height:56px;padding:0 20px;border-radius:28px;border:1px solid rgba(255,255,255,.4);background:rgba(28,28,28,.6);font-size:17px;font-weight:600;color:#fff;user-select:text;-webkit-user-select:text}.mail #mail::placeholder{color:#9a9da3;font-weight:500}.mail #mail:focus{border-color:#fff}
+.ck{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15.5px;color:#d6d8dc;cursor:pointer;margin-top:4px}.mail .ck:first-of-type{margin-top:14px}.ck input{position:absolute;opacity:0;width:24px;height:24px}.ck i{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.5);display:grid;place-items:center}.ck i::after{content:"";width:10px;height:5px;border:solid #1c1c1c;border-width:0 0 2.5px 2.5px;rotate:-45deg;translate:0 -1px;opacity:0}.ck input:checked+i{background:#fff;border-color:#fff}.ck input:checked+i::after{opacity:1}.ck input:focus-visible+i{outline:2px solid #fff;outline-offset:3px}
+.mail details{font-size:14px;color:#b9bcc2}.mail summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35);list-style:none}.mail summary::-webkit-details-marker{display:none}.mail details p{margin:0 0 12px;line-height:1.65}.mail .shb{margin-top:10px}.mail .shb:disabled{opacity:.5}.mail .ms{margin:12px 0 0;min-height:1.5em;font-size:14.5px;color:#fff;text-align:center}
+.lk{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:15.5px;font-weight:600;color:var(--ink);text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.35)}
+.rp .mr h4{margin-top:calc(36px*var(--v))}.sts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st{display:flex;align-items:center;justify-content:center;gap:11px;height:62px;border-radius:31px;background:#fdfdfd;color:#1c1c1c;text-decoration:none;font-size:17px;font-weight:700;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}.st svg{width:25px;height:25px;fill:currentColor;flex:none}.st small{display:block;font-size:11.5px;font-weight:600;letter-spacing:0;margin-bottom:2px}
 /* 공유 */
 .kd .shb{pointer-events:auto;width:auto;display:inline-block;height:46px;min-height:44px;padding:0 24px;margin:calc(16px*var(--v)) 0 0;font-size:16px}.kd .shb[hidden]{display:none}.rp .shb{margin:calc(28px*var(--v)) 0 0;height:56px}
 #share{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:rgba(22,22,23,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transition:opacity .42s ease;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:contain;touch-action:pan-x}
@@ -272,7 +277,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
   </div></div></section>
 
   <section class="ch" data-k="ost" aria-label="OST"><div class="stage"><div class="col"><div class="ost">
-    <p class="sub r" style="margin:0">이 서사의 OST</p><p class="big r" style="--d:.06" id="oT"></p><p class="ar r" style="--d:.1" id="oA"></p><p class="sub r" style="--d:.16" id="oW"></p><div class="kc r" style="--d:.2" id="oM"></div><p class="note r" style="--d:.22" id="oQ" aria-live="polite"></p>
+    <p class="sub r gt" style="margin:0">류이치 사카모토가 애용한 독일 가이타인 스피커로<br>나의 2026년 OST를 들어 봐요</p><p class="big r" style="--d:.06" id="oT"></p><p class="ar r" style="--d:.1" id="oA"></p><p class="sub r" style="--d:.16" id="oW"></p><div class="kc r" style="--d:.2" id="oM"></div><p class="note r" style="--d:.22" id="oQ" aria-live="polite"></p>
   </div></div></div></section>
 
   <section class="ch" data-k="mate" aria-label="같은 OST를 만난 사람"><div class="stage"><div class="col"><div class="mid" style="top:45%">
@@ -484,7 +489,7 @@ float s18(vec2 p,float d,float x,float t){
 /* 음악: 소리의 파형 */
 float bars(float px,float y,float A,float t){float c=21.,k=floor(px/c+.5),lx=px-k*c; float a=A*(.16+.84*pow(.5+.5*vn(vec2(k*.46,t*1.1)),1.3))*(.72+.28*sin(k*.33+t*.5)); float r=length(vec2(lx,max(abs(y)-a,0.)));
   return exp(-pow(r/7.2,2.2))*(.74+.32*(a/A))+.24*exp(-r/10.);}
-float s19(vec2 p,float d,float x,float t){return max(bars(p.x+x*90.,d-100.,82.*st(-.9,0.,x)+4.,t+x*2.),bars(p.x-x*60.,p.y-2.,46.,t+5.));}
+float s19(vec2 p,float d,float x,float t){return max(bars(p.x+x*90.,d-100.,82.*st(-.9,0.,x)+4.,t+x*2.),bars(p.x-x*60.,p.y+16.,34.,t+5.));}
 /* 첫 장: 생일의 촛불 */
 float s20(vec2 p,float d,float x,float t){
   float c=64.,u=(p.x+x*36.+32.)/c,k=floor(u),lx=(u-k-.5)*c,h=62.+58.*hi(vec2(k,4.)); float g=st(-.5,.05,x-.1*hi(vec2(k,8.)));
@@ -547,10 +552,29 @@ float sk(vec3 p,int id){
   // 균형형: 돌탑
   float d=ell(p-vec3(0,-.66,0),vec3(.68,.25,.50)); d=min(d,ell(p-vec3(.07,-.235,.02),vec3(.47,.195,.38)));vec3 q=p-vec3(-.05,.115,0);q.xy=rot(.07)*q.xy;d=min(d,ell(q,vec3(.34,.165,.28)));q=p-vec3(.03,.415,0);q.xy=rot(-.10)*q.xy;d=min(d,ell(q,vec3(.225,.145,.20)));return min(d,ell(p-vec3(0.,.665,0),vec3(.125,.112,.12)))*.85;}
 #endif
+#if OBJ==2
+#define KID_ KID
+#else
+#define KID_ 0
+#endif
+#if OBJ==3
+/* 독일 가이타인 모니터: 나무 상자, 큰 링과 가운데 돔, 고정쇠 네 개, 네 다리 스탠드, 옆의 보조 상자 */
+float spk(vec3 p){
+  p.x+=.17; vec3 a=p-vec3(0.,.36,0.); float cab=bx(a,vec3(.50,.50,.40),.025);
+  vec3 f=a-vec3(0.,0.,.40); float l=length(f.xy); cab=max(cab,-max(l-.385,abs(f.z)-.16));
+  float ring=length(vec2(l-.405,f.z-.005))-.038, cone=max(abs(f.z+.02+.30*(.385-l))-.014,l-.385);
+  float bt=sin(uT*5.2),dome=ell(f-vec3(0.,0.,-.045+.014*bt),vec3(.205,.205,.085)); float r2=length(vec2(l-.225,f.z+.055-.010*bt))-.022;
+  vec2 c=abs(f.xy)-.285; float cl=bx(vec3(rot(.785)*c,f.z-.03),vec3(.075,.022,.030),.014);
+  vec3 q=p-vec3(0.,-.50,0.); float leg=max(length(abs(q.xz)-vec2(.20,.19))-.042,abs(q.y)-.37), base=bx(p-vec3(0.,-.885,0.),vec3(.47,.035,.37),.014);
+  float sub=bx(p-vec3(.79,-.555,-.06),vec3(.205,.365,.30),.02);
+  return min(min(min(cab,sub),min(ring,cone)),min(min(dome,r2),min(cl,min(leg,base))))*.86;}
+#endif
 #if OBJ>0
 float sd(vec3 p,int id){
 #if OBJ==2
   return sk(p,KID);
+#elif OBJ==3
+  return spk(p);
 #else
   if(id==0){ // 덮인 책
     float c=min(bx(p-vec3(.02,0,.185),vec3(.60,.80,.045),.04),bx(p-vec3(.02,0,-.185),vec3(.60,.80,.045),.04));
@@ -611,20 +635,20 @@ void main(){
     vec4 ob; float px=1./(uU*uO[i].z);
     if(i==0)ob=obj(q,0,uM[0],px); else if(i==1)ob=obj(q,1,uM[1],px); else if(i==2)ob=obj(q,2,uM[2],px); else ob=obj(q,3,uM[3],px);
     c=mix(c,ob.rgb,ob.a*uA[i]); }
-#elif OBJ==2
+#elif OBJ>=2
   if(uO[4].z>=1.&&uA[4]>=.004){ vec2 q=vec2(P.x-uO[4].x,uO[4].y-P.y)/uO[4].z;
-    if(dot(q,q)<=1.6){vec4 ob=obj(q,KID,uM[4],1./(uU*uO[4].z)); c=mix(c,ob.rgb,ob.a*uA[4]);} }
+    if(dot(q,q)<=1.6){vec4 ob=obj(q,KID_,uM[4],1./(uU*uO[4].z)); c=mix(c,ob.rgb,ob.a*uA[4]);} }
 #endif
   float L=dot(c,vec3(.2126,.7152,.0722));
   c+=n*mix(1.55,4.2,st(.10,.62,L))/255.;
   gl_FragColor=vec4(c,1.);}
 </script>
 
-<script src="config.js?v=1211b"></script>
-<script src="songs.js?v=1211b"></script>
-<script src="engine.js?v=1211b"></script>
-<script src="saju.js?v=1211b"></script>
-<script src="report-local.js?v=1211b"></script>
+<script src="config.js?v=1211c"></script>
+<script src="songs.js?v=1211c"></script>
+<script src="engine.js?v=1211c"></script>
+<script src="saju.js?v=1211c"></script>
+<script src="report-local.js?v=1211c"></script>
 <script>
 {
 /* ───────── 문항: 여기만 고치면 됩니다 ───────── */
@@ -693,7 +717,7 @@ for(const i of[9,10,11,12,13,14,15,16,18,19,20])FIELD[i]=`return s${i}(p,d,x,t);
 const fieldFn=(n,i)=>`float ${n}(vec2 P,vec2 p,float d,float x,float Hp,float sx){float t=uT,W=uR.x/uU*.5/sx;${FIELD[i]}}\n`;
 const SRC=$('#fs').textContent,PAR=gl&&gl.getExtension('KHR_parallel_shader_compile');
 let PG={},vs=null,prog=null,busy=null;
-const pairOf=i=>{const j=Math.min(LAST,i+1),k=[KEY[i],KEY[j]],o=k.includes('end')?1:k.includes('kind')&&kind?2:0;return{id:[SCN[i],SCN[j],o,o===2?kind:''].join(),a:SCN[i],b:SCN[j],o}};
+const pairOf=i=>{const j=Math.min(LAST,i+1),k=[KEY[i],KEY[j]],o=k.includes('end')?1:k.includes('kind')&&kind?2:k.includes('ost')?3:0;return{id:[SCN[i],SCN[j],o,o===2?kind:''].join(),a:SCN[i],b:SCN[j],o}};
 function build(pr){
   const f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(f,`#define OBJ ${pr.o}\n#define KID ${4+Math.max(0,KO.indexOf(kind))}\n`+SRC.replace('/*FIELD*/',fieldFn('fieldA',pr.a)+fieldFn('fieldB',pr.b)));gl.compileShader(f);
   const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,f);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
@@ -739,10 +763,10 @@ function ripple(x,y,w=1){if(RM)return;rip[ri++%3]=[(x-W/2)/u,y/u,0,w]}
 const HOME=[[-112,-262,104],[112,-226,104],[-108,236,98],[108,214,104]];
 let objOn=false;
 /* 유형 오브제: 종류마다 보기 좋은 각도 */
-const KPOSE={drive:[-.42,.3],warm:[0,-.35],link:[.16,.5],loop:[-.22,.3],seek:[-.62,.4],deep:[.14,.5],write:[-.40,.25],calm:[0,.2]};let kind=null,kOn=false,kDrag=false;
+const KPOSE={drive:[-.42,.3],warm:[0,-.35],link:[.16,.5],loop:[-.22,.3],seek:[-.62,.4],deep:[.14,.5],write:[-.40,.25],calm:[0,.2]};let kind=null,sOn=false,kOn=false,kDrag=false;
 function place(snap){
   const Hp=sh/u,wide=clamp(W/u/440*.62,1,1.8),ky=clamp(Hp/900,.74,1);
-  {const o=O[4],on=kOn&&kind;o.x.t=0;const low=sh<720;o.y.t=Hp*(low?.375:.395);o.r.t=on?132*clamp((Hp-430)/450,.52,1.06)*(low?.8:1):0;o.a.t=on?1:0;if(kind){[o.tilt,o.yaw]=KPOSE[kind]}if(snap)for(const k of['x','y','r','a']){o[k].v=o[k].t;o[k].s=0}const z=Math.max(60,o.r.t*1.8*u);$('#kObj').style.cssText=`width:${z}px;height:${z}px;touch-action:pan-y;translate:${$('#kObj').parentNode.clientWidth/2-z/2}px ${o.y.t*u-z/2}px;visibility:${kind?'visible':'hidden'}`}
+  {const o=O[4],on=kOn&&kind||sOn;o.x.t=0;const low=sh<720;o.y.t=Hp*(low?.375:.395);o.r.t=on?132*clamp((Hp-430)/450,.52,1.06)*(low?.8:1):0;o.a.t=on?1:0;if(sOn){o.x.t=0;o.y.t=Hp*(low?.215:.245);o.r.t=116*clamp((Hp-430)/450,.5,1.06)*(low?.86:1);o.tilt=0;o.yaw=-.42}else if(kind){[o.tilt,o.yaw]=KPOSE[kind]}if(snap)for(const k of['x','y','r','a']){o[k].v=o[k].t;o[k].s=0}const z=Math.max(60,o.r.t*1.8*u);$('#kObj').style.cssText=`width:${z}px;height:${z}px;touch-action:pan-y;translate:${$('#kObj').parentNode.clientWidth/2-z/2}px ${o.y.t*u-z/2}px;visibility:${kind&&!sOn?'visible':'hidden'}`}
   O.slice(0,4).forEach((o,i)=>{const f=ans.end===i;let x=0,y=Hp*.49,r=0,a=0;
     if(objOn){a=1;if(focusOn){if(f){y=Hp*.485;r=166*Math.min(1,Hp/880)}else{x=HOME[i][0]*wide*2.2;y+=HOME[i][1]*ky*2;r=HOME[i][2]*.8;a=0}}else{x=HOME[i][0]*wide;y+=HOME[i][1]*ky;r=HOME[i][2]*Math.min(1,ky*1.05)}}
     o.x.t=x;o.y.t=y;o.r.t=r;o.a.t=a;if(snap)for(const k of['x','y','r','a']){o[k].v=o[k].t;o[k].s=0}
@@ -795,9 +819,10 @@ function paint(){
   $('#bar i').style.transform=`translateX(${(-100+100*clamp(x/(LAST-1),0,1)).toFixed(2)}%)`;
   const IE=at('end'),on=x>IE-.58&&x<IE+.62;if(on!==objOn){objOn=on;if(on)O.forEach(o=>{o.ry.v=-2.4;o.rx.v=.5});place()}
   const IK=at('kind'),ko=x>IK-.58&&x<IK+.62;if(ko!==kOn){kOn=ko;if(ko&&kind){O[4].ry.v=-3.2;O[4].rx.v=.5}place()}
+  const IS=at('ost'),so=x>IS-.58&&x<IS+.62;if(so!==sOn){sOn=so;if(so){O[4].ry.v=-2.2;O[4].rx.v=.3;O[4].r.v=O[4].a.v=0}place()}const IQ=sOn?IS:IK;
   if(!ok)return;
   /* 가만히 있을 때는 초당 30장이면 충분하다 */
-  const still=Math.abs(x-lastX)<1e-4&&!ptr.on.t&&!objOn&&!kOn;lastX=x;if(still&&drawn>0&&now-drawn<.03&&intro>=1)return;
+  const still=Math.abs(x-lastX)<1e-4&&!ptr.on.t&&!objOn&&!kOn&&!sOn;lastX=x;if(still&&drawn>0&&now-drawn<.03&&intro>=1)return;
   const g0=program(Math.min(LAST,Math.floor(clamp(x,0,LAST))));if(!g0)return;if(prog!==g0){prog=g0;gl.useProgram(g0.p);U=g0.U}drawn=now;
   gl.viewport(0,0,cv.width,cv.height);
   gl.uniform2f(U.uR,cv.width,cv.height);gl.uniform1f(U.uU,u*dpr);const i0=Math.min(LAST,Math.floor(clamp(x,0,LAST)));gl.uniform1f(U.uP,i0);gl.uniform1f(U.uF,clamp(x,0,LAST)-i0);const pb=padBox();gl.uniform4f(U.uPad,pb[0],pb[1],padE.v,padV.v);gl.uniform1f(U.uT,T);gl.uniform1f(U.uG,RM?1:Math.floor(T*12)%997);
@@ -807,9 +832,9 @@ function paint(){
   gl.uniform3f(U.uPt,(ptr.x-W/2)/u,ptr.y/u,RM?0:ptr.on.v);gl.uniform2f(U.uVel,ptr.vx.v,ptr.vy.v);gl.uniform4fv(U['uRip[0]'],rip.flat());
   const o=[],m=[],al=[],z0=0;
   const drift=x<IE-.02?(IE-.02-x)*span:x>IE+.4?(IE+.4-x)*span:0;
-  const dk=x<IK-.02?(IK-.02-x)*span:x>IK+.4?(IK+.4-x)*span:0;gl.uniform1f(U.uRead,RM?0:Math.max(0,(readY.v)));
+  const dk=x<IQ-.02?(IQ-.02-x)*span:x>IQ+.4?(IQ+.4-x)*span:0;gl.uniform1f(U.uRead,RM?0:Math.max(0,(readY.v)));
   O.forEach((b,i)=>{const fl=i===4||ans.end===i&&focusOn;o.push(b.x.v,b.y.v+Math.sin(T*.9+i*1.9)*5+(i===4?dk:drift)/u,Math.max(0,b.r.v),0);al.push(clamp(b.a.v,0,1));
-    const ry=b.ry.v+b.yaw+Math.sin(T*.62+i*1.3)*.34+(x-(i===4?IK:IE)-.2)*1.5,rx=b.rx.v+.12+Math.sin(T*.5+i*2.1)*.16,rz=(fl&&i<4?b.tilt*.5:b.tilt)+Math.sin(T*.44+i)*.07;
+    const ry=b.ry.v+b.yaw+Math.sin(T*.62+i*1.3)*.34+(x-(i===4?IQ:IE)-.2)*(i===4&&sOn?.6:1.5),rx=b.rx.v+(i===4&&sOn?.2:.12)+Math.sin(T*.5+i*2.1)*.16,rz=(fl&&i<4?b.tilt*.5:b.tilt)+Math.sin(T*.44+i)*.07;
     const[a,c]=[Math.sin(ry),Math.cos(ry)],[d,e]=[Math.sin(rx),Math.cos(rx)],[f,k]=[Math.sin(rz),Math.cos(rz)];
     m.push(c*k+a*d*f,e*f,-a*k+c*d*f,-c*f+a*d*k,e*k,a*f+c*d*k,a*e,-d,c*e)});
   gl.uniform4fv(U['uO[0]'],o);gl.uniformMatrix3fv(U['uM[0]'],false,m);gl.uniform1fv(U['uA[0]'],al);
@@ -942,18 +967,25 @@ function renderReport(r){clearInterval(waitT);clearInterval(barT);book=r;lock(fa
   const pp=mkEl('section');pp.id='people';pp.hidden=true;parts.push(pp);
   if(song)parts.push(sec('올해의 OST',song.title,mkEl('p','sg rv',song.artist),bd(song._why({nick:who}))));if(N.future)parts.push(sec('내년의 나',`“${N.future}”`));
   const b=mkEl('button','opt shb rv');b.append(mkEl('i'),mkEl('span','','전부 저장하고 인스타에 공유하기'));b.onclick=()=>openShare();parts.push(b);
-  parts.push(careOf());$('#rp').replaceChildren(...parts);showPeople();reveal();careArt()}
+  parts.push(clubOf(),routineOf());$('#rp').replaceChildren(...parts);showPeople();reveal();careArt()}
 
-/* ───────── 마음 건강 이야기와 초대 선물 (협찬: 마인드카페) ─────────
- * 선물 구성은 마인드카페가 2026-12-09 에 보내 준 안내 그대로. 바뀌면 GIFT 만 고치면 된다. 협찬이라는 사실은 마지막 줄에 밝힌다. */
-const CARE={flutter:'설렘이 많았던 해에는 마음도 그만큼 바쁘게 뛰었을 거예요. 좋은 일에도 쉬는 시간은 필요해요.',happy:'행복했던 해일수록 지친 마음을 미처 알아채지 못할 때가 있어요. 잘 지낸 나도 돌봄을 받을 자격이 있어요.',thanks:'고마운 사람을 떠올리는 동안, 나에게 고맙다고 말하는 일은 자주 뒤로 밀려요. 올해는 그 인사를 나에게도 건네 주세요.',proud:'해낸 일이 많았던 만큼 긴장을 풀 틈은 적었을 거예요. 잘 쉬는 것도 다음을 준비하는 일이에요.',peace:'평온함은 저절로 오지 않아요. 올해 당신이 조용히 지켜 낸 리듬이 있었을 거예요.',miss:'그리움은 그만큼 마음을 주었다는 뜻이에요. 서둘러 지우지 않아도 괜찮아요.',lonely:'외로움은 혼자라서가 아니라, 마음을 나눌 자리가 필요하다는 신호일 때가 많아요.',anxious:'불안이 자주 찾아온 건 마음이 약해서가 아니에요. 잘하고 싶은 일이 그만큼 많았다는 뜻이기도 해요.',regret:'아쉬움이 남았다면 그만큼 진심이었다는 뜻이에요. 후회 대신 수고했다는 말을 먼저 건네 보세요.',stuck:'막막한 날에는 답을 찾는 것보다 숨을 고르는 일이 먼저예요. 멈춰 있던 시간도 올해의 일부예요.'};
-const GIFT=[['나를 찾아서 프리미엄, 심리검사 이용권 1매','오늘 읽은 내 이야기를 조금 더 깊이 들여다보고 싶을 때. 성향과 스트레스, 회복하는 힘을 20분쯤 걸려 차분히 살펴봐요.','https://www.mindcafe.co.kr/pc/interpret?id=1789307287-0'],['코끼리 수면·명상 무료 이용권 1매','생각이 많아 잠들기 어려운 밤에. 눈을 감고 따라가기만 하면 돼요.','https://kokkiri.kr/'],['마인드비타 스트레스 케어 1개','긴장이 풀리지 않는 날에. 스트레스로 인한 긴장 완화에 도움을 줄 수 있는 L-테아닌이 들어 있어요.','https://macamall.co.kr/product/detail.html?product_no=44'],['마인드비타 멜라츄 2개','하루를 천천히 마무리하는 저녁 루틴으로.','https://macamall.co.kr/product/detail.html?product_no=90']];
-function careOf(){const e=mkEl('section','care'),p=x=>mkEl('p','bd rv',x),em=[].concat(N.ans.emotion||[]),k=['anxious','lonely','stuck','miss','regret'].find(x=>em.includes(x))||em[0];e.id='care';
-  const art=mkEl('canvas','rv');art.width=1080;art.height=760;art.setAttribute('aria-hidden','true');
-  const ul=mkEl('ul');GIFT.forEach(([t,d,u])=>{const li=mkEl('li','rv'),a=mkEl('a','',t);a.href=u;a.target='_blank';a.rel='noopener';li.append(a,mkEl('p','',d));ul.append(li)});
-  const m=mkEl('a','opt shb rv');m.append(mkEl('i'),mkEl('span','','마음 이야기 나눌 곳 둘러보기'));m.href='https://www.mindcafe.co.kr/';m.target='_blank';m.rel='noopener';
-  e.append(art,mkEl('p','eb rv','리포트를 덮기 전에'),mkEl('h3','rv','한 해를 지나온 마음에게'),p(CARE[k]||'한 해 동안 몸은 자주 챙겼어도, 마음에는 안부를 묻지 못한 날이 많았을 거예요.'),p('오늘 밤에는 지금 기분에 이름을 하나만 붙여 보세요. 걱정인지, 서운함인지, 그냥 피곤함인지. 이름을 붙이고 나면 감정과 나 사이에 조금 거리가 생겨요. 그 틈에서 마음이 쉬어요.'),p('혼자 정리하기 어려운 날도 있어요. 그럴 때는 말할 곳이 하나 있는 것만으로 꽤 가벼워져요. 마인드카페는 이름을 밝히지 않고 고민을 나누고, 원하면 심리검사와 전문가 상담까지 이어 갈 수 있는 곳이에요.'),
-    mkEl('h4','rv','오늘 초대받은 분들께'),p('그래서 마인드카페와 함께, 이 자리에 와 주신 한 분 한 분께 15만 원 상당의 마음 돌봄 선물을 준비했어요. 새해가 오기 전 21일 동안 천천히 꺼내 써 보세요.'),ul,m,mkEl('p','cn rv','선물은 〈2027 EARLY ACCESS〉 초대 손님께 현장에서 드려요. 드시는 제품은 포장의 성분과 주의사항을 먼저 확인해 주세요. 마인드카페 협찬.'));return e}
+/* ───────── 리포트 다음 장: 내러티브 클럽 소식 받기 → 메인 파트너 마이루틴 ───────── */
+const PRIV='v1-20261211',STORE={ios:'https://apps.apple.com/kr/app/id1518956326',aos:'https://play.google.com/store/apps/details?id=com.minding.myroutine'};
+const APPLE='M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701',PLAY='M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z';
+let joined=false;
+function clubOf(){const e=mkEl('section','care');e.id='care';const p=x=>mkEl('p','bd rv',x),art=mkEl('canvas','rv');art.width=1080;art.height=700;art.setAttribute('aria-hidden','true');
+  const f=mkEl('form','mail rv');f.noValidate=true;f.innerHTML=`<label class="vh" for="mail">이메일</label><input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="이메일을 적어 주세요">
+    <label class="ck"><input type="checkbox" name="p"><i></i><span>개인정보 수집·이용에 동의해요 (필수)</span></label><label class="ck"><input type="checkbox" name="m"><i></i><span>행사·소식 이메일 받기에 동의해요 (필수)</span></label>
+    <details><summary>동의 내용 보기</summary><p>받는 곳: 주식회사 내러티브<br>항목: 이메일 주소<br>목적: 내러티브 클럽의 행사 초대와 소식, 광고성 정보 이메일 발송<br>보관: 수신을 거부하거나 동의를 거둘 때까지, 그 뒤 바로 삭제<br>동의하지 않아도 리포트와 행사 이용에는 아무 영향이 없어요. 거부와 삭제 요청: communication@narrative.im</p></details>
+    <button class="opt shb" type="submit"><i></i><span>다음 초대 먼저 받기</span></button><p class="ms" role="status" aria-live="polite"></p>`;
+  const ms=f.querySelector('.ms'),bt=f.querySelector('button'),ok=()=>{f.replaceChildren(mkEl('p','bd','잘 받아 두었어요. 다음 좋은 자리가 열리면 메일로 먼저 인사드릴게요.'))};
+  if(joined)ok();
+  f.onsubmit=async ev=>{ev.preventDefault();const v=f.mail.value.trim();if(!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(v)){ms.textContent='이메일 주소를 한 번만 확인해 주세요.';f.mail.focus();return}if(!f.p.checked||!f.m.checked){ms.textContent='두 가지 모두 동의해 주셔야 소식을 보내 드릴 수 있어요.';return}
+    if(!LIVE){ms.textContent='미리보기라 저장되지 않아요.';return}bt.disabled=true;ms.textContent='';try{if(await rpc('narrative_subscribe',{p_email:v,p_privacy:true,p_marketing:true,p_version:PRIV})!==true)throw new Error('invalid');joined=true;ok()}catch(x){console.warn('mail',x);bt.disabled=false;ms.textContent='저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}};
+  const a=mkEl('a','lk rv','내러티브 클럽이 궁금하다면');a.href='https://club.narrative.im/kr';a.target='_blank';a.rel='noopener';
+  e.append(art,mkEl('p','eb rv','NARRATIVE CLUB'),mkEl('h3','rv','좋은 이야기는 좋은 사람들 곁에서 이어져요'),p('오늘 이 자리에는 내러티브 클럽이 함께 성장하고 싶은 소중한 크리에이터와 창업가 분들을 모셨어요. 올해의 이야기를 나눈 사람들과, 다음 장도 같이 써 보고 싶어요.'),p('이런 밤이 다시 열릴 때 가장 먼저 초대장을 보내 드릴게요. 이메일 하나만 남겨 주세요.'),f,a);return e}
+function routineOf(){const e=mkEl('section','mr'),p=x=>mkEl('p','bd rv',x),b=(u,d,s,t)=>{const a=mkEl('a','st');a.href=u;a.target='_blank';a.rel='noopener';a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span><small>${s}</small>${t}</span>`;return a},g=mkEl('div','sts rv'),l=[b(STORE.ios,APPLE,'다운로드','App Store'),b(STORE.aos,PLAY,'다운로드','Google Play')];g.append(...(/Android/i.test(UA)?l.reverse():l));
+  e.append(mkEl('p','eb rv','MAIN PARTNER, 마이루틴'),mkEl('h3','rv','2027년은 작은 루틴에서 시작돼요'),p(`${N.future?`‘${N.future}’${bat(N.future)?'이라는':'라는'} 바람도, `:'내년의 바람도, '}결국 매일의 작은 반복이 데려다줘요. 마이루틴은 루틴과 할 일, 하루 일기를 한 화면에 모아 주는 앱이에요. 위젯과 애플워치에서 바로 체크할 수 있어서, 다짐이 일상에 자연스럽게 남아요.`),p('오늘 오신 여러분을 위해 마이루틴 1년 무료 이용권을 준비했어요. 이따 현장에서 만나 보세요.'),mkEl('h4','rv','미리 마이루틴을 받아 둘까요?'),g);return e}
 /* 그림: 물결 장면을 한 번 그려 위아래를 바탕색으로 녹인다 */
 async function careArt(){const c=$('#care canvas');if(!c)return;const pl=await plate(15,{x:.2}),g=c.getContext('2d');if(!c.isConnected)return;g.drawImage(pl,0,-(IH-c.height));pl.width=0;const k=g.createLinearGradient(0,0,0,c.height);k.addColorStop(0,'rgba(28,28,28,1)');k.addColorStop(.3,'rgba(28,28,28,0)');k.addColorStop(.72,'rgba(28,28,28,0)');k.addColorStop(1,'rgba(28,28,28,1)');g.fillStyle=k;g.fillRect(0,0,c.width,c.height)}
 /* 리포트를 읽고 이미지를 저장한 뒤 창을 닫으면, 이어지는 이야기로 천천히 내려간다 (한 번만) */
