@@ -80,3 +80,8 @@ alter publication supabase_realtime add table narrative_queue;
 
 -- 공개 키 권한: narrative_queue 는 화면에 필요한 열만 읽기(device_token 제외), 신청에 필요한 열만 추가. 나머지 표는 전부 막음
 -- narrative_slot_take / narrative_slot_free : 인스타 동시 수집 4자리, narrative_allow : AI·수집 시간당 상한 (service_role 전용)
+
+-- 2026-12-11 재생 이상 알림 (마이그레이션 narrative_screen_alert): 문제가 생기면 앤드류 봇이 Slack DM 으로 알려줘요
+--   narrative_beat(p_key, p_host, p_on, p_title) : 재생 노트북이 10초마다 보내는 생존 신호
+--   예약 작업 narrative-watch (10초마다)          : 신호가 30초 넘게 끊기면 narrative-alert 함수를 불러 알림
+--   Edge Function narrative-alert                 : 비밀값 SLACK_BOT_TOKEN 필요

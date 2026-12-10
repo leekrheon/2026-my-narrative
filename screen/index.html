@@ -25,7 +25,6 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:none;le
 /* ── 스테이지 (1920×1080 캔버스, u 단위) ── */
 .stage{position:fixed;left:50%;top:50%;width:calc(var(--u)*1920);height:calc(var(--u)*1080);transform:translate(-50%,-50%);z-index:3}
 .np{position:absolute;left:calc(var(--u)*96);top:calc(var(--u)*72);width:calc(var(--u)*600)}
-.brand{position:absolute;right:calc(var(--u)*96);top:calc(var(--u)*74);height:calc(var(--u)*34);width:auto;display:block}
 #art{transition:transform .7s var(--ease);position:relative;width:calc(var(--u)*600);aspect-ratio:1;border-radius:calc(var(--u)*12);overflow:hidden;background:#1a1b1d;
   box-shadow:0 calc(var(--u)*40) calc(var(--u)*100) calc(var(--u)*-20) rgba(0,0,0,.7),0 calc(var(--u)*12) calc(var(--u)*32) rgba(0,0,0,.35)}
 body.paused #art{transform:scale(.965)}
@@ -82,6 +81,7 @@ li.gone .ri{opacity:0}
 #qr{width:calc(var(--u)*204);height:calc(var(--u)*204);padding:calc(var(--u)*18);background:#fff;border-radius:calc(var(--u)*16);flex:none}
 #qr svg{display:block;width:100%;height:100%}
 .qrt{font-family:"Stellar Serif","Noto Sans KR",serif;font-size:max(16px,calc(var(--u)*42));font-weight:400;line-height:1.12;letter-spacing:.005em;font-synthesis:none;white-space:nowrap}
+.qrt .brand{display:inline-block;height:.72em;width:auto;margin-right:.12em;vertical-align:-.04em}
 /* ── 운영 컨트롤 (흰 필, 유휴 시 숨김) ── */
 .ctrl{position:fixed;left:50%;bottom:24px;z-index:6;display:flex;gap:4px;align-items:center;padding:6px;border-radius:14px;background:#fff;color:#111;
   box-shadow:0 12px 40px rgba(0,0,0,.35);will-change:transform,opacity;
@@ -134,7 +134,6 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 <div class="amb" id="amb1"><canvas width="96" height="96"></canvas></div>
 
 <main class="stage">
-  <img class="brand" src="../assets/narrative-logo.png" width="758" height="144" alt="Narrative">
   <section class="np">
     <div id="art"><div class="a ph on">♪</div></div>
     <div class="info" id="info">
@@ -154,7 +153,7 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 
   <div class="qr">
     <div id="qr"></div>
-    <div class="qrt">올해의 서사<br>휴대폰으로 써내려가기</div>
+    <div class="qrt"><img class="brand" src="../assets/narrative-logo.png" width="758" height="144" alt="Narrative">와 함께<br>올해의 서사<br>휴대폰으로 써내려가기</div>
   </div>
 </main>
 
@@ -588,8 +587,9 @@ function pub() {
   });
 }
 /* 다른 탭을 보고 있어도 방송이 느려지지 않도록 워커 타이머 사용 */
-try { const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"], { type: "text/javascript" }))); w.onmessage = pub; w.onerror = () => setInterval(pub, 1000); }
-catch { setInterval(pub, 1000); }
+const everySec = () => { pub(); listen(); };
+try { const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"], { type: "text/javascript" }))); w.onmessage = everySec; w.onerror = () => setInterval(everySec, 1000); }
+catch { setInterval(everySec, 1000); }
 /* 화면이 꺼지면 연결도 끊기므로 켜 둠. 돌아오거나 인터넷이 다시 잡히면 바로 맞춤 */
 const awake = () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(() => {}); };
 const resync = () => { if (document.hidden) return; awake(); hello(); if (mir.host) burst(mir.host); pub(); scheduleLoad(0); };
@@ -808,7 +808,7 @@ async function setupPlayer() {
   player.addListener("not_ready", () => { deviceId = null; status("플레이어 재연결 중…"); reconnect(); });
   player.addListener("authentication_error", async ({ message }) => { console.error("auth", message); await accessToken(true); reconnect(); });
   ["initialization_error", "account_error", "playback_error"].forEach(ev =>
-    player.addListener(ev, ({ message }) => { console.error(ev, message); status(ev + ": " + message); }));
+    player.addListener(ev, ({ message }) => { console.error(ev, message); status(ev + ": " + message); if (ev === "playback_error") ear.why = message; else alertOps("account", message); }));
   player.addListener("player_state_changed", onState);
   await player.connect();
   await waitDevice(10000);
@@ -837,6 +837,40 @@ async function playUri(uri, pos = 0) {
       try { if (deviceId) await api("/me/player", { method: "PUT", body: JSON.stringify({ device_ids: [deviceId], play: false }) }); } catch {}
     }
   }
+}
+
+/* ── 이상 알림: 문제가 생기면 앤드류 봇이 Slack DM 으로 바로 알려줌 (supabase/functions/narrative-alert) ── */
+const songName = () => { const r = current || filler?.row; return r ? `${r.song_title} - ${r.artist}` : ""; };
+async function alertOps(kind, detail = "", title = songName()) {
+  if (DEMO || !KEY) return;
+  for (let i = 0; i < 5; i++) {   // 인터넷이 잠깐 끊긴 것이면 돌아오는 대로 보냄
+    try {
+      const r = await fetch(C.SUPABASE_URL + "/functions/v1/narrative-alert", { method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + C.SUPABASE_ANON_KEY }, body: JSON.stringify({ key: KEY, kind, title, detail }) });
+      if (r.ok || r.status < 500) return;
+    } catch (e) { console.warn("alert", e); }
+    await sleep(2000 * (i + 1));
+  }
+}
+/* 소리가 실제로 흐르는지 매초 확인. 운영자가 멈춘 게 아닌데 6초 넘게 안 흐르면 알림 */
+const ear = { at: 0, pos: -1, silent: false, n: 0, why: "" };
+async function listen() {
+  if (DEMO) return;
+  if (!running) { ear.at = 0; return; }
+  if (ear.n++ % 10 === 0) beat(true);
+  const now = performance.now();
+  if (userPaused || !ear.at) { ear.at = now; return; }
+  let st = null; try { st = await player?.getCurrentState(); } catch {}
+  if (!running || userPaused) return;
+  if (st && !st.paused && st.position !== ear.pos) {
+    ear.pos = st.position; ear.at = performance.now(); ear.why = "";
+    if (ear.silent) { ear.silent = false; alertOps("back"); }
+  } else if (!ear.silent && now - ear.at > 6000) { ear.silent = true; alertOps("silent", ear.why || (navigator.onLine ? "" : "노트북 인터넷이 끊겼어요")); }
+}
+/* 노트북이 꺼지거나 탭이 닫히면 이 신호가 끊기고, 서버가 대신 알림 */
+async function beat(on) {
+  if (DEMO || !KEY) return;
+  try { const { data } = await sb.rpc("narrative_beat", { p_key: KEY, p_host: ME, p_on: on, p_title: songName() }); if (data === true) alertOps("back"); } catch (e) { console.warn("beat", e); }
 }
 
 /* ── 재생 루프 ── */
@@ -869,7 +903,7 @@ async function kick() {
       $("#gate").style.display = "flex"; $("#keyIn").focus(); status("화면 키를 다시 입력한 뒤 시작을 눌러주세요");
       $("#startBtn").disabled = false; setStart("시작"); return;
     }
-    if (error) { console.error(error); status("claim 실패: " + error.message); return; }
+    if (error) { console.error(error); status("claim 실패: " + error.message); alertOps("queue", error.message); return; }
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) { if (!filler) startFiller(); return; }
     const quiet = stopFiller();
@@ -958,7 +992,7 @@ async function playCurrent() {
     try { r = await resolve(row); } catch (e2) { console.error(e2); r = null; }
   }
   if (!running || current?.id !== row.id) return;
-  if (!r) { status(`Spotify에서 못 찾음: ${row.song_title}`); await finish(true); setTimeout(kick, 300); return; }
+  if (!r) { status(`Spotify에서 못 찾음: ${row.song_title}`); alertOps("skipped", "Spotify에서 곡을 찾지 못했어요"); await finish(true); setTimeout(kick, 300); return; }
   showNow(row, r.art);
   playingUri = r.uri; playReqAt = Date.now();
   const from = resume?.id === row.id ? resume.pos : 0; resume = null; setProg(from, 0, false);   // 다른 노트북에서 넘겨받은 곡은 듣던 자리부터
@@ -966,12 +1000,12 @@ async function playCurrent() {
   catch (e) {
     console.error(e);
     if (e.message === "no_token") return needLogin();
-    if (current?.id === row.id) { status("재생 실패, 다음 곡으로"); await finish(true); setTimeout(kick, 500); }
+    if (current?.id === row.id) { status("재생 실패, 다음 곡으로"); alertOps("skipped", e.message); await finish(true); setTimeout(kick, 500); }
     return;
   }
   prefetchNext();
 }
-function needLogin() { running = false; filler = null; status("Spotify 재로그인 필요"); $("#startBtn").disabled = false; setStart("다시 시작"); updateLogin(); }
+function needLogin() { alertOps("login"); beat(false); running = false; filler = null; status("Spotify 재로그인 필요"); $("#startBtn").disabled = false; setStart("다시 시작"); updateLogin(); }
 function prefetchNext() { const n = queue[0]; if (n && tok()) resolve(n).then(v => preload(v?.art)).catch(() => {}); }
 
 const isMine = t => isTrack(t, playingUri);
@@ -1001,7 +1035,7 @@ setInterval(async () => {
     }
     if (!started && Date.now() - playReqAt > 12000) {      // 시작 안 됨 → 한 번 재시도 후 건너뛰기
       if (!stallRetried) { stallRetried = true; playReqAt = Date.now(); playUri(playingUri).catch(e => console.warn(e)); }
-      else { status("재생이 시작되지 않아 건너뜀"); endTrack(id, true); return; }
+      else { status("재생이 시작되지 않아 건너뜀"); alertOps("skipped", "재생이 시작되지 않았어요"); endTrack(id, true); return; }
     }
   }
   // 워치독: 'playing' 상태가 곡 길이 + 15초를 넘기면 종료 후 다음 곡
@@ -1030,7 +1064,7 @@ $("#startBtn").onclick = async () => {
     since = clk() + (mir.host ? mir.off : 0); mir.host = mir.last = null;
     running = true; setStart("재생 중"); updateLogin(); pub();
     if (current && !started) playCurrent(); else kick();
-  } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
+  } catch (e) { console.error(e); status("시작 실패: " + e.message); alertOps("start", e.message); $("#startBtn").disabled = false; }
 };
 $("#skipBtn").onclick = () => { if (!KEY) return askKey(); hostLive() ? cmd("skip") : following() ? status("연결을 다시 맞추는 중이에요. 잠시 후 눌러주세요") : skipNow(); };
 async function skipNow() { if (!current && filler && running) { resetPause(); return startFiller(); } if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
