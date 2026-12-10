@@ -22,34 +22,36 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:none;le
 .amb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.7))}
 /* ── 스테이지 (1920×1080 캔버스, u 단위) ── */
 .stage{position:fixed;left:50%;top:50%;width:calc(var(--u)*1920);height:calc(var(--u)*1080);transform:translate(-50%,-50%);z-index:3}
-.np{position:absolute;left:calc(var(--u)*112);top:calc(var(--u)*80);width:calc(var(--u)*500)}
-#art{position:relative;width:calc(var(--u)*500);aspect-ratio:1;border-radius:calc(var(--u)*12);overflow:hidden;background:#1a1b1d;
+.np{position:absolute;left:calc(var(--u)*96);top:calc(var(--u)*72);width:calc(var(--u)*600)}
+.brand{position:absolute;right:calc(var(--u)*96);top:calc(var(--u)*74);height:calc(var(--u)*40);width:auto;display:block}
+#art{position:relative;width:calc(var(--u)*600);aspect-ratio:1;border-radius:calc(var(--u)*12);overflow:hidden;background:#1a1b1d;
   box-shadow:0 calc(var(--u)*40) calc(var(--u)*100) calc(var(--u)*-20) rgba(0,0,0,.7),0 calc(var(--u)*12) calc(var(--u)*32) rgba(0,0,0,.35)}
 #art .a{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .5s var(--ease)}
 #art .a.on{opacity:1}
 #art .ph{display:grid;place-items:center;font-size:calc(var(--u)*96);color:var(--w40)}
-.info{margin-top:calc(var(--u)*36);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.info{position:relative;margin-top:calc(var(--u)*32);transition:opacity .4s var(--ease),transform .4s var(--ease)}
 .info.out{opacity:0;transform:translateY(calc(var(--u)*8))}
-#npTitle{font-size:calc(var(--u)*36);font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npTitle{font-size:calc(var(--u)*44);font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #npArtist{font-size:calc(var(--u)*26);color:var(--w60);line-height:1.25;margin-top:calc(var(--u)*2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prog{margin-top:calc(var(--u)*24)}
-.bar{height:calc(var(--u)*4);min-height:3px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.prog{margin-top:calc(var(--u)*20)}
+.bar{height:calc(var(--u)*6);min-height:3px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:rgba(255,255,255,.85);border-radius:99px}
-.times{display:flex;justify-content:space-between;margin-top:calc(var(--u)*10);font-size:max(12px,calc(var(--u)*14));color:var(--w50);line-height:1.4}
-.msg{margin-top:calc(var(--u)*44);transition:opacity .5s var(--ease) .12s,transform .5s var(--ease) .12s}
+.times{display:flex;justify-content:space-between;margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*18));color:var(--w60);line-height:1.4}
+.msg{margin-top:calc(var(--u)*24);transition:opacity .5s var(--ease) .12s,transform .5s var(--ease) .12s}
 .msg.out{opacity:0;transform:translateY(calc(var(--u)*12));transition-delay:0s;transition-duration:.3s}
-#msgText{font-size:calc(var(--u)*30);font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
-.msg.plain #msgText{font-size:calc(var(--u)*22);font-weight:400;color:var(--w60);line-height:1.4;-webkit-line-clamp:3}
-#msgMeta{margin-top:calc(var(--u)*12);font-size:max(12px,calc(var(--u)*16));color:var(--w50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgText{font-size:calc(var(--u)*30);font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.msg.long #msgText{font-size:calc(var(--u)*25);-webkit-line-clamp:3}
+.msg.plain #msgText{font-size:calc(var(--u)*26);font-weight:400;color:rgba(255,255,255,.75);line-height:1.4}
+#msgMeta{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*20));color:var(--w50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ── 다음 곡 ── */
-.panel{position:absolute;left:calc(var(--u)*806);right:calc(var(--u)*112);top:calc(var(--u)*80)}
-.ph-h h2{font-size:calc(var(--u)*28);font-weight:600;line-height:1.25}
-#count{display:block;margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*16));color:var(--w50)}
-.qwrap{position:relative;margin-top:calc(var(--u)*20);height:calc(var(--u)*82*8)}
+.panel{position:absolute;left:calc(var(--u)*824);right:calc(var(--u)*96);top:calc(var(--u)*72)}
+.ph-h h2{font-size:calc(var(--u)*36);font-weight:600;line-height:1.25}
+#count{display:block;margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*20));color:var(--w50)}
+.qwrap{position:relative;margin-top:calc(var(--u)*20);height:calc(var(--u)*136*4)}
 #list{position:absolute;inset:0;list-style:none}
-#list li{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*82);transform:translate3d(0,calc(var(--i) * 100%),0);transition:transform .5s var(--ease)}
-.ri{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*56) minmax(0,1fr) auto;column-gap:calc(var(--u)*16);align-items:center}
-.ri::after{content:"";position:absolute;left:calc(var(--u)*72);right:0;bottom:0;height:1px;background:var(--hair)}
+#list li{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*136);transform:translate3d(0,calc(var(--i) * 100%),0);transition:transform .5s var(--ease)}
+.ri{position:relative;height:100%;display:grid;grid-template-columns:calc(var(--u)*108) minmax(0,1fr) auto;column-gap:calc(var(--u)*24);align-items:center}
+.ri::after{content:"";position:absolute;left:calc(var(--u)*132);right:0;bottom:0;height:1px;background:var(--hair)}
 li.enter .ri{animation:enter .45s var(--ease) both}
 li.fresh .ri{animation:enter .5s var(--ease) both}
 li.fresh .th{animation:pop .5s var(--ease) both}
@@ -58,34 +60,38 @@ li.gone .ri{opacity:0}
 @keyframes enter{from{opacity:0;transform:translateX(calc(var(--u)*24))}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:scale(.9)}to{transform:none}}
 @keyframes leave{to{opacity:0;transform:translateX(calc(var(--u)*-12))}}
-.th{width:calc(var(--u)*56);aspect-ratio:1;border-radius:calc(var(--u)*6);background:#1b1d20 center/cover;box-shadow:0 calc(var(--u)*4) calc(var(--u)*12) rgba(0,0,0,.3);display:grid;place-items:center;color:var(--w40);font-size:calc(var(--u)*20);overflow:hidden}
+.th{width:calc(var(--u)*108);aspect-ratio:1;border-radius:calc(var(--u)*8);background:#1b1d20 center/cover;box-shadow:0 calc(var(--u)*4) calc(var(--u)*12) rgba(0,0,0,.3);display:grid;place-items:center;color:var(--w40);font-size:calc(var(--u)*36);overflow:hidden}
 .tx{min-width:0}.tx>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .t{font-size:calc(var(--u)*20);font-weight:500;line-height:1.25}
-.tx .a{font-size:max(12px,calc(var(--u)*16));color:var(--w50);line-height:1.4}
-.tx .m{font-size:max(12px,calc(var(--u)*16));color:var(--w40);line-height:1.4}
-.ago{font-size:max(11px,calc(var(--u)*14));color:var(--w40);white-space:nowrap}
+.tx .t{font-size:calc(var(--u)*30);font-weight:600;line-height:1.25}
+.tx .a{font-size:max(12px,calc(var(--u)*21));color:var(--w60);line-height:1.4}
+.tx .m{font-size:max(12px,calc(var(--u)*20));color:var(--w50);line-height:1.4}
+.ago{font-size:max(11px,calc(var(--u)*18));color:var(--w50);white-space:nowrap}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .4s var(--ease)}
-.empty b{font-size:calc(var(--u)*28);font-weight:600;line-height:1.25}
-.empty span{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*18));color:var(--w50)}
+.empty b{font-size:calc(var(--u)*34);font-weight:600;line-height:1.25}
+.empty span{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*22));color:var(--w60)}
 .empty.hide{opacity:0}
-#more{height:calc(var(--u)*40);display:flex;align-items:center;padding-left:calc(var(--u)*72);color:var(--w50);font-size:max(12px,calc(var(--u)*16))}
-#toast{position:absolute;right:0;top:calc(var(--u)*4);max-width:60%;padding:calc(var(--u)*10) calc(var(--u)*18);border-radius:99px;background:#fff;color:#111;font-weight:500;font-size:max(12px,calc(var(--u)*16));line-height:1.4;
+#more{height:calc(var(--u)*44);display:flex;align-items:center;padding-left:calc(var(--u)*132);color:var(--w60);font-size:max(12px,calc(var(--u)*20))}
+#toast{position:absolute;right:calc(var(--u)*244);top:calc(var(--u)*-2);max-width:calc(var(--u)*590);padding:calc(var(--u)*10) calc(var(--u)*18);border-radius:99px;background:#fff;color:#111;font-weight:500;font-size:max(12px,calc(var(--u)*16));line-height:1.4;
   box-shadow:0 calc(var(--u)*12) calc(var(--u)*32) rgba(0,0,0,.3);transform:translateY(calc(var(--u)*-8));opacity:0;transition:transform .4s var(--ease),opacity .4s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast.show{transform:none;opacity:1}
 /* ── QR ── */
-.qr{position:absolute;right:calc(var(--u)*112);bottom:calc(var(--u)*72);display:flex;align-items:center;gap:calc(var(--u)*16);padding:calc(var(--u)*12) calc(var(--u)*24) calc(var(--u)*12) calc(var(--u)*12);border-radius:calc(var(--u)*20);background:rgba(255,255,255,.06)}
-#qr{width:calc(var(--u)*112);height:calc(var(--u)*112);padding:calc(var(--u)*10);background:#fff;border-radius:calc(var(--u)*12);flex:none}
+.qr{position:absolute;right:calc(var(--u)*96);bottom:calc(var(--u)*56);display:flex;align-items:center;gap:calc(var(--u)*28);padding:calc(var(--u)*16) calc(var(--u)*40) calc(var(--u)*16) calc(var(--u)*16);border-radius:calc(var(--u)*28);background:rgba(255,255,255,.1)}
+#qr{width:calc(var(--u)*204);height:calc(var(--u)*204);padding:calc(var(--u)*18);background:#fff;border-radius:calc(var(--u)*16);flex:none}
 #qr svg{display:block;width:100%;height:100%}
-.qrt{font-size:max(12px,calc(var(--u)*18));font-weight:600;line-height:1.25}
-.url{margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*16));color:var(--w50)}
+.qrt{font-size:max(12px,calc(var(--u)*30));font-weight:600;line-height:1.25}
+.url{margin-top:calc(var(--u)*6);font-size:max(12px,calc(var(--u)*22));color:var(--w60)}
 /* ── 운영 컨트롤 (흰 필, 유휴 시 숨김) ── */
 .ctrl{position:fixed;left:50%;bottom:24px;z-index:6;display:flex;gap:4px;align-items:center;padding:6px;border-radius:14px;background:#fff;color:#111;
   box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .ctrl.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .btn{height:36px;padding:0 16px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px;color:#111}
 .btn:hover{background:rgba(0,0,0,.06)}
-.btn.main{background:#111;color:#fff}.btn:disabled{opacity:.5;cursor:default}
-#status{color:rgba(0,0,0,.5);font-size:13px;padding:0 10px}#status:empty{display:none}
+.btn:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px #111}
+.btn:disabled{opacity:.28;cursor:default}
+.ctrl .btn{height:48px;min-width:48px;padding:0 12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.ctrl .btn[hidden]{display:none}
+.ctrl .btn svg,.ctrl .btn img{display:block;width:24px;height:24px;flex:none}
+#status{color:rgba(0,0,0,.6);font-size:13px;padding:0 12px;white-space:nowrap}#status:empty{display:none}
 #gate{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
 #gate form{display:flex;flex-direction:column;gap:12px;width:380px;background:#1c1c1e;border-radius:20px;padding:28px}
 #gate b{font-size:18px;font-weight:600}
@@ -96,18 +102,19 @@ li.gone .ri{opacity:0}
 .av{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#111;background:var(--avc,#ddd);box-shadow:0 0 0 calc(var(--u)*4) #0b0b0c}
 .ri .avs .av{width:calc(var(--u)*34);height:calc(var(--u)*34);font-size:max(11px,calc(var(--u)*15));box-shadow:0 0 0 calc(var(--u)*2.5) #151618}
 .ri .avs .av+.av{margin-left:calc(var(--u)*-10)}
-.ri .with{display:flex;align-items:center;gap:calc(var(--u)*10);font-size:max(11px,calc(var(--u)*14));color:var(--w60);white-space:nowrap}
+.ri .with{display:flex;align-items:center;gap:calc(var(--u)*12);margin-top:calc(var(--u)*4);font-size:max(11px,calc(var(--u)*18));color:var(--w60);white-space:nowrap}
 li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 @keyframes join{from{transform:translateX(calc(var(--u)*40)) scale(.6);opacity:0}to{transform:none;opacity:1}}
-#tg{display:none;align-items:center;gap:calc(var(--u)*20);margin-bottom:calc(var(--u)*20)}
+#tg{display:none;align-items:center;gap:calc(var(--u)*16);margin-bottom:calc(var(--u)*10)}
 .msg.together #tg{display:flex}
-#tg .av{width:calc(var(--u)*72);height:calc(var(--u)*72);font-size:calc(var(--u)*28)}
-#tg .av+.av{margin-left:calc(var(--u)*-22)}
+.msg.together #msgText{font-size:calc(var(--u)*25);-webkit-line-clamp:1}
+#tg .av{width:calc(var(--u)*54);height:calc(var(--u)*54);font-size:calc(var(--u)*22)}
+#tg .av+.av{margin-left:calc(var(--u)*-16)}
 #tg.go .av{animation:merge 1.2s var(--ease) both}
 #tg.go .av:nth-child(1){--fx:calc(var(--u)*-90)}#tg.go .av:nth-child(2){--fx:0px;animation-delay:.08s}#tg.go .av:nth-child(3){--fx:calc(var(--u)*90);animation-delay:.16s}
 @keyframes merge{0%{opacity:0;transform:translateX(var(--fx)) scale(.7)}45%{opacity:1;transform:translateX(calc(var(--fx) * .4)) scale(1.05)}100%{opacity:1;transform:none}}
 #tgLabel{font-size:max(12px,calc(var(--u)*18));font-weight:600;line-height:1.3}
-#tgLabel span{display:block;margin-top:calc(var(--u)*4);font-weight:400;color:var(--w50);font-size:max(12px,calc(var(--u)*16))}
+#tgLabel span{display:block;margin-top:0;font-weight:400;color:var(--w50);font-size:max(12px,calc(var(--u)*16))}
 .fly{position:fixed;z-index:20;margin:0;pointer-events:none;transform-origin:0 0;will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;transition-delay:0s!important}}
 </style>
@@ -117,6 +124,7 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 <div class="amb" id="amb1"><canvas width="24" height="24"></canvas></div>
 
 <main class="stage">
+  <img class="brand" src="../assets/narrative-logo.png" width="758" height="144" alt="Narrative">
   <section class="np">
     <div id="art"><div class="a ph on">♪</div></div>
     <div class="info" id="info">
@@ -143,10 +151,10 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 
 <div class="ctrl" id="ctrl">
   <span id="status"></span>
-  <button class="btn" id="loginBtn">Spotify 로그인</button>
-  <button class="btn main" id="startBtn">시작</button>
-  <button class="btn" id="pauseBtn" disabled>일시정지</button>
-  <button class="btn" id="skipBtn">건너뛰기</button>
+  <button class="btn" id="loginBtn"></button>
+  <button class="btn" id="startBtn"></button>
+  <button class="btn" id="pauseBtn" disabled></button>
+  <button class="btn" id="skipBtn"></button>
 </div>
 <div id="gate"><form id="gateForm">
   <b>화면 키</b>
@@ -158,7 +166,7 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 const C = window.NARRATIVE_CONFIG;
 const REDIRECT = location.origin + "/screen/";
 const SCOPES = "streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state";
-const ROWS = 8, HIST = 3;
+const ROWS = 4, HIST = 3;
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
@@ -194,6 +202,26 @@ const clk0 = Date.now() - performance.now(), clk = () => clk0 + performance.now(
 const mir = { host: null, cand: null, heard: 0, q: 0, off: 0, samples: [], paused: false };
 const hostLive = () => !running && !!mir.host && performance.now() - mir.heard < 8000;
 let shown = null, shownArt = null, since = 0, resume = null;
+
+/* 컨트롤 버튼: 평소에는 아이콘만, 한 번 더 확인이 필요한 때만 글자를 함께 보여줌 (이름은 툴팁·스크린리더용) */
+const svg = d => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  spotify: '<img src="../assets/spotify.svg" alt="">',
+  play: svg('<path d="M7 4.6v14.8a1 1 0 0 0 1.53.85l11.7-7.4a1 1 0 0 0 0-1.7L8.53 3.75A1 1 0 0 0 7 4.6Z"/>'),
+  pause: svg('<rect x="5.5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14" y="4" width="4.5" height="16" rx="1.2"/>'),
+  skip: svg('<path d="M4 5.1v13.8a1 1 0 0 0 1.55.83l10.2-6.9a1 1 0 0 0 0-1.66L5.55 4.27A1 1 0 0 0 4 5.1Z"/><rect x="17.5" y="4" width="3" height="16" rx="1.2"/>'),
+};
+const SPOKEN = new Set(["한 번 더 누르면 변경", "한 번 더 누르면 소리를 여기로", "이 노트북에서 재생"]);
+const label = id => $(id).dataset.label;
+function setBtn(id, icon, text) {
+  const b = $(id); if (b.dataset.label === text) return;
+  b.dataset.label = text; b.title = text; b.setAttribute("aria-label", text);
+  b.innerHTML = ICON[icon] + (SPOKEN.has(text) ? `<span>${text}</span>` : "");
+}
+/* 재생이 시작되면 시작 버튼은 빠지고 일시정지 버튼 하나로 조작 */
+const setStart = t => { setBtn("#startBtn", "play", t); $("#startBtn").hidden = t === "재생 중"; };
+const setPause = paused => setBtn("#pauseBtn", paused ? "play" : "pause", paused ? "계속 재생" : "일시정지");
+setStart("시작"); setPause(false); setBtn("#skipBtn", "skip", "건너뛰기");
 
 /* ── 운영 컨트롤: 마우스 움직임 시 3초간 노출 ── */
 let ctrlT = 0;
@@ -268,14 +296,14 @@ if (qs.get("code")) {
   status(tok() ? "로그인 취소됨, 기존 계정 유지" : "Spotify 로그인 취소됨");
   history.replaceState(null, "", location.pathname);
 }
-function updateLogin() { const b = $("#loginBtn"); clearTimeout(switchT); switchArmed = false;
-  b.textContent = tok() ? "계정 변경" : "Spotify 로그인"; if (!tok()) b.title = ""; }
+function updateLogin() { clearTimeout(switchT); switchArmed = false;
+  setBtn("#loginBtn", "spotify", tok() ? "Spotify 계정 변경" : "Spotify 로그인"); }
 /* 계정 변경: 새 로그인이 끝날 때까지 기존 토큰은 지우지 않음. 재생 중이던 곡은 돌아와서 시작을 누르면 처음부터 다시 재생 */
 let switchArmed = false, switchT = 0;
 $("#loginBtn").onclick = async () => {
   if (!tok()) return login();
   if (current && !switchArmed) {   // 재생 중에는 실수로 끊기지 않게 한 번 더 확인
-    switchArmed = true; $("#loginBtn").textContent = "한 번 더 누르면 변경"; showCtrl(5000);
+    switchArmed = true; setBtn("#loginBtn", "spotify", "한 번 더 누르면 변경"); showCtrl(5000);
     switchT = setTimeout(updateLogin, 5000); return;
   }
   running = false; try { await player?.pause(); player?.disconnect(); } catch (e) { console.warn(e); }
@@ -423,7 +451,7 @@ function paint() {
   if (arrivals.length) toast(arrivals);
   $("#empty").classList.toggle("hide", queue.length > 0);
   const ppl = queue.reduce((a, g) => a + g.members.length, 0);
-  $("#count").textContent = queue.length ? `${queue.length}곡 · ${ppl}명 대기 중 · 휴대폰으로 보내주세요` : "휴대폰으로 보내주세요";
+  $("#count").textContent = queue.length ? `${queue.length}곡 · ${ppl}명 대기 중` : "휴대폰으로 보내주세요";
   const more = queue.length - ROWS; $("#more").textContent = more > 0 ? `+${more}곡` : "";
   paintHist();
   firstLoad = false;
@@ -581,7 +609,7 @@ const cmd = (c, x = {}) => send({ k: "cmd", c, id: current?.id, at: clk() + mir.
 /* 재생 노트북이 8초 넘게 조용하면 연결이 끊긴 것: 화면은 두고 다시 찾음 */
 setInterval(() => {
   if (!running && mir.host && !hostLive()) { mir.host = mir.last = null; current = null; curGroup = []; status("재생 노트북과 연결이 끊겨 다시 찾는 중이에요"); hello(); scheduleLoad(0); }
-  if (!running && !startArmed && !$("#startBtn").disabled) { const t = hostLive() ? "이 노트북에서 재생" : "시작"; if ($("#startBtn").textContent !== t && $("#startBtn").textContent !== "다시 시작") $("#startBtn").textContent = t; }
+  if (!running && !startArmed && !$("#startBtn").disabled) { const t = hostLive() ? "이 노트북에서 재생" : "시작"; if (label("#startBtn") !== "다시 시작") setStart(t); }
 }, 1000);
 setInterval(hello, 15000);
 
@@ -612,7 +640,7 @@ function showNow(row, art) {
     if (row && curGroup.length > 1 && curGroup[0].id === row.id) return;
     const box = $("#msg"), msg = row?.message?.trim();
     const meta = row ? (row.nickname || "누군가") + "님의 내년" : "";
-    box.classList.toggle("plain", !msg);
+    box.classList.toggle("plain", !msg); box.classList.toggle("long", !!msg && msg.length > 40);
     if (msg) { $("#msgText").textContent = "“" + msg + "”"; $("#msgMeta").textContent = meta ? "— " + meta : ""; }
     else if (row) { // story는 비공개 답변이라 화면에 절대 쓰지 않음
       $("#msgText").textContent = row.narrative_type ? row.narrative_type + "의 한 해" : "";
@@ -629,7 +657,7 @@ function showGroup(anim) {
   pub();
   const box = $("#msg"), g = curGroup, on = !!current && g.length > 1;
   box.classList.toggle("together", on); if (!on) return;
-  box.classList.remove("plain");
+  box.classList.remove("plain", "long");
   $("#tgAv").innerHTML = g.map(r => avHTML(r.nickname)).join("");
   const kw = sharedKw(g);
   $("#tgLabel").innerHTML = `함께한 노래<span>같은 취향을 가진 ${g.length}명</span>`;
@@ -780,7 +808,7 @@ async function kick() {
       localStorage.removeItem("narrative_screen_key"); KEY = null; running = false;
       $("#keyIn").value = ""; $("#keyIn").placeholder = "화면 키가 맞지 않아요. 다시 입력해 주세요";
       $("#gate").style.display = "flex"; $("#keyIn").focus(); status("화면 키를 다시 입력한 뒤 시작을 눌러주세요");
-      $("#startBtn").disabled = false; $("#startBtn").textContent = "시작"; return;
+      $("#startBtn").disabled = false; setStart("시작"); return;
     }
     if (error) { console.error(error); status("claim 실패: " + error.message); return; }
     const row = Array.isArray(data) ? data[0] : data;
@@ -819,7 +847,7 @@ async function playCurrent() {
   }
   prefetchNext();
 }
-function needLogin() { running = false; status("Spotify 재로그인 필요"); $("#startBtn").disabled = false; $("#startBtn").textContent = "다시 시작"; updateLogin(); }
+function needLogin() { running = false; status("Spotify 재로그인 필요"); $("#startBtn").disabled = false; setStart("다시 시작"); updateLogin(); }
 function prefetchNext() { const n = queue[0]; if (n && tok()) resolve(n).then(v => preload(v?.art)).catch(() => {}); }
 
 const isMine = t => !!t && !!playingUri && (t.uri === playingUri || t.linked_from?.uri === playingUri);
@@ -861,7 +889,7 @@ $("#startBtn").onclick = async () => {
   if (!KEY) return askKey(() => $("#startBtn").click());
   if (!tok()) return login();
   if (hostLive() && !startArmed) {   // 이미 다른 노트북이 재생 중: 소리를 옮길지 한 번 더 확인
-    startArmed = true; $("#startBtn").textContent = "한 번 더 누르면 소리를 여기로"; showCtrl(5000);
+    startArmed = true; setStart("한 번 더 누르면 소리를 여기로"); showCtrl(5000);
     clearTimeout(armT); armT = setTimeout(() => { startArmed = false; }, 5000); return;
   }
   clearTimeout(armT); startArmed = false;
@@ -874,7 +902,7 @@ $("#startBtn").onclick = async () => {
     await api("/me/player", { method: "PUT", body: JSON.stringify({ device_ids: [deviceId], play: false }) });
     if (hostLive()) { resume = take; current = null; curGroup = []; }
     since = clk() + (mir.host ? mir.off : 0); mir.host = mir.last = null;
-    running = true; $("#startBtn").textContent = "재생 중"; updateLogin(); pub();
+    running = true; setStart("재생 중"); updateLogin(); pub();
     if (current && !started) playCurrent(); else kick();
   } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
 };
@@ -882,14 +910,14 @@ $("#skipBtn").onclick = () => { if (!KEY) return askKey(); hostLive() ? cmd("ski
 async function skipNow() { if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
 // 일시정지 / 계속 재생 (워치독·종료 감지는 멈춘 동안 정지, 멈춘 시간만큼 보정)
 let userPaused = false, pausedAt = 0, pausedId = null;
-function resetPause() { userPaused = false; pausedId = null; $("#pauseBtn").textContent = "일시정지"; }
+function resetPause() { userPaused = false; pausedId = null; setPause(false); }
 async function togglePause() {
   if (!KEY) return current ? askKey() : undefined;
   if (hostLive()) return cmd("pause", { paused: mir.paused });
   if (!player || !current || !started) return;
   const b = $("#pauseBtn"); b.disabled = true;
   try {
-    if (!userPaused) { await player.pause(); userPaused = true; pausedAt = Date.now(); pausedId = current.id; b.textContent = "계속 재생"; status("일시정지됨"); }
+    if (!userPaused) { await player.pause(); userPaused = true; pausedAt = Date.now(); pausedId = current.id; setPause(true); status("일시정지됨"); }
     else { startedAt += Date.now() - pausedAt; await player.resume(); resetPause(); status(""); }
   } catch (e) { console.warn(e); }
   b.disabled = false; setProg(curPos(), ps.dur, !userPaused);
@@ -897,7 +925,7 @@ async function togglePause() {
 $("#pauseBtn").onclick = togglePause;
 addEventListener("keydown", e => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); togglePause(); } });
 showAccount();
-setInterval(() => { const b = $("#pauseBtn"); if (b) { const live = hostLive(), ok = !!(current && (live || running && started)); if (live && current) b.textContent = mir.paused ? "계속 재생" : "일시정지"; if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 250);
+setInterval(() => { const b = $("#pauseBtn"); if (b) { const live = hostLive(), ok = !!(current && (live || running && started)); if (live && current) setPause(mir.paused); if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 250);
 updateLogin();
 </script>
 </body>
