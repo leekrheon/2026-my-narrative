@@ -6,7 +6,9 @@
 const has = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 ? (c % 28 ? a : b) : b; };
 
 /* 고르는 패턴: 남과 비교하지 않고, 본인의 평소 속도와 비교해요 */
-const Q_NAME = { prologue: "올해를 시작할 때의 나", storyline: "올해의 흐름", theme: "올해의 키워드", emotion: "자주 찾아온 감정", next: "새해에 쓰고 싶은 이야기", pad: "지금 마음의 위치", genre: "음악 취향" };
+const Q_NAME = { storyline: "올해의 흐름", theme: "올해의 키워드", emotion: "자주 찾아온 감정", next: "새해에 쓰고 싶은 이야기", pad: "지금 마음의 위치", genre: "음악 취향" };
+/* 속도는 재지 않고, 처음 고른 말에서 마지막 말까지의 길만 보는 질문 */
+const Q_PATH = { ...Q_NAME, s_genre: "올해를 이야기로 쓴다면 장르", s_start: "올해의 시작", s_end: "지금 이야기의 결말", thanks: "고마운 사람" };
 /* 선택지가 많은 질문은 원래 오래 걸리니, 질문마다 무게를 나눠 공평하게 비교해요 */
 const Q_LOAD = { prologue: 1.2, storyline: 1, theme: 1.6, emotion: 1.5, next: 1, pad: .9, genre: 1.5 };
 function pattern(track) {
@@ -26,16 +28,18 @@ function patternText(p, track, ans, L) {
   const add = (label, v) => v && out.push(`${label}: ${v}`);
   add("이미 마음이 분명한 주제", names((t, k) => p.sure[k] === "분명함") || p.fast.name);
   add("마음이 엇갈린 주제", names((t, k) => p.sure[k] === "많이 엇갈림") || p.slow.name);
-  Object.keys(Q_NAME).forEach(k => {
-    const t = track[k], fin = [].concat((ans || {})[k] || []), drop = [...new Set((t && t.dropped) || [])].filter(x => !fin.includes(x));
-    if (drop.length && L) add(`${Q_NAME[k]}에서 마음에 두었다가 내려놓은 말`, `${L(k, drop).map(x => `'${x}'`).join(", ")} (남긴 말 ${L(k, fin).map(x => `'${x}'`).join(", ")})`);
+  Object.keys(Q_PATH).forEach(k => {
+    const t = track[k], fin = [].concat((ans || {})[k] ?? []), path = (t && (t.path || t.dropped)) || [], drop = [...new Set(path)].filter(x => !fin.includes(x));
+    if (!drop.length || !L || !fin.length) return;
+    const w = a => L(k, a).map(x => `'${x}'`).join(", "), first = drop.includes(path[0]) ? path[0] : null, mid = drop.filter(x => x !== first);
+    out.push(`마음이 옮겨 간 길 (${Q_PATH[k]}): ${first != null ? `맨 처음 떠올린 ${w([first])}` : `처음부터 남긴 ${w([path[0]])}`}${mid.length ? ` → 잠시 머문 ${w(mid)}` : ""} → 마지막에 남긴 ${w(fin)}`);
   });
   add("첫 마음이 오기까지 시간이 필요했던 주제", names(t => t.first > 4000 && t.first > t.ms * .7));
   add("정하고 나서도 다시 확인한 주제", names(t => t.last && t.ms - t.last > 5000));
   add("다시 돌아가 본 주제", names(t => t.backs > 0));
-  const T = { untold: "올해 이야기", future: "1년 뒤 바라는 모습", thanks: "고마운 사람", first: "처음 해 본 일", place: "자주 머문 곳" };
+  const T = { future: "1년 뒤 바라는 모습", first: "처음 해 본 일" };
   add("썼다가 고쳐 쓴 글", Object.keys(T).filter(k => track[k] && track[k].erased > 6).map(k => T[k]).join(", "));
-  if (out.some(x => x.includes("내려놓은 말"))) out.push("내려놓은 말은 글에 인용하지 않고, 떠올렸거나 쓰려 했다고도 하지 않으며, 그 뒤의 마음만 생활 속 모습으로 풀어 쓰기");
+  if (out.some(x => x.includes("옮겨 간 길"))) out.push("옮겨 간 길은 처음 마음이 무엇이었고 왜 다른 말로 바꿔 말했을지 미루어, 생활 속 모습으로만 풀어 쓰기 (고르거나 바꿨다고 말하지 않기)");
   return out.join(" / ");
 }
 
@@ -79,6 +83,19 @@ const FLOW = {
   solid: "겉으로는 비슷해 보여도 안쪽이 단단해졌어요. 예전 같으면 흔들렸을 일에 덜 흔들린 순간이 있었을 거예요.",
   search: "아직 방향을 찾는 중이에요. 답을 서둘러 정하지 않았기 때문에, 맞지 않는 길이 무엇인지 더 분명해졌어요.",
 };
+/* 처음 떠올렸다가 다른 말로 바꾼 마음: 그 말 뒤에 있었을 속마음을 한 문장으로 */
+const HIDDEN = {
+  storyline: { steady: "사실은 꽤 잘 걸어왔다는 걸 알면서도, 그렇게 말하면 자랑처럼 들릴까 봐 목소리를 낮추는 편이에요.", chance: "운이 좋았다는 말 뒤에 스스로 해낸 몫을 슬쩍 감추는 버릇이 있어요.", rise: "힘들었던 이야기는 웃으면서 짧게 줄여 말하고, 나머지는 혼자 알고 있을 때가 많아요.", restart: "내려놓은 것들이 아직 가끔 생각나지만, 미련처럼 보일까 봐 꺼내지 않았을 거예요.", solid: "달라진 게 없어 보일까 봐 걱정했지만, 사실은 그 자리를 지키는 데 힘이 많이 들었어요.", search: "계획이 있는 사람처럼 보이지만, 속으로는 아직 정하지 못한 것이 하나 남아 있어요." },
+  theme: { challenge: "용기를 낸 순간이 분명히 있었는데, 남들에 비하면 별것 아니라고 스스로 깎아내렸을지도 몰라요.", growth: "많이 자랐다는 말이 아직은 쑥스러워서, 칭찬을 들으면 화제를 돌리는 편이에요.", love: "누군가를 많이 아꼈던 시간이 있었고, 그 마음을 다 보여 주지는 않았을 거예요.", parting: "보내 준 것이 하나 있었는데, 괜찮아졌다고 말하는 속도가 실제 마음보다 조금 빨랐어요.", bond: "사람 덕분에 버틴 날이 있었지만, 고맙다는 말은 아직 다 전하지 못했을 거예요.", achieve: "이룬 것이 있는데도 '아직 멀었어'라는 말이 먼저 나오는 사람이에요.", wander: "길을 잃은 것 같던 시기가 있었고, 그때 이야기는 친한 사람에게도 조금만 했을 거예요.", recover: "한동안 많이 지쳐 있었다는 사실을 가장 늦게 알아챈 사람은 아마 당신 자신이었을 거예요.", discover: "새로 좋아하게 된 것이 있는데, 아직은 혼자만의 즐거움으로 아껴 두고 있어요.", rest: "사실은 쉬고 싶었던 날이 꽤 있었어요. 그런데 쉬고 싶다고 말하면 지는 것 같아서 조금 더 버텼을 거예요.", change: "겉으로는 그대로인 척했지만, 속으로는 이미 예전과 다른 기준으로 움직이고 있어요.", courage: "무서웠던 순간이 있었다는 걸, 다 지나고 나서야 담담하게 말하는 편이에요." },
+  emotion: { flutter: "아직 이름 붙이지 않은 설렘이 하나 있어요. 들뜬 티를 내지 않으려고 일부러 담담하게 굴었을지도 몰라요.", happy: "행복하다고 크게 말하면 달아날까 봐, 좋은 날일수록 조용히 간직하는 편이에요.", thanks: "고마운 마음은 큰데 말로 꺼내려면 괜히 어색해져요.", proud: "속으로는 꽤 뿌듯했으면서 '운이 좋았어요'라고 말한 날이 있었을 거예요.", peace: "평온해 보인다는 말을 듣지만, 그 평온은 애써 지켜 낸 것이에요.", miss: "다 지나간 일처럼 말해도, 어떤 노래나 냄새 앞에서는 아직 걸음이 느려져요.", lonely: "사람들 틈에서 웃다가 집에 돌아오는 길이 유난히 길었던 날이 있었을 거예요.", anxious: "침착해 보이지만, 잠들기 전에는 내일 일을 두세 번 미리 겪어 보는 사람이에요.", regret: "괜찮다고 말한 일 가운데 하나는 아직 마음속에서 결말을 고쳐 쓰고 있어요.", stuck: "막막했던 날에도 아무 일 없는 얼굴로 할 일을 해냈고, 그게 얼마나 힘들었는지는 말하지 않았어요." },
+  next: { wider: "멀리 떠나고 싶은 마음이 있는데, 지금 자리를 비워도 될지가 걸려요.", self: "나를 먼저 챙기고 싶다는 말이 아직은 조금 미안하게 느껴져요.", dream: "오래 품은 꿈이 있지만, 소리 내어 말하면 꼭 이뤄야 할 것 같아 아껴 두고 있어요.", people: "혼자서도 잘하는 사람처럼 보여도, 가장 바라는 건 함께 웃을 사람이에요.", ease: "바쁘게 지내는 게 익숙하지만, 몸은 이미 쉬고 싶다는 신호를 보내고 있어요.", free: "계획대로 사는 일에 조금 지쳤고, 한 번쯤은 아무 이유 없이 움직여 보고 싶어 해요." },
+};
+/* 질문마다 가장 먼저 떠올렸다가 내려놓은 말 하나씩, 최대 두 문장 */
+function hidden(track, A) {
+  const out = [];
+  for (const k of ["emotion", "theme", "next", "storyline"]) { const fin = [].concat(A[k] ?? []), x = (((track || {})[k] || {}).path || []).find(v => !fin.includes(v)); if (x && HIDDEN[k][x]) out.push(HIDDEN[k][x]); }
+  return out.slice(0, 2).join(" ");
+}
 const START = { hope: "새로운 시작에 부풀어", run: "무언가를 이루려고 달리면서", change: "변화가 필요하다고 느끼면서", calm: "평온한 일상을 바라면서", lost: "어디로 갈지 고민하면서", plain: "큰 기대 없이 하루하루를 살아가면서" };
 
 /* 해의 흐름: 십신 → 일상 언어 */
@@ -175,28 +192,34 @@ function fortune(sj, type) {
   };
 }
 
+/* 2027년의 운세: 일·돈·사람·쉼을 따로 나누지 않고 한 편의 줄글로 이어요 */
+function fortune27(d, sj, t, g) {
+  const f = fortune(sj, t), tail = k => f[k].body.split("//")[1].trim(), love = tail("love").split(/(?<=[.]) (?=특히 )/)[0];
+  return { title: `${GOD[g][0]} 해`, body: [
+    `2027년은 올해의 열기가 결실로 바뀌는 해예요. ${sj ? `당신에게는 '${g}', 곧 ${GOD[g][0]} 기운이 앞장서요. ` : ""}${GOD[g][1]}${d.future ? ` ${`'${d.future}'`}${has(d.future, "이라는", "라는")} 바람도 생각보다 가까이 있어요.` : ""}`,
+    `${tail("job").replace(/^2027년(에는|은) /, "일에서는 ")} ${tail("money").split(/(?<=[.]) /).slice(0, 2).join(" ").replace(/^2027년(에는|은) /, "그리고 ")}`,
+    `${love.replace(/^2027년에는 /, "사람 사이에서는 ")} ${CARE27.replace("2027년 여름은", "여름은")}`].join("//") };
+}
 /* d: { nick, type, v, e, ans, kw[], em[], nextText, future, place, first, thanks, song, saju(calc 결과), track } */
 function build(d) {
   const A = d.ans || {}, p = pattern(d.track), q = w => `'${w}'`, t = SELF[d.type] ? d.type : "explore";
   const kw = d.kw || [], em = d.em || [], sj = d.saju, g26 = sj ? sj.year2026.stemGod : BY_TYPE[t][0], g27 = sj ? sj.year2027.stemGod : BY_TYPE[t][1];
   const style = p ? p.style : "mid";
   const ch = [];
-  ch.push({ title: "올해가 흘러온 길", body: `${START[A.prologue] || "저마다의 마음을 안고"} 올해를 시작했어요. ${FLOW[A.storyline] || FLOW.search}` });
+  ch.push({ title: "올해가 흘러온 길", body: `${d.start || START[A.prologue] || "저마다의 마음을 안고"} 올해를 시작했어요. ${FLOW[A.storyline] || FLOW.search}` });
   const scene = d.place && d.first ? `가장 오래 머문 곳은 ${q(d.place)}${has(d.place, "이었고", "였고")}, 처음 해본 일은 ${q(d.first)}${has(d.first, "이었어요", "였어요")}.`
     : d.place ? `가장 오래 머문 곳은 ${q(d.place)}${has(d.place, "이었어요", "였어요")}.` : d.first ? `올해 처음 해본 일은 ${q(d.first)}${has(d.first, "이었어요", "였어요")}.` : "";
   ch.push({ title: kw.length ? `${kw[0]}${has(kw[0], "이라는", "라는")} 단어` : "가장 선명한 장면", body: `${kw.length ? `올해를 ${kw.map(q).join(", ")}${has(kw[kw.length - 1], "으로", "로")} 골랐어요. 그 단어는 잘된 일만이 아니라, 당신이 가장 많은 마음을 쓴 곳을 가리켜요.` : "한 단어로 정리하기 어려운 해였어요. 그만큼 여러 장면이 겹쳐 있었다는 뜻이에요."}${scene ? " " + scene : ""} 돌아보면 별일 아닌 것 같던 하루가 올해의 방향을 바꿨을 수 있어요.` });
-  ch.push({ title: "마음에 남은 온도", body: `${em.length ? `${em.map(q).join(", ")}${has(em[em.length - 1], "이", "가")} 자주 찾아온 해였어요.` : "감정을 아껴 둔 해였어요."} ${d.v >= .5 ? "지금은 마음이 가벼운 쪽에 있지만, 여기까지 오는 동안 혼자 삼킨 순간도 있었을 거예요." : "지금 마음이 조금 무겁다면, 그만큼 진심으로 보낸 해였다는 뜻이기도 해요."}${d.thanks ? ` 그 곁에는 ${q(d.thanks)}${has(d.thanks, "이", "가")} 있었고, 떠올린 것만으로 이미 올해의 중요한 답 하나를 찾은 셈이에요.` : " 말하지 않아도 알아준 사람이 한 명쯤 떠오를 거예요. 올해가 가기 전에 짧게라도 인사를 건네 보세요."}` });
+  ch.push({ title: "마음에 남은 온도", body: `${em.length ? `${em.map(q).join(", ")}${has(em[em.length - 1], "이", "가")} 자주 찾아온 해였어요.` : "감정을 아껴 둔 해였어요."} ${d.v >= .5 ? "지금은 마음이 가벼운 쪽에 있지만, 여기까지 오는 동안 혼자 삼킨 순간도 있었을 거예요." : "지금 마음이 조금 무겁다면, 그만큼 진심으로 보낸 해였다는 뜻이기도 해요."}${d.thanks === "나 자신" ? " 가장 고마운 사람으로 나 자신을 떠올릴 수 있다는 건, 올해 스스로를 꽤 잘 돌봤다는 뜻이에요." : d.thanks ? ` 그 곁에는 ${q(d.thanks)}${has(d.thanks, "이", "가")} 있었고, 그 마음은 올해가 가기 전에 짧게라도 전해 보세요.` : " 말하지 않아도 알아준 사람이 한 명쯤 떠오를 거예요. 올해가 가기 전에 짧게라도 인사를 건네 보세요."}` });
   const [st, sb] = SELF[t], [pt, pb] = PACE[style];
   return {
     local: true,
     headline: `${GOD[g26][0]} 한 해를 지나온 사람`,
     self: { title: st, body: sb + (sj ? ` 타고난 결은 ${q(NATURE[sj.dayMaster.stem])}에 가까워요. ${sj.strength === "강" ? "안에 힘이 많아서 표현하고 나눌 때 더 편안해져요." : "혼자 버티기보다 배우고 기대며 힘을 얻을 때 더 멀리 가요."}` : "") },
-    pace: { title: pt, body: p ? `${SLOW_MEANING[p.slow.id]} ${FAST_MEANING[p.fast.id]} ${pb}${p.changes >= 3 ? " 대충 넘기지 않고, 내 마음에 꼭 맞는 말을 찾아내려는 면도 있어요." : ""}`
+    pace: { title: pt, body: p ? `${SLOW_MEANING[p.slow.id]} ${FAST_MEANING[p.fast.id]} ${pb}${hidden(d.track, A) ? " " + hidden(d.track, A) : p.changes >= 3 ? " 대충 넘기지 않고, 내 마음에 꼭 맞는 말을 찾아내려는 면도 있어요." : ""}`
       : pb + " 익숙한 일은 빠르게 정하지만, 사람과 관련된 일 앞에서는 한 번 더 생각해요. 그 신중함이 올해 당신을 지켜 준 순간이 있었을 거예요." },
     chapters: ch,
-    y26: { title: `${GOD[g26][0]} 해`, body: `2026년은 열기가 강하고 속도가 빠른 해였어요. ${sj ? `당신에게는 '${g26}', 그러니까 ${GOD[g26][0]} 기운으로 들어왔어요.` : `당신에게는 ${GOD[g26][0]} 흐름으로 이어졌어요.`} ${GOD[g26][1]}${sj && sj.year2026.clashWithDay ? " 익숙한 자리가 흔들리면서 새 자리로 옮겨 가는 움직임도 있었어요." : ""} ${d.sky ? `${d.sky.sun}인 당신에게 토성은 '${d.sky.saturn}'${has(d.sky.saturn, "을", "를")} 단단히 다지라는 숙제를 건넸어요. ` : ""}열기가 잦아드는 연말에는 새로 벌이기보다 매듭짓는 일이 잘 맞아요.` },
-    y27: { title: `${GOD[g27][0]} 해`, body: `2027년은 올해의 열기가 결실로 바뀌는 해예요. ${sj ? `당신에게는 '${g27}', 곧 ${GOD[g27][0]} 기운이 앞장서고, 그 밑을 '${sj.year2027.branchGod}'${has(sj.year2027.branchGod, "이", "가")} 받쳐 줘요. ` : ""}${GOD[g27][1]} 상반기에는 방향을 가볍게 시험해 보고, 하반기에는 손에 잡힌 것에 집중해 보세요.${d.sky ? ` 여름까지는 넓혀 주는 별인 목성이 '${d.sky.jup26b}'의 자리를, 그 뒤로는 '${d.sky.jup27b}'의 자리를 지나요.` : ""}${d.future ? ` ${q(d.future)}${has(d.future, "이라는", "라는")} 바람은 생각보다 가까이 있어요.` : d.nextText ? ` 당신이 고른 ${q(d.nextText)}${has(d.nextText, "과", "와")}도 잘 맞는 흐름이에요.` : ""}` },
-    ...fortune(sj, t),
+    fortune: fortune27(d, sj, t, g27),
     tips: [...(TIPS[A.next] || TIPS.free), PACE_TIP[style]].map((x, i) => ["내년을 시작하며 ", "그리고 ", "마지막으로, "][i] + x),
     closing: d.song ? `${q(d.song)} 노래가 들릴 때마다, 여기까지 잘 걸어온 올해의 당신을 떠올려 주세요.` : "여기까지 잘 걸어온 올해의 당신을 기억해 주세요.",
   };
@@ -207,7 +230,7 @@ function merge(ai, loc) {
   // 새어 나온 전문 용어는 쉬운 말로 (받침이 같아 조사가 그대로 맞아요)
   ai = JSON.parse(JSON.stringify(ai).replace(/월지(?=[가는도를에와의 ])/g, "일의 자리").replace(/일지(?=[가는도를에와의 ])/g, "가까운 관계의 자리"));
   const ok = o => o && o.title && o.body && o.body.length > 30, out = { ...loc, local: false, usedFeed: !!ai.usedFeed };
-  ["self", "pace", "y26", "y27", "job", "money", "love", "health"].forEach(k => { if (ok(ai[k])) out[k] = ai[k]; });
+  ["self", "pace", "fortune"].forEach(k => { if (ok(ai[k])) out[k] = ai[k]; });
   out.chapters = loc.chapters.map((c, i) => ok((ai.chapters || [])[i]) ? ai.chapters[i] : c);
   out.tips = loc.tips.map((c, i) => (ai.tips || [])[i] || c);
   if (ai.headline) out.headline = ai.headline; if (ai.closing) out.closing = ai.closing;

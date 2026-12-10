@@ -21,14 +21,6 @@ const LEX = {
  * (구 Q4 '기억하고 싶은 순간'은 Q3·Q5와 겹쳐 삭제 → 그 테마 신호를 Q2·Q3 가중치에 옮겼어요) */
 const STEPS = [
   /* 1부: 노래를 고르는 질문 (약 2분) */
-  { id: "prologue", type: "single", eb: "PROLOGUE", q: "올해를 시작할 때의 당신은<br>어떤 사람이었나요?", sub: "떠오르는 대로 골라주세요.", opts: [
-    { k: "hope", t: "새로운 시작에 부풀어 있던 사람", fx: { explore: 1.5, agency: 1 }, ve: [.2, .2], d: -.05 },
-    { k: "run", t: "무언가를 이루기 위해 달려가던 사람", fx: { agency: 2.5 }, ve: [.1, .25] },
-    { k: "change", t: "변화가 필요하다고 느끼던 사람", fx: { redemption: 1, explore: 1, contamination: .5 }, ve: [-.05, .05], d: .05 },
-    { k: "calm", t: "그저 평온한 일상을 바랐던 사람", fx: { rest: 2 }, ve: [.1, -.2] },
-    { k: "lost", t: "어디로 가야 할지 고민하던 사람", fx: { explore: 2 }, ve: [-.05, 0], d: .05 },
-    { k: "plain", t: "별다른 기대 없이 하루를 살아가던 사람", fx: { rest: 1, contamination: .5 }, ve: [-.05, -.15], d: .05 },
-  ]},
   { id: "storyline", type: "single", eb: "STORYLINE", q: "올해 당신의 이야기는<br>어떻게 흘러갔나요?", opts: [
     { k: "steady", t: "바라던 방향으로 차근차근 나아갔다", fx: { agency: 2.5, communion: .5 }, ve: [.25, .05], d: -.05 },
     { k: "chance", t: "예상하지 못한 기회를 만났다", fx: { explore: 2, agency: 1, communion: .5 }, ve: [.25, .2], d: -.05 },
@@ -71,7 +63,7 @@ const STEPS = [
     { k: "ease", t: "잃어버린 여유를 되찾는 이야기", fx: { rest: 2 }, ve: [.05, -.15], role: "stay" },
     { k: "free", t: "정해진 결말 없이 자유롭게 흘러가는 이야기", fx: { explore: 1.5, rest: .5 }, ve: [.05, 0], role: "deep" },
   ]},
-  { id: "genre", type: "multi", max: 3, eb: "YOUR MUSIC TASTE", q: "평소 어떤 음악을<br>즐겨 듣나요?", sub: "당신의 취향을 더해, 올해의 OST를 찾아드릴게요.", opts: [
+  { id: "genre", type: "multi", max: 3, eb: "YOUR MUSIC TASTE", q: "평소 어떤 음악을<br>즐겨 듣나요?", sub: "이 답을 더해 올해의 OST를 바로 찾아드릴게요.", opts: [
     { k: "pop", t: "Pop" }, { k: "kpop", t: "K-Pop" }, { k: "rnb", t: "R&B" }, { k: "soul", t: "Soul" }, { k: "hiphop", t: "Hip-Hop" },
     { k: "indie", t: "Indie" }, { k: "rock", t: "Rock" }, { k: "band", t: "Band" }, { k: "jazz", t: "Jazz" }, { k: "electronic", t: "Electronic" },
     { k: "ballad", t: "Ballad" }, { k: "classical", t: "Classical" }, { k: "ost", t: "OST" }, { k: "any", t: "장르에 상관없이 추천받을래요", only: 1 },
@@ -82,22 +74,18 @@ const STEPS = [
     sub: "거창한 목표가 아니어도 좋아요. 1년 뒤, 당신이 되어 있기를 바라는 모습을 남겨주세요.", ph: "1년 뒤의 나는…", max: 60, line: 1,
     note: "내 노래가 나올 때 행사장 화면에 함께 떠요." },
   { id: "insta", part: 2, type: "text", line: 1, eb: "YOUR FEED", q: "인스타그램을<br>쓰고 있나요?",
-    sub: "오늘 비슷한 한 해를 보낸 사람과 연결해 드리고, 공개 게시물 속 올해의 장면도 리포트에 담아볼게요.", ph: "@아이디", max: 30, at: 1,
-    note: "오늘 연결된 사람들에게 아이디가 보여요. 게시물은 리포트에만 참고하고 따로 저장하지 않아요." },
-  { id: "place", part: 2, type: "text", line: 1, eb: "SCENE", q: "올해 가장 자주<br>머물렀던 곳은<br>어디인가요?",
-    sub: "동네, 카페, 사무실, 도시 어디든 좋아요.", ph: "예) 합정동 단골 카페", max: 40 },
+    sub: "오늘 이 자리에서 같은 노래를 만난 사람과 서로 찾아갈 수 있게 해 드릴게요.", ph: "@아이디", max: 30, at: 1,
+    note: "연결된 사람에게 아이디가 보여요. 공개 게시물은 내 리포트를 쓸 때만 참고하고 저장하지 않아요." },
   { id: "first", part: 2, type: "text", line: 1, eb: "FIRST TIME", q: "올해 처음<br>해본 일이 있나요?",
     sub: "작은 것이어도 괜찮아요. 처음은 늘 이야기가 되니까요.", ph: "예) 혼자 떠난 첫 해외여행", max: 50 },
-  { id: "thanks", part: 2, type: "text", line: 1, eb: "SUPPORTING CAST", q: "올해 가장 고마웠던<br>사람은 누구인가요?",
-    sub: "이름 대신 관계로 적어도 좋아요.", ph: "예) 늘 먼저 연락해 준 대학 동기", max: 40 },
-  { id: "untold", part: 2, type: "text", eb: "UNTOLD STORY", q: "아직 들려주지 못한<br>당신의 이야기가 있나요?",
-    sub: "앞선 질문에 담지 못한 올해의 이야기를 자유롭게 남겨주세요. 기억에 남는 장면, 사람, 사건, 감정 등 무엇이든 좋습니다.",
-    ph: "당신만의 이야기를 들려주세요.", max: 600, note: "행사장 화면에 공개되지 않는 답변" },
+  { id: "thanks", part: 2, type: "single", eb: "SUPPORTING CAST", q: "올해 가장 고마웠던<br>사람은 누구인가요?", opts: [
+    { k: "family", t: "가족" }, { k: "friend", t: "오랜 친구" }, { k: "lover", t: "연인" }, { k: "mate", t: "함께 일한 동료" }, { k: "new", t: "올해 새로 만난 사람" }, { k: "me", t: "나 자신" },
+  ]},
   { id: "pad", part: 2, type: "pad", eb: "EMOTION MAP", q: "한 해의 끝에 선 지금,<br>당신의 마음은<br>어디쯤 있나요?", sub: "지금의 마음과 가장 가까운 곳에 원을 옮겨보세요." },
   { id: "birth", part: 2, type: "birth", eb: "CHAPTER ONE", q: "당신의 이야기가<br>처음 시작된 날은<br>언제인가요?",
     sub: "태어난 날을 알려주세요. 시간까지 알면 이야기가 더 선명해져요.", note: "리포트에만 반영되고 화면에는 공개되지 않아요." },
 ];
-const QUESTIONS = STEPS.filter(s => s.opts && s.id !== "genre");   // 프로필에 쓰이는 선택형 문항
+const QUESTIONS = STEPS.filter(s => s.opts && s.id !== "genre" && s.id !== "thanks");   // 프로필에 쓰이는 선택형 문항
 const ALL_QUESTIONS = QUESTIONS;
 /* 장르 선택지 → songs.js 의 g 태그 (g 는 "pop/electronic" 처럼 여러 개 가능) */
 const GENRE_TAGS = { pop: ["pop"], kpop: ["kpop"], rnb: ["rnb"], soul: ["soul"], hiphop: ["hiphop"], indie: ["indie", "kindie"], rock: ["rock"],
@@ -210,7 +198,7 @@ const KIND_FX = {
   next: { wider: { seek: 2 }, self: { calm: .8, warm: .8, deep: .8 }, dream: { drive: 1.5, loop: .5 }, people: { link: 2, warm: .8 }, ease: { calm: 2 }, free: { write: 1, seek: .7 } },
 };
 const KINDS = ["drive", "warm", "link", "loop", "seek", "deep", "write", "calm"];
-const KIND_NORM = { drive: [2.24, 1.56], warm: [1.58, 1.1], link: [1.18, 1.24], loop: [1.88, 1.47], seek: [1.89, 1.28], deep: [1.68, 1.3], write: [1.52, 1.36], calm: [1.78, 1.44] };
+const KIND_NORM = { drive: [2.28, 1.51], warm: [1.72, 1.13], link: [1.06, 1.2], loop: [1.72, 1.44], seek: [1.7, 1.21], deep: [1.53, 1.24], write: [1.49, 1.37], calm: [1.45, 1.26] };
 function kindScores(input) {
   const ans = input.ans || {}, sc = Object.fromEntries(KINDS.map(k => [k, 0]));
   Object.entries(KIND_FX).forEach(([q, m]) => { const ks = arr(ans[q]); ks.forEach(k => Object.entries(m[k] || {}).forEach(([t, v]) => sc[t] += v / Math.sqrt(ks.length))); });
