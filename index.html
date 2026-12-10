@@ -653,11 +653,11 @@ void main(){
   gl_FragColor=vec4(c,1.);}
 </script>
 
-<script src="config.js?v=1211i"></script>
-<script src="songs.js?v=1211i"></script>
-<script src="engine.js?v=1211i"></script>
-<script src="saju.js?v=1211i"></script>
-<script src="report-local.js?v=1211i"></script>
+<script src="config.js?v=1211j"></script>
+<script src="songs.js?v=1211j"></script>
+<script src="engine.js?v=1211j"></script>
+<script src="saju.js?v=1211j"></script>
+<script src="report-local.js?v=1211j"></script>
 <script>
 {
 /* ───────── 문항: 여기만 고치면 됩니다 ───────── */
@@ -1045,14 +1045,13 @@ async function cardStory(){const cvs=await plate(8,{arc:{y:326,a:160}}),c=cvs.ge
   shade(c,1040,1660,.9);const t=$('#story').textContent;let fs=40;font(c,500,fs,SANS,-1);while(lines(c,t,860).length>6&&fs>32)font(c,500,--fs,SANS,-1);c.fillStyle='#e6e8eb';let y=put(c,even(c,t,860),IW/2,1164,fs*1.56,'center')+26;
   if(song){font(c,500,30,SANS,-.4);c.fillStyle='#b9bcc2';c.fillText('이 서사의 OST',IW/2,y);font(c,650,36,SANS,-.8);c.fillStyle='#fff';let o=`${song.title}, ${song.artist}`;while(c.measureText(o).width>880)o=o.slice(0,-2)+'…';c.fillText(o,IW/2,y+50)}
   return cvs}
-/* 리포트: 한 장에 한 쪽. 길면 글자를 조금 줄이고, 그래도 길면 다음 쪽으로 넘긴다 */
-function pagesOf(sec){const c=document.createElement('canvas').getContext('2d'),[label,title,ps,scene,li]=sec,w=888;font(c,400,92,SERIF);const tl=even(c,title,w),top=392+tl.length*100+34,room=1520-top;
-  const all=[...(li||[]).map(t=>[t,650]),...ps.map(t=>[t,450])],flow=fs=>{const r=[];all.forEach(([t,wt],i)=>{if(i)r.push(null);font(c,wt,fs,SANS,-fs*.02);lines(c,t,w).forEach(l=>r.push([l,wt]))});return r},high=(r,fs)=>r.reduce((a,l)=>a+(l?fs*1.68:fs*.78),0);
-  let fs=41,rows=flow(fs);while(high(rows,fs)>room&&fs>36)rows=flow(--fs);const pages=[];let cur=[],h=0;if(high(rows,fs)>room)rows=flow(fs=40);const total=high(rows,fs),n=Math.ceil(total/room),cap=n>1?Math.min(room,total/n+fs*2.2):room;
-  for(const l of rows){const d=l?fs*1.68:fs*.78;if(h+d>cap&&cur.length&&pages.length<n-1){while(cur.length&&!cur[cur.length-1])cur.pop();pages.push(cur);cur=[];h=0;if(!l)continue}cur.push(l);h+=d}if(cur.length)pages.push(cur);
-  return pages.map((rows,i)=>({label,tl,top,rows,fs,scene,x:.1+i*.12}))}
-async function cardPage(p,i,n){const cvs=await plate(p.scene,{x:p.x}),c=cvs.getContext('2d');shade(c,120,1700,.86);c.fillStyle='#b9bcc2';font(c,600,32,SANS,-.4);c.textAlign='left';c.fillText(p.label,96,286);c.textAlign='right';c.fillText(`${i} / ${n}`,IW-96,286);
-  font(c,400,92,SERIF);c.fillStyle='#fff';put(c,p.tl,96,394,100);let y=p.top+p.fs;for(const l of p.rows){if(l){font(c,l[1],p.fs,SANS,-p.fs*.02);c.fillStyle=l[1]>500?'#fff':'#e3e5e8';c.textAlign='left';c.fillText(l[0],96,y);y+=p.fs*1.68}else y+=p.fs*.78}
+/* 리포트: 한 장은 언제나 이미지 한 장. 글이 길면 들어갈 때까지 글자를 줄인다 (같은 제목의 이미지가 두 번 저장되지 않게) */
+function pageOf(sec){const c=document.createElement('canvas').getContext('2d'),[label,title,ps,scene,li]=sec,w=888,all=[...(li||[]).map(t=>[t,650]),...ps.map(t=>[t,450])],LH=1.66,GAP=.74;
+  const flow=fs=>{const r=[];all.forEach(([t,wt],i)=>{if(i)r.push(null);font(c,wt,fs,SANS,-fs*.02);lines(c,t,w).forEach(l=>r.push([l,wt]))});return r};
+  let ts=92,tl,top,fs,rows;for(ts of[92,80]){font(c,400,ts,SERIF);tl=even(c,title,w);top=302+ts+(tl.length-1)*ts*1.08+50;for(fs=41;fs>(ts>80?34:20);fs--){rows=flow(fs);if(rows.reduce((a,l)=>a+fs*(l?LH:GAP),0)<=1590-top)return{label,tl,ts,top,rows,fs,LH,GAP,scene}}}
+  return{label,tl,ts,top,rows,fs,LH,GAP,scene}}
+async function cardPage(p,i,n){const cvs=await plate(p.scene,{x:.1}),c=cvs.getContext('2d');shade(c,120,1700,.86);c.fillStyle='#b9bcc2';font(c,600,32,SANS,-.4);c.textAlign='left';c.fillText(p.label,96,286);c.textAlign='right';c.fillText(`${i} / ${n}`,IW-96,286);
+  font(c,400,p.ts,SERIF);c.fillStyle='#fff';put(c,p.tl,96,302+p.ts,p.ts*1.08);let y=p.top+p.fs;for(const l of p.rows){if(l){font(c,l[1],p.fs,SANS,-p.fs*.02);c.fillStyle=l[1]>500?'#fff':'#e3e5e8';c.textAlign='left';c.fillText(l[0],96,y);y+=p.fs*p.LH}else y+=p.fs*p.GAP}
   return cvs}
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,INAPP=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|Snapchat|Twitter|TikTok|BytedanceWebview|musical_ly/i.test(UA);
 const canShare=f=>{try{return!!(navigator.canShare&&navigator.canShare({files:f}))}catch{return false}};
@@ -1068,7 +1067,7 @@ async function makeShots(run){const live=()=>run===shRun;
   await Promise.race([Promise.all([document.fonts.load(`400 100px "Stellar Serif"`,'가나다'),...[450,500,600,650].map(w=>document.fonts.load(`${w} 40px "Pretendard Variable"`,$('#rp').textContent+$('#story').textContent+$('#kL').textContent+S.kind[kind].flat().join('')+(song?song.title+song.artist:'')+S.clock.join('')+'오전후나의년을하루중시간으로치면'+'이서사의님은장운월봄여름가을겨')),document.fonts.load('600 40px "Archivo Variable"','0123')]).catch(()=>{}),wait(6000)]);
   const full=missing()<0;await push(cardKind,'유형');if(full)await push(cardStory,'서사');
   if(!book)shSay('리포트를 쓰고 있어요. 다 쓰면 이어서 만들게요.');while(!book&&live())await wait(400);if(!live())return;
-  const pages=bookOf(book).flatMap(pagesOf);shTotal=shots.length+pages.length;shUI();shSay(INAPP?'이미지를 길게 누르면 저장할 수 있어요.':'');for(let i=0;i<pages.length&&live();i++)await push(()=>cardPage(pages[i],i+1,pages.length),'리포트');
+  const pages=bookOf(book).map(pageOf);shTotal=shots.length+pages.length;shUI();shSay(INAPP?'이미지를 길게 누르면 저장할 수 있어요.':'');for(let i=0;i<pages.length&&live();i++)await push(()=>cardPage(pages[i],i+1,pages.length),'리포트');
   if(live()){shDone=true;shUI()}}
 function openShare(){if(!kind)return say('앞의 질문에 먼저 답해 주세요');const b=$('#share');shFrom=document.activeElement;b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'));['#app','header','footer'].forEach(q=>$(q).inert=true);$('#shX').focus({preventScroll:true});
   const k=JSON.stringify([N.nick,kind,ans,line.map(l=>l.t),song&&song.title,book&&[book.headline,book.self.body,book.fortune.body]]);if(k!==shKey||!shots.length){shKey=k;const run=++shRun;shots.forEach(s=>s.src.startsWith('blob:')&&URL.revokeObjectURL(s.src));shots=[];shTotal=0;shDone=false;$('#shStrip').replaceChildren();$('#shStrip').scrollLeft=0;shSay(INAPP?'이미지를 길게 누르면 저장할 수 있어요.':'');
@@ -1155,24 +1154,23 @@ const feedFor=h=>!LIVE||!h?Promise.resolve(null):feeds[h]||(feeds[h]=(async()=>{
 const ask=async(body,live)=>{for(let i=0;i<2&&live();i++){if(i)await wait(1500);await visible();try{const j=await api(FN,{body,ms:145000});if(j&&j.chapters&&j.chapters.length)return j}catch(e){console.warn('report',e)}}return null};
 async function aiReport(body,insta,live){const limit=wait(insta?85000:70000).then(()=>null);
   return Promise.race([(async()=>{const feed=insta?await Promise.race([feedFor(insta),wait(25000).then(()=>null)]):null;if(!live())return null;return(await ask(feed?{...body,feed}:body,live))||(feed&&live()?ask(body,live):null)})(),limit])}
-/* 오늘 이야기해 볼 만한 사람: 답은 서버 안에서만 비교하고 겹친 것만 받는다 */
+/* 같은 OST를 만난 사람만 보여 준다. 없으면 리포트에는 아무것도 넣지 않는다 */
 let folks=[],folksT=0;
 const ASK={theme:{challenge:'올해 가장 큰 도전이 뭐였는지',growth:'올해 가장 많이 자랐다고 느낀 순간을',love:'올해 가장 사랑했던 것을',parting:'올해 보내 준 것을',bond:'올해 새로 생긴 인연을',achieve:'올해 이룬 것 중 가장 뿌듯한 것을',wander:'올해 헤맸던 길을',recover:'무엇으로 다시 힘을 얻었는지',discover:'올해 새로 발견한 것을',rest:'올해 제일 좋았던 쉼을',change:'올해 가장 크게 바뀐 것을',courage:'올해 용기 냈던 순간을',focus:'올해 가장 깊이 빠져 있던 일을',freedom:'올해 가장 자유로웠던 날을',trust:'올해 누구를 가장 믿었는지',balance:'무엇으로 중심을 잡았는지',luck:'올해 가장 운이 좋았던 순간을'},
   next:{wider:'내년에 가 보고 싶은 곳을',self:'내년에 나를 위해 해 주고 싶은 것을',dream:'오래 꿈꿔 온 것을',people:'내년에 더 자주 보고 싶은 사람을',ease:'되찾고 싶은 여유를',free:'내년에 그냥 해 보고 싶은 것을'}};
 function hint(p){const t=(p.theme||[])[0],e=(p.emotion||[])[0];if(t&&ASK.theme[t])return`둘 다 '${ENG.labels('theme',[t])[0]}'의 한 해였어요. ${ASK.theme[t]} 물어보세요.`;if(p.next&&ASK.next[p.next])return`둘 다 같은 다음 장을 골랐어요. ${ASK.next[p.next]} 물어보세요.`;
   if(e)return`'${ENG.labels('emotion',[e])[0]}', 둘 다 자주 느낀 한 해였어요. 언제 그랬는지 물어보세요.`;return'올해 가장 기억에 남는 장면을 물어보세요.'}
-async function people(){if(!LIVE||!sent||!song)return;clearTimeout(folksT);try{folks=await rpc('narrative_people',{p_ans:{...N.ans,type:ENG.profile({story:N.story,ans:N.ans,pad:N.pad}).type},p_token:device(),p_title:song.title,p_artist:song.artist})||[];showPeople();showMate()}catch(e){console.warn('people',e)}folksT=setTimeout(people,cur<=at('more')?10000:30000)}
+async function people(){if(!LIVE||!sent||!song)return;clearTimeout(folksT);try{folks=(await rpc('narrative_people',{p_ans:{...N.ans,type:ENG.profile({story:N.story,ans:N.ans,pad:N.pad}).type},p_token:device(),p_title:song.title,p_artist:song.artist})||[]).filter(p=>p.same);showPeople();showMate()}catch(e){console.warn('people',e)}folksT=setTimeout(people,cur<=at('more')?10000:30000)}
 /* 같은 OST를 만난 사람: 음악 바로 다음 장. 아직 없으면 생기는 대로 여기와 리포트에 나타난다 */
 const person=p=>{const d=mkEl('div','pp'),t=mkEl('div'),ig=String(p.insta||'').replace(/[^\w.]/g,'');t.append(mkEl('b','',p.nickname+'님'),mkEl('p','',hint(p)));d.append(t);if(ig){const a=mkEl('a','','인스타로 가기');a.href='https://instagram.com/'+ig;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',`${p.nickname}님의 인스타로 가기`);d.append(a)}return d};
 let mateN=0;
-function showMate(){const same=folks.filter(p=>p.same),l=same.length?same:folks.slice(0,2),k=JSON.stringify([l,!!sent,song&&song.title]),b=$('#maL');if(b.dataset.k===k)return;b.dataset.k=k;const T=(a,s)=>{$('#maT').replaceChildren(...a.flatMap((x,i)=>i?[mkEl('br'),x]:[x]));$('#maS').textContent=s};
+function showMate(){const same=folks,l=same,k=JSON.stringify([l,!!sent,song&&song.title]),b=$('#maL');if(b.dataset.k===k)return;b.dataset.k=k;const T=(a,s)=>{$('#maT').replaceChildren(...a.flatMap((x,i)=>i?[mkEl('br'),x]:[x]));$('#maS').textContent=s};
   if(!sent)T(['같은 노래를 만난 사람을','찾아 드릴게요'],'노래를 올리면 오늘 이 자리에서 같은 OST를 만난 사람이 여기에 나타나요.');
   else if(same.length)T(['공통된 서사의 OST를','만난 사람을 찾았어요'],`오늘 ‘${song.title}’${bat(song.title)?'을':'를'} 함께 듣는 사람이에요. 먼저 인사해 보세요.`);
-  else if(l.length)T(['당신과 닮은 한 해를','보낸 사람을 찾았어요'],'같은 노래를 만난 사람이 생기면 여기에 바로 알려 드릴게요.');
   else T(['이 OST의','첫 번째 주인공이에요'],'같은 노래를 만난 사람이 생기면 여기와 리포트에서 바로 알려 드릴게요.');
   if(same.length>mateN&&cur>at('mate'))say('같은 OST를 만난 사람이 생겼어요');mateN=same.length;b.replaceChildren(...(sent?l.map(person):[]))}
 function showPeople(){const b=$('#people');if(!b)return;const k=JSON.stringify(folks);if(b.dataset.k===k)return;b.dataset.k=k;b.hidden=!folks.length;if(!folks.length)return;
-  b.replaceChildren(mkEl('p','eb','오늘의 인연'),mkEl('h3','','오늘 이야기해 볼 만한 사람'),...folks.map(p=>{const d=person(p);if(p.same)d.querySelector('b').textContent+=' (같은 노래)';return d}))}
+  b.replaceChildren(mkEl('p','eb','오늘의 인연'),mkEl('h3','','같은 OST를 만난 사람'),...folks.map(person))}
 function tone(){}
 /* 배경 음악: 들어오자마자 재생한다. 휴대폰 브라우저가 소리 자동 재생을 막으면 첫 터치에 바로 시작한다 */
 {const au=new Audio('audio/tango.mp3'),b=$('#snd');au.loop=true;au.preload='auto';let want=true,fade=0;
