@@ -165,7 +165,7 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)");
 const status = m => { $("#status").textContent = m; if (m) showCtrl(4000); };
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-const ago = iso => { const d = (Date.now() - new Date(iso)) / 1000; if (!(d >= 0) || d < 60) return "방금 전"; if (d < 3600) return Math.floor(d / 60) + "분 전"; return Math.floor(d / 3600) + "시간 전"; };
+const ago = iso => { const d = (clk() + (hostLive() ? mir.off : 0) - new Date(iso)) / 1000; if (!(d >= 0) || d < 60) return "방금 전"; if (d < 3600) return Math.floor(d / 60) + "분 전"; return Math.floor(d / 3600) + "시간 전"; };
 const hue = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x % 360; };
 const avHTML = n => `<span class="av" style="--avc:hsl(${hue(n || "?")} 70% 78%)">${String([...String(n || "?")][0]).replace(/[&<>"]/g, "")}</span>`;
 const skey = r => (String(r.song_title || "") + "|" + String(r.artist || "")).toLowerCase().replace(/\s+/g, "");
@@ -189,6 +189,11 @@ const phBg = r => { const k = hue((r.song_title || "") + (r.artist || "")); retu
 let running = false, current = null, playingUri = null, started = false, busy = false, kickAgain = false;
 let playReqAt = 0, startedAt = 0, stallRetried = false, endScheduled = null;
 let player = null, deviceId = null, reconnecting = false, reconT = 0;
+/* 화면 맞추기 상태: 소리를 내는 노트북(재생 노트북) 하나가 기준이고, 나머지는 그 화면을 그대로 비춤 */
+const clk0 = Date.now() - performance.now(), clk = () => clk0 + performance.now();
+const mir = { host: null, cand: null, heard: 0, q: 0, off: 0, samples: [], paused: false };
+const hostLive = () => !running && !!mir.host && performance.now() - mir.heard < 8000;
+let shown = null, shownArt = null, since = 0, resume = null;
 
 /* ── 운영 컨트롤: 마우스 움직임 시 3초간 노출 ── */
 let ctrlT = 0;
@@ -205,13 +210,15 @@ import("https://esm.sh/qrcode@1.5.4").then(async m => {
 }).catch(e => { console.error(e); $("#qr").textContent = C.SITE_URL; });
 
 /* ── 화면 키 ── */
+const DEMO = new URLSearchParams(location.search).has("demo");
 let KEY = null;
 const hm = location.hash.match(/key=([^&]+)/);
 if (hm) { localStorage.setItem("narrative_screen_key", decodeURIComponent(hm[1])); history.replaceState(null, "", location.pathname + location.search); }
 KEY = localStorage.getItem("narrative_screen_key");
+if (DEMO) KEY = "demo";
 if (!KEY) $("#gate").style.display = "flex";
 $("#gateForm").onsubmit = e => { e.preventDefault(); const v = $("#keyIn").value.trim(); if (!v) return;
-  localStorage.setItem("narrative_screen_key", v); KEY = v; $("#gate").style.display = "none"; };
+  localStorage.setItem("narrative_screen_key", v); KEY = v; $("#gate").style.display = "none"; hello(); };
 
 /* ── Spotify PKCE ── */
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -335,7 +342,6 @@ let loading = false, again = false, debT = 0;
 let COLS = "id,created_at,nickname,song_title,artist,spotify_uri,narrative_type,status,answers,message";
 const scheduleLoad = (ms = 220) => { clearTimeout(debT); debT = setTimeout(loadQueue, ms); };
 
-const DEMO = new URLSearchParams(location.search).has("demo");
 async function loadQueue() {
   if (DEMO) return;
   if (loading) { again = true; return; }
@@ -347,6 +353,7 @@ async function loadQueue() {
     ]);
     if (a.error && COLS.includes(",message")) { COLS = COLS.replace(",message", ""); console.warn("message 컬럼 없음 → 제외", a.error); again = true; return; }
     if (a.error) throw a.error;
+    a.data.forEach(r => rowCache.set(r.id, r));
     const queued = a.data.filter(r => r.status === "queued" && r.id !== current?.id);
     // 재생 중인 곡에 늦게 합류한 사람도 함께 재생된 것으로 묶음
     if (current) { const ck = skey(current); queued.filter(r => skey(r) === ck && !curGroup.some(x => x.id === r.id)).forEach(r => { curGroup.push(r); showGroup(true); }); }
@@ -356,7 +363,7 @@ async function loadQueue() {
     dbPlaying = a.data.find(r => r.status === "playing") || null;
     if (!b.error) hist = b.data;
     requestAnimationFrame(paint);
-    if (!running && !current) showNow(dbPlaying, dbPlaying && cachedArt(dbPlaying));
+    if (!running && !current && !hostLive()) showNow(dbPlaying, dbPlaying && cachedArt(dbPlaying));
     if (running && !current && queue.length) kick();
   } catch (e) { console.error(e); }
   finally { loading = false; if (again) { again = false; scheduleLoad(0); } }
@@ -425,7 +432,7 @@ function paintHist() {
   $("#hist").replaceChildren(...hist.map(r => { const li = h("li"), th = h("div", "th"); thumb(th, r);
     const t = h("div", "t"); t.append(h("b", null, r.song_title), " · " + r.artist); li.append(th, t, h("span", null, r.nickname)); return li; }));
 }
-setInterval(() => { for (const el of rowEls.values()) { const s = ago(el._r.created_at); if (el._ago.textContent !== s) el._ago.textContent = s; } }, 30e3);
+setInterval(() => { for (const el of rowEls.values()) { const s = ago(el._r.created_at); if (el._ago.textContent !== s) el._ago.textContent = s; } }, 2000);
 
 /* toast — 버스트는 한 줄로 요약 */
 let toastT = 0;
@@ -462,15 +469,129 @@ sb.channel("screen").on("postgres_changes", { event: "*", schema: "public", tabl
 setInterval(() => scheduleLoad(0), 10000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleLoad(0); });
 loadQueue();
+
+/* ── 화면 맞추기: 여러 노트북이 같은 곡·같은 초·같은 일시정지·같은 앨범 사진을 보여줌 ──
+ * 재생 노트북이 1초마다, 그리고 바뀌는 순간 바로 '지금 화면'을 방송하고 나머지가 따라 그림.
+ * 노트북마다 시계가 달라서, 왕복 신호로 시계 차이를 재어(가장 빨리 돌아온 신호 기준) 진행 시간을 맞춤.
+ * 방송은 공개 채널이라 화면 키로 서명하고, 서명이 맞는 것만 받아들임. 화면 키 자체는 보내지 않음. */
+const ME = crypto.randomUUID(), enc = new TextEncoder(), rowCache = new Map();
+let seq = 0, hk = null, hkFor = null, pubQ = false, artSig = "", badAt = 0;
+async function hkey() { if (!KEY) return null; if (hkFor !== KEY) { const k = KEY; hk = await crypto.subtle.importKey("raw", enc.encode(k), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); hkFor = k; } return hk; }
+const sync = sb.channel(DEMO ? "screen-sync-demo" : "screen-sync", { config: { broadcast: { self: false, ack: false } } });
+let joined = false;
+async function send(m) {
+  const k = await hkey(); if (!k || !joined) return;
+  const d = JSON.stringify({ ...m, from: ME }), sig = await crypto.subtle.sign("HMAC", k, enc.encode(d));
+  sync.send({ type: "broadcast", event: "m", payload: { d, s: b64url(sig) } });
+}
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+sync.on("broadcast", { event: "m" }, async ({ payload }) => {
+  const got = clk();
+  try {
+    const k = await hkey(); if (!k) return;
+    if (!await crypto.subtle.verify("HMAC", k, unb64(payload.s), enc.encode(payload.d))) {
+      if (!running && Date.now() - badAt > 60e3) { badAt = Date.now(); status("화면 키가 다른 노트북과 달라서 화면을 맞출 수 없어요"); } return; }
+    const m = JSON.parse(payload.d); if (m.from !== ME) await hear(m, got);
+  } catch (e) { console.warn("sync", e); }
+}).subscribe(s => { joined = s === "SUBSCRIBED"; if (joined) { hello(); pub(); } });
+function hello() { if (!running) send({ k: "hi" }); }
+
+async function hear(m, got) {
+  if (m.k === "hi" && running) { artSig = ""; pub(); return; }
+  if (m.k === "ping" && running) return send({ k: "pong", to: m.from, t0: m.t0, t1: got, t2: clk() });
+  if (m.k === "pong" && m.to === ME && !running) {
+    const p = pings.get(m.t0); if (!p || p !== m.from) return; pings.delete(m.t0);
+    if (mir.host !== m.from) { mir.host = m.from; mir.samples = []; mir.q = 0; status("재생 노트북과 화면을 맞췄어요"); }
+    mir.samples.push({ rtt: got - m.t0 - (m.t2 - m.t1), off: ((m.t1 - m.t0) + (m.t2 - got)) / 2 }); if (mir.samples.length > 12) mir.samples.shift();
+    mir.off = mir.samples.reduce((a, b) => b.rtt < a.rtt ? b : a).off;
+    if (mir.last && mir.last.from === mir.host) follow(mir.last); return;
+  }
+  if (m.k === "st") {
+    if (running) { if (m.since > since) stepDown(); return; }   // 나중에 시작한 노트북이 재생을 맡음
+    if (mir.host && mir.host !== m.from && hostLive() && m.since <= (mir.last?.since || 0)) return;
+    if (mir.last && mir.last.from === m.from && m.q <= mir.last.q) return;
+    mir.last = m; mir.heard = performance.now();
+    if (mir.host !== m.from) { if (mir.cand !== m.from || performance.now() - (mir.burstAt || 0) > 2500) { mir.cand = m.from; mir.burstAt = performance.now(); pings.clear(); burst(m.from); } return; }
+    return follow(m);
+  }
+  if (m.k === "arts" && m.from === mir.host) {
+    for (const [k, uri, art] of m.list) if (!uriCache[k]?.art && okUri(uri) && okArt(art)) { cacheSet(k, { uri, art }); preload(art); }
+    for (const el of rowEls.values()) if (el._r) refreshThumb(el._r); return;
+  }
+  if (m.k === "cmd" && running && Math.abs(m.at - clk()) < 5000) {
+    if (m.c === "yield") return stepDown();
+    if (!current || m.id !== current.id) return;
+    if (m.c === "skip") skipNow(); else if (m.c === "pause" && m.paused === userPaused) togglePause();
+  }
+}
+const okUri = u => /^spotify:track:[A-Za-z0-9]{22}$/.test(u || ""), okArt = a => String(a || "").startsWith("https://i.scdn.co/");
+/* 시계 맞추기 */
+const pings = new Map();
+function ping(to) { const t0 = clk() + Math.random() / 1000; pings.set(t0, to); if (pings.size > 20) pings.delete(pings.keys().next().value); send({ k: "ping", t0 }); }
+async function burst(to) { for (let i = 0; i < 6; i++) { ping(to); await sleep(160); } }
+setInterval(() => { if (hostLive()) ping(mir.host); }, 4000);
+
+/* 재생 노트북: 지금 화면을 방송 (한 번에 여러 곳에서 불러도 한 번만) */
+function pub() {
+  if (!running || pubQ) return; pubQ = true;
+  queueMicrotask(() => { pubQ = false; if (!running) return;
+    const u = shown && uriCache[ckey(shown)];
+    send({ k: "st", q: ++seq, since, show: shown?.id ?? null, cur: current?.id ?? null, grp: current ? curGroup.map(r => r.id) : [], art: shownArt, uri: u?.uri || null,
+      pos: ps.pos, dur: ps.dur, at: clk0 + ps.at, play: ps.playing, paused: userPaused, ...(DEMO ? { rows: [shown, ...curGroup].filter(Boolean) } : {}) });
+    const rows = [...queue.slice(0, ROWS + 2), ...hist, shown].filter(Boolean), list = [...new Map(rows.map(r => [ckey(r), uriCache[ckey(r)]])).entries()].filter(([, v]) => v && okUri(v.uri) && okArt(v.art)).map(([k, v]) => [k, v.uri, v.art]);
+    const sig = list.map(x => x[0]).join("\n"); if (sig !== artSig) { artSig = sig; send({ k: "arts", list }); }
+  });
+}
+setInterval(pub, 1000);
+/* 나머지 노트북: 그대로 따라 그림 */
+async function rowsOf(ids) {
+  const miss = ids.filter(i => !rowCache.has(i));
+  if (miss.length) { const { data, error } = await sb.from(C.TABLE).select(COLS).in("id", miss); if (error) throw error; data.forEach(r => rowCache.set(r.id, r)); }
+  return ids.map(i => rowCache.get(i)).filter(Boolean);
+}
+async function follow(m) {
+  if (DEMO) (m.rows || []).forEach(r => rowCache.set(r.id, r));
+  const ids = [...new Set([m.show, ...m.grp].filter(i => i != null))], rows = await rowsOf(ids);
+  if (running || mir.host !== m.from || m.q < mir.q) return; mir.q = m.q;
+  const row = rows.find(r => r.id === m.show) || null, fresh = row && shown?.id !== row.id;
+  const grp = m.grp.map(i => rows.find(r => r.id === i)).filter(Boolean), same = grp.length === curGroup.length && grp.every((r, i) => r.id === curGroup[i].id);
+  if (row && okUri(m.uri) && okArt(m.art) && !uriCache[ckey(row)]?.art) cacheSet(ckey(row), { uri: m.uri, art: m.art });
+  if (fresh) flyToNow(row);
+  if (m.cur == null) current = null; else if (row && current?.id !== row.id) current = { ...row };
+  curGroup = grp;
+  if (current && queue.some(q => skey(q) === skey(current))) { queue = queue.filter(q => skey(q) !== skey(current)); requestAnimationFrame(paint); }
+  showNow(current || row, okArt(m.art) ? m.art : row && cachedArt(row));
+  if (!same && !fresh) showGroup(true);
+  setProg(m.pos, m.dur, m.play, m.at - mir.off - clk0);
+  mir.paused = m.paused;
+}
+/* 재생을 다른 노트북에 넘김: 곡은 끝내지 않고 소리만 멈춤 */
+function stepDown() {
+  running = false; resetPause(); try { player?.pause(); } catch {}
+  current = null; playingUri = null; started = false; endScheduled = null; mir.host = mir.last = null; updateLogin();
+  $("#startBtn").disabled = false; status("다른 노트북에서 재생해요"); hello();
+}
+const cmd = (c, x = {}) => send({ k: "cmd", c, id: current?.id, at: clk() + mir.off, ...x });
+/* 재생 노트북이 8초 넘게 조용하면 연결이 끊긴 것: 화면은 두고 다시 찾음 */
+setInterval(() => {
+  if (!running && mir.host && !hostLive()) { mir.host = mir.last = null; current = null; curGroup = []; status("재생 노트북과 연결이 끊겨 다시 찾는 중이에요"); hello(); scheduleLoad(0); }
+  if (!running && !startArmed && !$("#startBtn").disabled) { const t = hostLive() ? "이 노트북에서 재생" : "시작"; if ($("#startBtn").textContent !== t && $("#startBtn").textContent !== "다시 시작") $("#startBtn").textContent = t; }
+}, 1000);
+setInterval(hello, 15000);
+
 /* 미리보기 전용: /screen/?demo — DB에 쓰지 않고 그룹 큐·함께한 노래 연출을 확인 */
 if (DEMO) window.__screen = {
   queue(rows) { queue = groupsOf(rows); paint(); },
   play(rows) { current = rows[0]; curGroup = rows.slice(); showNow(rows[0]); },
+  host(rows, dur = 200000, pos = 0) { running = true; since = since || clk(); started = true; startedAt = Date.now(); current = rows[0]; curGroup = rows.slice(); showNow(rows[0]); setProg(pos, dur, true); },
+  pause(on) { userPaused = on; setProg(curPos(), ps.dur, !on); },
+  get state() { return { running, live: hostLive(), shown: shown?.id, cur: current?.id, pos: curPos(), dur: ps.dur, playing: ps.playing, off: mir.off, rtt: Math.min(...mir.samples.map(x => x.rtt)), clk: clk(), paused: mir.paused }; },
 };
 
 /* ── Now Playing 렌더 (크로스페이드) ── */
 let nowKey = "", ambIdx = 0;
 function showNow(row, art) {
+  shown = row || null; shownArt = art || null; pub();
   const k = row ? row.id + "|" + (art || "") + "|" + (row.message || "") : "idle";
   if (k === nowKey) return;
   const sameRow = row && nowKey.split("|")[0] === String(row.id); nowKey = k;
@@ -499,6 +620,7 @@ function showNow(row, art) {
 }
 /* 함께한 노래: 프로필이 양옆에서 모여 겹치고, 이름·겹친 키워드를 보여줌 */
 function showGroup(anim) {
+  pub();
   const box = $("#msg"), g = curGroup, on = !!current && g.length > 1;
   box.classList.toggle("together", on); if (!on) return;
   box.classList.remove("plain");
@@ -562,13 +684,13 @@ function flyToNow(row) {
 /* ── 진행바 (rAF 보간, transform만 사용) ── */
 const ps = { pos: 0, dur: 0, at: 0, playing: false };
 let lastSec = -1, rafOn = false;
-function setProg(pos, dur, playing = false) {
-  ps.pos = pos; ps.dur = dur; ps.at = performance.now(); ps.playing = playing;
+function setProg(pos, dur, playing = false, at = performance.now()) {
+  ps.pos = pos; ps.dur = dur; ps.at = at; ps.playing = playing; pub();
   document.body.classList.toggle("playing", playing);
   if (!rafOn) { rafOn = true; requestAnimationFrame(tick); }
 }
 function tick(now) {
-  const p = ps.dur ? Math.min(ps.dur, ps.pos + (ps.playing ? now - ps.at : 0)) : 0;
+  const p = ps.dur ? Math.min(ps.dur, ps.pos + (ps.playing ? Math.max(0, now - ps.at) : 0)) : 0;
   $("#prog").style.transform = `scaleX(${ps.dur ? p / ps.dur : 0})`;
   const sec = Math.floor(p / 1000) * 100000 + Math.floor(ps.dur / 1000);
   if (sec !== lastSec) { lastSec = sec; $("#tCur").textContent = fmt(p); $("#tDur").textContent = "-" + fmt(ps.dur - p); }
@@ -643,7 +765,7 @@ function endTrack(id, skipped = false) {
   finish(skipped).then(kick);
 }
 async function kick() {
-  if (!running || current) return;
+  if (!running || current || DEMO) return;
   if (busy) { kickAgain = true; return; }
   busy = true;
   try {
@@ -677,11 +799,12 @@ async function playCurrent() {
     await sleep(1500);                                   // 일시적 오류: 한 번 재시도
     try { r = await resolve(row); } catch (e2) { console.error(e2); r = null; }
   }
-  if (current?.id !== row.id) return;
+  if (!running || current?.id !== row.id) return;
   if (!r) { status(`Spotify에서 못 찾음: ${row.song_title}`); await finish(true); setTimeout(kick, 300); return; }
   showNow(row, r.art);
-  playingUri = r.uri; playReqAt = Date.now(); setProg(0, 0, false);
-  try { await playUri(r.uri); status("재생 중"); }
+  playingUri = r.uri; playReqAt = Date.now();
+  const from = resume?.id === row.id ? resume.pos : 0; resume = null; setProg(from, 0, false);   // 다른 노트북에서 넘겨받은 곡은 듣던 자리부터
+  try { await playUri(r.uri, from); status("재생 중"); }
   catch (e) {
     console.error(e);
     if (e.message === "no_token") return needLogin();
@@ -727,35 +850,47 @@ setInterval(async () => {
 }, 1000);
 setInterval(() => { if (running && !current && queue.length) kick(); }, 5000);
 
+let startArmed = false, armT = 0;
 $("#startBtn").onclick = async () => {
   if (!KEY) { $("#gate").style.display = "flex"; return; }
   if (!tok()) return login();
+  if (hostLive() && !startArmed) {   // 이미 다른 노트북이 재생 중: 소리를 옮길지 한 번 더 확인
+    startArmed = true; $("#startBtn").textContent = "한 번 더 누르면 소리를 여기로"; showCtrl(5000);
+    clearTimeout(armT); armT = setTimeout(() => { startArmed = false; }, 5000); return;
+  }
+  clearTimeout(armT); startArmed = false;
   try {
     $("#startBtn").disabled = true; status("플레이어 연결 중…");
     if (!player) await setupPlayer();
     await player.activateElement();
+    const take = hostLive() && current ? { id: current.id, pos: curPos() } : null;
+    if (hostLive()) { await cmd("yield"); await sleep(400); if (take) take.pos = curPos(); }
     await api("/me/player", { method: "PUT", body: JSON.stringify({ device_ids: [deviceId], play: false }) });
-    running = true; $("#startBtn").textContent = "재생 중"; updateLogin();
+    if (hostLive()) { resume = take; current = null; curGroup = []; }
+    since = clk() + (mir.host ? mir.off : 0); mir.host = mir.last = null;
+    running = true; $("#startBtn").textContent = "재생 중"; updateLogin(); pub();
     if (current && !started) playCurrent(); else kick();
   } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
 };
-$("#skipBtn").onclick = async () => { if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); };
+$("#skipBtn").onclick = () => hostLive() ? cmd("skip") : skipNow();
+async function skipNow() { if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
 // 일시정지 / 계속 재생 (워치독·종료 감지는 멈춘 동안 정지, 멈춘 시간만큼 보정)
 let userPaused = false, pausedAt = 0, pausedId = null;
 function resetPause() { userPaused = false; pausedId = null; $("#pauseBtn").textContent = "일시정지"; }
 async function togglePause() {
+  if (hostLive()) return cmd("pause", { paused: mir.paused });
   if (!player || !current || !started) return;
   const b = $("#pauseBtn"); b.disabled = true;
   try {
     if (!userPaused) { await player.pause(); userPaused = true; pausedAt = Date.now(); pausedId = current.id; b.textContent = "계속 재생"; status("일시정지됨"); }
     else { startedAt += Date.now() - pausedAt; await player.resume(); resetPause(); status(""); }
   } catch (e) { console.warn(e); }
-  b.disabled = false;
+  b.disabled = false; setProg(curPos(), ps.dur, !userPaused);
 }
 $("#pauseBtn").onclick = togglePause;
 addEventListener("keydown", e => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); togglePause(); } });
 showAccount();
-setInterval(() => { const b = $("#pauseBtn"); if (b) { const ok = !!(running && current && started); if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 500);
+setInterval(() => { const b = $("#pauseBtn"); if (b) { const live = hostLive(), ok = !!(current && (live || running && started)); if (live && current) b.textContent = mir.paused ? "계속 재생" : "일시정지"; if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 250);
 updateLogin();
 </script>
 </body>
