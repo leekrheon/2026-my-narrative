@@ -35,7 +35,7 @@ button{cursor:pointer;touch-action:manipulation}
 .ch:last-child{--len:100}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .col{position:absolute;inset:0;margin:auto;width:min(100%,calc(440px*var(--c)))}
-.mid{position:absolute;left:24px;right:24px;top:48.5%;transform:translateY(-50%);text-align:center}
+.mid{margin-top:calc(36px*var(--v));position:absolute;left:24px;right:24px;top:48.5%;transform:translateY(-50%);text-align:center}
 h1,h2{margin:0;font-weight:700;font-size:calc(27px*var(--f));line-height:1.23;letter-spacing:-.03em;font-stretch:125%;text-wrap:balance;color:var(--ink)}
 h1{font-size:calc(34px*var(--f))}.ln{display:block}
 .lat{font-weight:850;font-stretch:125%;letter-spacing:-.01em}
@@ -52,7 +52,7 @@ header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gr
 .ib[hidden]{display:none}.ib svg{position:relative;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #back{left:14px;transition:opacity .4s}#snd{right:14px}#snd::before{opacity:1}#snd :is(.on,.off){transition:opacity .45s ease}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{opacity:0}
 #mark{left:50%;transform:translateX(-50%);height:44px;display:grid;place-items:center;pointer-events:none}
-#logo{height:15px;width:auto;display:block;filter:drop-shadow(0 0 7px rgba(28,28,28,.75))}#toast{position:absolute;top:50px;transition:opacity .35s ease,filter .4s ease,scale .5s var(--out)}
+#logo{height:12.8px;width:auto;display:block;filter:drop-shadow(0 0 7px rgba(28,28,28,.75))}#toast{position:absolute;top:50px;transition:opacity .35s ease,filter .4s ease,scale .5s var(--out)}
 #toast{height:40px;padding:0 18px;border-radius:20px;background:rgba(22,22,23,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;opacity:0;filter:blur(10px);scale:.25 .8}
 #mark.msg #toast{opacity:1;filter:none;scale:1}
 
@@ -70,7 +70,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 #pill:disabled{cursor:default}#pill span{display:inline-block}
 
 /* 1 목록 */
-.list{position:absolute;left:26px;right:26px;top:calc(158px*var(--v))}
+.list{position:absolute;left:26px;right:26px;top:calc(186px*var(--v))}
 .list h2{font-size:calc(25px*var(--f));text-align:center;margin-bottom:calc(24px*var(--v))}
 .row{display:block;width:100%;text-align:left;color:var(--soft);border-bottom:1px solid currentColor;transition:color .7s var(--soft-e);position:relative}
 .rows{border-top:1px solid var(--soft)}
@@ -90,7 +90,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 [aria-checked=true] .eq{opacity:1}[aria-checked=true] .ic svg{opacity:0}
 
 /* 2·3 알약 */
-.pills{position:absolute;left:26px;right:26px;top:calc(124px*var(--v))}
+.pills{position:absolute;left:26px;right:26px;top:calc(154px*var(--v))}
 .pills .sub{margin:calc(10px*var(--v)) 0 0}
 .pills h2{font-size:calc(30px*var(--f))}
 .opts{margin-top:calc(32px*var(--v))}
@@ -108,7 +108,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 @keyframes glow{from{text-shadow:0 0 calc(34px*var(--n)) rgba(225,229,236,.16)}to{text-shadow:0 0 calc(62px*var(--n)) rgba(235,239,246,.5)}}
 
 /* 5 감정선 */
-.line{position:absolute;left:24px;right:24px;top:calc(122px*var(--v));text-align:center}
+.line{position:absolute;left:24px;right:24px;top:calc(146px*var(--v));text-align:center}
 .pt{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;touch-action:none;cursor:ns-resize;display:grid;place-items:center}
 .pt::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(28,28,28,.6),0 0 14px 3px rgba(255,255,255,.3);transition:scale .4s var(--out)}
 .pt:hover::before,.pt.on::before{scale:1.35}
@@ -153,7 +153,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 #orb{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;z-index:1;display:grid;place-items:center;touch-action:none}
 #orb::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(28,28,28,.6),0 0 14px 3px rgba(255,255,255,.35)}
 #nickIn{font-size:calc(42px*var(--f));font-weight:700}
-.ost{position:absolute;left:26px;right:26px;top:45%;transform:translateY(-50%);text-align:center}
+.ost{position:absolute;left:26px;right:26px;top:49%;transform:translateY(-50%);text-align:center}
 .ost .big{font-size:calc(46px*var(--f));font-weight:700;font-stretch:112%;letter-spacing:-.04em;line-height:1.12;color:#fff;margin:10px 0 0;text-wrap:balance;overflow-wrap:anywhere}
 .ost .ar{margin:12px 0 0;font-size:calc(20px*var(--f));font-weight:600;color:var(--ink)}
 .note{text-shadow:0 0 8px #1c1c1c,0 0 14px #1c1c1c}
@@ -166,6 +166,9 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 .kc{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:calc(14px*var(--v))}.kc span{height:36px;padding:0 15px;border-radius:18px;border:1px solid rgba(255,255,255,.38);display:flex;align-items:center;font-size:15px;font-weight:650;background:rgba(28,28,28,.5)}
 .kq{margin:calc(16px*var(--v)) 0 0}.kq div{padding:calc(9px*var(--v)) 0;border-top:1px solid rgba(255,255,255,.2)}.kq dt{font-size:13px;font-weight:600;color:var(--soft);line-height:1.35}.kq dd{margin:2px 0 0;font-size:calc(17.5px*var(--f));font-weight:650;line-height:1.35;color:#fff;text-wrap:balance}
 #maL{margin-top:calc(22px*var(--v));text-align:left}#maL .pp{align-items:center}#maL .pp:first-child{border-top:1px solid rgba(255,255,255,.16)}#maL .pp a{background:#fdfdfd;color:#1c1c1c;border-color:#fdfdfd}
+.wbar{width:min(230px,60vw);height:3px;border-radius:2px;margin:calc(30px*var(--v)) auto 0;background:rgba(255,255,255,.18);overflow:hidden;transition:opacity .5s ease}.wbar i{display:block;height:100%;background:#fff;border-radius:2px;transform-origin:0 50%;transform:scaleX(0);transition:transform .6s linear}#wtS{transition:opacity .4s ease;min-height:2.84em}
+#app.lock{overflow:clip}
+.hold #bar{opacity:0}
 .solo #pill,.solo #bar{opacity:0!important;pointer-events:none;visibility:hidden}
 .kd b{color:#fff;font-weight:700}
 /* 리포트 */
@@ -223,7 +226,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 [data-font=stellar] #word,[data-font=stellar] #nickIn{font-size:calc(52px*var(--f))}
 [data-font=stellar] #num{font-size:calc(280px*var(--n));letter-spacing:-.02em;line-height:.8}
 
-@media(max-height:720px){#kP{display:none}.pills{top:calc(92px*var(--v))}.eb{margin-bottom:4px}[data-font=stellar] h2,[data-font=stellar] .pills h2{font-size:calc(36px*var(--f))}.pills .sub{margin-top:6px}.long .opts,.chips .opts{margin-top:14px}.long .opt{margin-bottom:6px;padding:4px 12px}.chips .opts{gap:7px}.chips .opt{padding:0 15px}.mid{margin-top:-14px}.ta,.bf{margin-top:12px}.bf label{height:50px}.bf .opt{margin-top:12px;height:44px;min-height:44px}.cnt,.note{margin-top:8px}}
+@media(max-height:720px){#kP{display:none}.pills{top:calc(108px*var(--v))}.eb{margin-bottom:4px}[data-font=stellar] h2,[data-font=stellar] .pills h2{font-size:calc(36px*var(--f))}.pills .sub{margin-top:6px}.long .opts,.chips .opts{margin-top:14px}.long .opt{margin-bottom:6px;padding:4px 12px}.chips .opts{gap:7px}.chips .opt{padding:0 15px}.mid{margin-top:8px}.ta,.bf{margin-top:12px}.bf label{height:50px}.bf .opt{margin-top:12px;height:44px;min-height:44px}.cnt,.note{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -235,7 +238,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 </header>
 <main id="app">
   <section class="ch" data-k="intro" aria-label="프롤로그"><div class="stage"><div class="col"><div class="mid" style="top:44%">
-    <h1><span class="ln r" style="--d:0"><span class="lat">2026</span>년,</span> <span class="ln r" style="--d:.8">당신은 어떤 이야기를</span> <span class="ln r" style="--d:1.6">살았나요?</span></h1>
+    <h1><span class="ln r" style="--d:0">새로운 이야기를</span> <span class="ln r" style="--d:.6">시작하기 전에,</span> <span class="ln r" style="--d:1.4">우리가 써 내려온</span> <span class="ln r" style="--d:2"><span class="lat">2026</span>년을 돌아봅시다.</span></h1>
     <p class="sub"><span class="ln r" style="--d:2.6">천천히 내려가며 떠오르는 대로 답해 주세요.</span> <span class="ln r" style="--d:3.1">올해의 서사를 한 편으로 엮어 드릴게요.</span></p>
   </div></div></div></section>
 
@@ -262,7 +265,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
   </div></div></section>
 
   <section class="ch" data-k="end" aria-label="결말"><div class="stage"><div class="col" id="obj">
-    <div id="pick"><div class="mid" style="top:49%"><p class="eb r">ENDING</p><h2 class="r">지금, 이야기는<br>어떤 결말에 와 있나요?</h2><p class="sub r" style="--d:.08">가장 가까운 하나를 눌러 보세요.</p></div></div>
+    <div id="pick"><div class="mid" style="top:49%;margin-top:0"><p class="eb r">ENDING</p><h2 class="r">지금, 이야기는<br>어떤 결말에 와 있나요?</h2><p class="sub r" style="--d:.08">가장 가까운 하나를 눌러 보세요.</p></div></div>
     <div id="picked" aria-live="polite"><div class="top r"><p class="sub" style="margin:0">올해의 결말</p><div class="big" id="mN"></div></div>
       <div class="bot r"><p class="sub" style="margin:0" id="mT"></p><button id="again" tabindex="-1">다른 결말 보기</button></div></div>
     <div id="obs" role="radiogroup" aria-label="결말"></div>
@@ -278,6 +281,10 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 
   <section class="ch" data-k="more" aria-label="조금 더 깊이"><div class="stage"><div class="col"><div class="mid" style="top:45%">
     <p class="eb r">NOW PLAYING</p><h2 class="r">음악을 들으면서,<br>조금 더 본격적으로<br>올해를 알아볼까요?</h2><p class="sub r" style="--d:.08">이제부터는 당신의 한 해를 더 깊이 읽는 시간이에요.<br>답이 쌓일수록 이야기가 선명해져요.</p>
+  </div></div></div></section>
+
+  <section class="ch" data-k="wait" aria-label="이야기 쓰는 중"><div class="stage"><div class="col"><div class="mid" style="top:43%">
+    <p class="eb r">THE END OF 2026</p><h2 class="r" id="wtT"></h2><p class="sub r" style="--d:.06" id="wtS" aria-live="polite"></p><div class="r" style="--d:.1"><div class="wbar" id="wtB"><i></i></div></div>
   </div></div></div></section>
 
   <section class="ch" data-k="epi" aria-label="에필로그"><div class="stage"><div class="col"><div class="res">
@@ -613,17 +620,17 @@ void main(){
   gl_FragColor=vec4(c,1.);}
 </script>
 
-<script src="config.js?v=1211a"></script>
-<script src="songs.js?v=1211a"></script>
-<script src="engine.js?v=1211a"></script>
-<script src="saju.js?v=1211a"></script>
-<script src="report-local.js?v=1211a"></script>
+<script src="config.js?v=1211b"></script>
+<script src="songs.js?v=1211b"></script>
+<script src="engine.js?v=1211b"></script>
+<script src="saju.js?v=1211b"></script>
+<script src="report-local.js?v=1211b"></script>
 <script>
 {
 /* ───────── 문항: 여기만 고치면 됩니다 ───────── */
 const S={
   /* 장 순서: [키, 이름, 배경]. q: 로 시작하면 아래 추가 문항(2026-my-narrative 저장소 engine.js 의 STEPS) */
-  order:[['intro','프롤로그',0],['q:nick','서명',21],['q:insta','피드',16],['q:storyline','전개',12],['q:theme','키워드',14],['q:emotion','감정',15],['q:genre','음악',19],['ost','OST',19],['mate','같은 OST',3],['more','조금 더 깊이',9],['genre','장르',1],['start','올해의 시작',2],['month','전환점',4],['line','감정선',5],['q:first','처음',13],['q:thanks','고마운 사람',11],['q:next','다음 장',18],['q:future','1년 뒤',22],['q:pad','지금의 마음',17],['q:birth','첫 장',20],['end','결말',6],['epi','나의 서사',8],['kind','나의 유형',24],['report','리포트',25]],
+  order:[['intro','프롤로그',0],['q:nick','서명',21],['q:insta','피드',16],['q:storyline','전개',12],['q:theme','키워드',14],['q:emotion','감정',15],['q:genre','음악',19],['ost','OST',19],['mate','같은 OST',3],['more','조금 더 깊이',9],['genre','장르',1],['start','올해의 시작',2],['month','전환점',4],['line','감정선',5],['q:first','처음',13],['q:thanks','고마운 사람',11],['q:next','다음 장',18],['q:future','1년 뒤',22],['q:pad','지금의 마음',17],['q:birth','첫 장',20],['end','결말',6],['wait','이야기 쓰는 중',23],['epi','나의 서사',8],['kind','나의 유형',24],['report','리포트',25]],
   genre:[['성장물','넘어지고 일어나며 조금씩 커진 해'],['로맨스','마음이 자꾸 한곳을 향한 해'],['모험담','낯선 곳으로 걸어 들어간 해'],['미스터리','아직도 답을 찾고 있는 해'],['일상물','별일 없음이 소중했던 해']],
   /* [보기, 결과 문장에 쓰는 표현] */
   start:[['설레고 기대됐다','설레는 마음으로'],['새로운 결심이 있었다','새로운 결심과 함께'],['정신없이 바빴다','정신없이 바쁘게'],['조금 지쳐 있었다','조금 지친 마음으로'],['평소처럼 조용했다','평소처럼 조용하게']],
@@ -669,7 +676,7 @@ function size(force){
   const v=(k,x)=>root.setProperty(k,x);
   v('--f',clamp(Math.min(W/440,sh/800),.84,1.18));v('--v',clamp(sh/900,.62,1.15));v('--h',clamp(sh/900,.72,1.1));v('--p',clamp(sh/900,.74,1.08));v('--n',clamp(Math.min(W/440,sh/900),.56,1.2));v('--c',clamp(Math.min(W/440,sh/900),1,1.15));
   res();
-  tops=ch.map(c=>c.offsetTop);span=tops[1]-tops[0];tgt=scrollY;place(true);points();fits.forEach(f=>f());
+  tops=ch.map(c=>c.offsetTop);lock();span=tops[1]-tops[0];tgt=scrollY;place(true);points();fits.forEach(f=>f());
 }
 /* ── WebGL ── */
 const cv=$('#gl'),gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
@@ -745,6 +752,8 @@ function place(snap){
 /* ── 부드러운 스크롤: 휠은 관성 보간, 터치는 네이티브 관성 ── */
 const maxY=()=>document.documentElement.scrollHeight-innerHeight;
 addEventListener('wheel',e=>{if(!$('#share').hidden){const b=$('#shStrip');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();b.scrollLeft+=e.deltaY}return}if(e.ctrlKey||RM)return;const ta=e.target.closest?.('textarea');if(ta&&ta.scrollHeight>ta.clientHeight+2&&ta===document.activeElement)return;e.preventDefault();ease=null;if(!wheeling)tgt=scrollY;wheeling=true;tgt=clamp(tgt+e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1),0,maxY())},{passive:false});
+/* 이야기를 다 쓰기 전에는 로딩 장 아래로 내려가지 않는다 */
+let locked=true;function lock(v=locked){locked=v;main.classList.toggle('lock',v);main.style.height=v?tops[at('wait')]+sh*1.3+'px':''}
 let wheeling=false,pos=scrollY;
 const goTo=i=>{i=clamp(i,0,LAST);const to=Math.min(maxY(),tops[i]+(i&&i<LAST?sh*.22:0));wheeling=false;document.activeElement?.blur?.();if(RM)return scrollTo(0,to);ease={a:scrollY,b:to,t:0,d:clamp(Math.abs(to-scrollY)/H*1.05,1.3,2.8)}};
 addEventListener('touchstart',()=>{ease=null;wheeling=false},{passive:true});
@@ -811,15 +820,15 @@ function paint(){
 let tmr=0,cntId=0,rolled=false;
 function enter(c){const first=cur<0;if(c<cur&&STEP[KEY[c]])trk(STEP[KEY[c]].id).backs++;cur=c;document.body.classList.toggle('lit',!['month','line','end','epi','q:pad','kind','more'].includes(KEY[c]));ui();document.body.classList.toggle('rep',c===LAST);if(!first)tone(c);
   if(c===at('month')&&!rolled&&ans.month==null){rolled=true;const t0=performance.now();const f=t=>{if(ans.month!=null)return;const k=clamp((t-t0-200)/1900,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setM(Math.round(1+5*(RM?1:e)));if(k<1)requestAnimationFrame(f);else ch[at('month')].classList.add('glow')};requestAnimationFrame(f)}
-  const k=KEY[c];if(k==='q:emotion'||k==='q:genre')recents();if(k==='mate')showMate();if(k==='ost')ost();if(k==='epi')result();if(['epi','kind','report'].includes(k))makeReport();if(c>at('q:insta')&&N.extra.insta)feedFor(N.extra.insta);
+  const k=KEY[c];if(k==='q:emotion'||k==='q:genre')recents();if(k==='mate')showMate();if(k==='ost')ost();if(k==='epi')result();if(k==='wait')waitGo();if(['epi','kind','report'].includes(k))makeReport();if(c>at('q:insta')&&N.extra.insta)feedFor(N.extra.insta);
   if(!first&&c===at('ost')+1&&LIVE&&!sent&&!sending&&N.nick)say('노래를 올리면 답도 저장돼요');sync()}
-function ui(){const m=cur===LAST&&missing()>=0,k=KEY[cur];$('#foot').classList.toggle('ready',!!done(cur)&&(answered(cur)||k==='intro'));document.body.classList.toggle('solo',cur===LAST&&!m&&!!kind);
-  label(cur===0?'이야기 시작하기':cur===LAST?(m?'빠진 답 채우러 가기':'저장하고 공유하기'):k==='ost'?(sending?'올리는 중…':sent?'같은 OST를 만난 사람 보기':'이 노래 올리기'):k==='more'?'본격적으로 시작하기':k==='end'?'서사 완성하기':k==='epi'?(missing()>=0?'빠진 답 채우러 가기':sending?'올리는 중…':LIVE&&!sent?'노래 올리고 저장하기':'나의 유형 보기'):k==='kind'?'리포트 읽기':!answered(cur)?'건너뛰기':k==='q:genre'?'나의 OST 찾기':k==='month'?`${ans.month}월로 할게요`:'다음 장으로');
+function ui(){const m=cur===LAST&&missing()>=0,k=KEY[cur];const hold=k==='wait'&&missing()<0&&!(LIVE&&!sent)&&!book;document.body.classList.toggle('hold',hold);$('#foot').classList.toggle('ready',!!done(cur)&&!hold&&(answered(cur)||k==='intro'));document.body.classList.toggle('solo',cur===LAST&&!m&&!!kind);
+  label(cur===0?'이야기 시작하기':cur===LAST?(m?'빠진 답 채우러 가기':'저장하고 공유하기'):k==='ost'?(sending?'올리는 중…':sent?'같은 OST를 만난 사람 보기':'이 노래 올리기'):k==='more'?'본격적으로 시작하기':k==='wait'?(missing()>=0?'빠진 답 채우러 가기':sending?'올리는 중…':LIVE&&!sent?'노래 올리고 결과 보기':'결과 보러 가기'):k==='end'?'서사 완성하기':k==='epi'?(missing()>=0?'빠진 답 채우러 가기':sending?'올리는 중…':LIVE&&!sent?'노래 올리고 저장하기':'나의 유형 보기'):k==='kind'?'리포트 읽기':!answered(cur)?'건너뛰기':k==='q:genre'?'나의 OST 찾기':k==='month'?`${ans.month}월로 할게요`:'다음 장으로');
   if(KEY[cur]==='epi')result()}
 /* 버튼 글자는 툭 바뀌지 않고 스르르 바뀐다 */
 let lab='';function label(t){const b=$('#pill');b.disabled=sending;if(t===lab)return;const first=!lab;lab=t;const e=document.createElement('span');e.textContent=t;b.replaceChildren(e);if(!RM&&!first)e.animate?.([{opacity:0,filter:'blur(4px)'},{opacity:1,filter:'blur(0)'}],{duration:480,easing:'ease-out'})}
 function say(s){$('#toast').textContent=s;$('#mark').classList.add('msg');clearTimeout(tmr);tmr=setTimeout(()=>$('#mark').classList.remove('msg'),1700)}
-$('#pill').onclick=async()=>{if(sending)return;if(KEY[cur]==='ost'&&!sent)return submit();if(KEY[cur]==='epi'&&missing()>=0)return goTo(missing());if(KEY[cur]==='epi'&&LIVE&&!sent)return submit();if(cur!==LAST)return goTo(cur+1);const m=missing();if(m>=0)return goTo(m);openShare()};
+$('#pill').onclick=async()=>{if(sending)return;if(KEY[cur]==='ost'&&!sent)return submit();if(['wait','epi'].includes(KEY[cur])&&missing()>=0)return goTo(missing());if(KEY[cur]==='wait'){if(LIVE&&!sent){await submit();return waitGo()}if(!book)return}if(KEY[cur]==='epi'&&LIVE&&!sent)return submit();if(cur!==LAST)return goTo(cur+1);const m=missing();if(m>=0)return goTo(m);openShare()};
 
 /* ── 포인터 ── */
 let mx=0,my=0;
@@ -844,14 +853,14 @@ function setM(n){numV=n;num.firstChild.textContent=n;num.setAttribute('aria-valu
 function pickM(n){if(n!==numV){tone(n%11,.4);setM(n)}ans.month=n;ch[at('month')].classList.add('glow');ui()}
 let n0=1;dragger(num,e=>{n0=numV},dx=>pickM(clamp(Math.round(n0+dx/(W<600?24:30)),1,12)),(m,e)=>{if(!m&&e.type==='pointerup'){ripple(e.clientX,e.clientY);pickM(numV)}});setM(1);
 /* 5 감정선 */
-const geo=()=>{const c=$('#lineCol').clientWidth;return{y:sh*.565,a:Math.min(132*u,sh*.155),g:(c-110)/3}};
+const geo=()=>{const c=$('#lineCol').clientWidth;return{y:sh*.59,a:Math.min(132*u,sh*.155),g:(c-110)/3}};
 $('#pts').innerHTML=S.points.map((t,i)=>`<button class="pt" role="slider" data-i="${i}" aria-label="${t}의 감정" aria-valuemin="0" aria-valuemax="100"><b>${t}</b></button>`).join('');const pt=$$('.pt');
 function points(){const g=geo(),c=$('#lineCol').clientWidth/2;pt.forEach((b,i)=>{b.style.translate=`${c+(i-1.5)*g.g}px ${g.y-(line[i].t-.5)*2*g.a}px`;b.setAttribute('aria-valuenow',Math.round(line[i].t*100))})}
 function setPt(i,v){if(Math.floor(v*8)!==Math.floor(line[i].t*8))tone(Math.round(v*10),.35);line[i].t=v;ans.line=true;points();ui()}
 pt.forEach((b,i)=>{let v0;dragger(b,()=>{v0=line[i].t;b.classList.add('on')},(dx,dy)=>setPt(i,clamp(v0-dy/(2*geo().a),0,1)),(m,e)=>{b.classList.remove('on');if(m)ripple(e.clientX,e.clientY,.8)})});
 /* 6 결말 */
 const obBtn=[];$('#obs').innerHTML=S.ending.map(m=>`<button class="ob" role="radio" aria-checked="false" aria-label="${m[1]}, ${m[0]}"></button>`).join('');obBtn.push(...$$('.ob'));
-let endT=0;function end(i){ans.end=i;if(i!=null)step2('s_end',i);clearTimeout(endT);if(i!=null)endT=setTimeout(()=>{if(missing()<0)makeReport()},2500);   // 결말을 고르면 리포트를 미리 쓰기 시작
+let endT=0;function end(i){ans.end=i;if(i!=null)step2('s_end',i);clearTimeout(endT);if(i!=null)endT=setTimeout(()=>{if(missing()<0&&(sent||!LIVE))makeReport()},1200);   // 결말을 고르면 리포트를 미리 쓰기 시작
   focusOn=i!=null;$('#obj').classList.toggle('sel',focusOn);obBtn.forEach((b,k)=>{b.setAttribute('aria-checked',k===i);b.style.touchAction=k===i?'pan-y':''});$('#again').tabIndex=focusOn?0:-1;if(focusOn){$('#mN').textContent=S.ending[i][0];$('#mT').innerHTML=S.ending[i][2];O[i].ry.s=9}place();ui()}
 obBtn.forEach((b,i)=>{let a;dragger(b,()=>{a=O[i].ry.v},dx=>{if(focusOn)O[i].ry.t=O[i].ry.v=a+dx*.012},m=>{O[i].ry.t=Math.round(O[i].ry.v/(2*Math.PI))*2*Math.PI;b.dataset.m=m?1:''});
   b.onclick=e=>{if(b.dataset.m&&focusOn){b.dataset.m='';return}tap(e,1.2);tone(i+3);if(focusOn)O[i].ry.s+=11;else end(i)}});$('#again').onclick=()=>end(null);
@@ -873,7 +882,7 @@ for(const k of KEY){const Q=STEP[k];if(!Q)continue;const c=colOf(k),id=Q.id;
   else if(Q.type==='birth'){c.innerHTML=`<div class="mid">${hd(Q)}<div class="bf r" style="--d:.1"><label>태어난 날<input type="date" min="1930-01-01" max="2025-12-31"></label><label>태어난 시간<input type="time"></label><button class="opt" aria-pressed="false"><i></i><span>시간은 잘 몰라요</span></button></div><p class="note r" style="--d:.15">${Q.note}</p></div>`;
     const[d,t]=c.querySelectorAll('input'),u=c.querySelector('.opt'),sy=()=>{const no=u.getAttribute('aria-pressed')==='true',[y,m,dd]=d.value.split('-').map(Number),[h,mi]=t.value.split(':').map(Number);N.birth=y?{y,m,d:dd,h:!no&&t.value?h:null,mi:!no&&t.value?mi:null}:null;t.parentNode.classList.toggle('off',no);ui()};
     d.onchange=t.onchange=sy;u.onclick=e=>{const on=u.getAttribute('aria-pressed')!=='true';u.setAttribute('aria-pressed',on);if(on)t.value='';tap(e,.8);sy()};clears.push(()=>{d.value=t.value='';u.setAttribute('aria-pressed',false);t.parentNode.classList.remove('off')})}
-  else{const nick=Q.type==='nick',big=id==='untold',box=big||id==='future';c.innerHTML=`<div class="mid"${big?' style="top:41%"':id==='future'?' style="top:42%"':''}>${hd(Q)}<div class="r" style="--d:.1"><textarea class="ta${big?' lg':box?' lg md':''}"${nick?' id="nickIn"':''} rows="1" maxlength="${Q.max}" aria-labelledby="t-${id}" placeholder="${Q.ph}" autocomplete="off" enterkeyhint="${big?'enter':'next'}"></textarea><p class="cnt"><span>0</span> / ${Q.max}자</p></div>${Q.note?`<p class="note r" style="--d:.15">${Q.note}</p>`:''}</div>`;
+  else{const nick=Q.type==='nick',big=id==='untold',box=big||id==='future'||id==='first';c.innerHTML=`<div class="mid"${big?' style="top:41%"':box?' style="top:42%"':''}>${hd(Q)}<div class="r" style="--d:.1"><textarea class="ta${big?' lg':box?' lg md':''}"${nick?' id="nickIn"':''} rows="1" maxlength="${Q.max}" aria-labelledby="t-${id}" placeholder="${Q.ph}" autocomplete="off" enterkeyhint="${big?'enter':'next'}"></textarea><p class="cnt"><span>0</span> / ${Q.max}자</p></div>${Q.note?`<p class="note r" style="--d:.15">${Q.note}</p>`:''}</div>`;
     const f=c.querySelector('textarea'),n=c.querySelector('.cnt span'),fit=()=>{if(!box){f.style.height='auto';f.style.height=f.scrollHeight+'px'}};
     f.oninput=()=>{if(!big&&/[\r\n]/.test(f.value))f.value=f.value.replace(/[\r\n]+/g,' ');const v=f.value,T=trk(id);if(v.length<(T.len||0))T.erased=(T.erased||0)+T.len-v.length;T.len=v.length;n.textContent=v.length;if(nick)N.nick=clean(v,Q.max);else if(id==='future')N.future=clean(v,Q.max);else if(big)N.story=v.slice(0,Q.max);else N.extra[id]=Q.at?v.replace(/[@\s]/g,''):clean(v,Q.max);fit();ui();if(!big){const r=f.getBoundingClientRect();ripple(W/2,r.top+r.height/2,.4)}};
     if(!big)f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.isComposing&&done(cur))goTo(cur+1)}};clears.push(()=>{f.value='';n.textContent=0;fit()});fits.push(fit)}}
@@ -906,7 +915,7 @@ function makeReport(){const inp={story:N.story,ans:N.ans,pad:N.pad},any=Object.k
   const loc=LocalReport.build({nick:who,type:P.type,v:P.v,e:P.e,ans:N.ans,kw:L('theme',N.ans.theme),em:L('emotion',N.ans.emotion),nextText:L('next',N.ans.next)[0],future:N.future,first:N.extra.first,thanks:L('thanks',N.ans.thanks)[0],start:ans.start==null?'':S.start[ans.start][1],song:song&&song.title,saju:sj,sky,track:TR});
   const run=++repRun;people();if(!LIVE||!N.nick)return renderReport(loc);
   const body={nick:N.nick,type:K[0],start:ans.start==null?'':S.start[ans.start][0],story_genre:ans.genre==null?'':S.genre[ans.genre].join(', '),month:ans.month?ans.month+'월':'',arc:arcText(),ending:ans.end==null?'':S.ending[ans.end][0],storyline:L('storyline',N.ans.storyline)[0],keywords:L('theme',N.ans.theme),emotions:L('emotion',N.ans.emotion),next:L('next',N.ans.next)[0],
-    mood:P.v>=.5?(P.e>=.5?'들뜨고 설레는':'평온하고 따뜻한'):(P.e>=.5?'긴장되고 뜨거운':'가라앉고 고요한'),future:N.future,first:N.extra.first,thanks:L('thanks',N.ans.thanks)[0],song:song&&{title:song.title,artist:song.artist},
+    mood:P.v>=.5?(P.e>=.5?'들뜨고 설레는':'평온하고 따뜻한'):(P.e>=.5?'긴장되고 뜨거운':'가라앉고 고요한'),story:(N.extra.first||'').length>50?'올해 처음 해본 일은 '+N.extra.first:'',future:N.future,first:N.extra.first,thanks:L('thanks',N.ans.thanks)[0],song:song&&{title:song.title,artist:song.artist},
     with:match?match.members.map(m=>m.nickname):[],saju:sj?Saju.summary(sj):'',stars:b?Saju.skyText(sky):'',genre:L('genre',N.ans.genre),pattern:LocalReport.patternText(LocalReport.pattern(TR),TR,{...N.ans,s_genre:ans.genre,s_start:ans.start,s_end:ans.end},LBL)};
   renderWait();aiReport(body,N.extra.insta,()=>run===repRun).then(ai=>{if(run===repRun)renderReport(LocalReport.merge(ai,loc))})}
 const funs=()=>[['입에 붙은 말',S.quip[kind]],['아무도 모르는 올해의 한 장면',S.scene[[].concat(N.ans.emotion||[])[0]]],['2027년 예고편',S.trailer[N.ans.next]]].filter(r=>r[1]);
@@ -914,14 +923,21 @@ const arcText=()=>ans.line?S.points.map((p,i)=>`${p} ${line[i].t>.64?'높음':li
 const mkEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const reveal=()=>{rpIO?.disconnect();rpIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');rpIO.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});$$('#rp .rv').forEach(e=>rpIO.observe(e))};
 let repRun=0,waitT=0;const noBook=()=>{book=null};
-function renderWait(){noBook();const ld=mkEl('div','ld'),w=mkEl('p','wt'),bar=mkEl('div','bar');bar.append(mkEl('i'));ld.append(mkEl('p','sub','2026 리포트'),mkEl('h3','',`${N.nick}님의 이야기를 쓰고 있어요`),bar,w);ld.firstChild.style.margin=0;$('#rp').replaceChildren(ld);
-  const m=['2026년을 되돌아보는 중','올해의 명장면을 고르는 중',N.birth&&'태어난 날의 기운을 읽는 중',N.extra.insta&&'올해의 피드를 읽는 중','괜찮은 척한 날도 세어 보는 중','2027년 예고편을 살짝 보는 중','마지막 문장을 다듬는 중'].filter(Boolean);let i=0;w.textContent=m[0];
-  clearInterval(waitT);waitT=setInterval(()=>{w.style.opacity=0;setTimeout(()=>{w.textContent=m[++i%m.length];w.style.opacity=1},400)},3200)}
+function renderWait(){noBook();lock(true);$('#rp').replaceChildren();waitAt=performance.now();
+  const m=['2026년을 처음부터 넘겨 보는 중','올해의 명장면을 고르는 중',N.birth&&'태어난 날의 기운을 읽는 중',N.extra.insta&&'올해의 피드를 읽는 중','괜찮은 척한 날도 세어 보는 중','2027년 예고편을 살짝 보는 중','마지막 문장을 다듬는 중'].filter(Boolean);let i=0,w=$('#wtS');w.textContent=m[0];
+  clearInterval(waitT);waitT=setInterval(()=>{w.style.opacity=0;setTimeout(()=>{if(book)return;w.textContent=m[++i%m.length];w.style.opacity=1},400)},3400);clearInterval(barT);barT=setInterval(waitBar,600);waitUI()}
+let waitAt=0,barT=0;const waitBar=()=>{$('#wtB i').style.transform=`scaleX(${book?1:(1-Math.exp(-(performance.now()-waitAt)/17000))*.95})`};
+function waitUI(){const m=missing(),w=$('#wtS'),b=$('#wtB');b.style.opacity=m>=0||LIVE&&!sent?0:1;const h=a=>$('#wtT').replaceChildren(...a.flatMap((x,i)=>i?[mkEl('br'),x]:[x]));
+  if(m>=0){h(['아직 채우지 않은','답이 있어요']);w.textContent=`‘${NAME[m]}’ 답을 채우면 이야기가 완성돼요.`;w.style.opacity=''}
+  else if(LIVE&&!sent){h(['이야기를 쓰기 전에','노래를 올려 주세요']);w.textContent='고른 OST를 올리면 바로 이야기를 쓰기 시작해요.';w.style.opacity=''}
+  else if(book){h([`${N.nick||'당신'}님의 2026년이`,'완성됐어요']);w.style.opacity='';w.textContent='이제 한 장씩 천천히 펼쳐 보세요.';waitBar()}
+  else h([`${N.nick||'당신'}님의 이야기를`,'쓰고 있어요']);if(cur>=0)ui()}
+function waitGo(){if(missing()<0&&(sent||!LIVE))makeReport();else{clearInterval(waitT);noBook();rpKey='';lock(true)}waitUI()}
 const paras=x=>String(x||'').split('//').map(t=>t.trim()).filter(Boolean);
 /* [장 이름, 제목, 문단들, 이미지 배경, 목록] */
 const bookOf=r=>[['1장. 당신이라는 사람',r.self.title,[...paras(r.self.body),...paras(r.pace.body)],9],['2장. 당신이 지나온 올해',r.chapters[0].title,r.chapters.slice(0,3).flatMap(c=>paras(c.body)),16],['3장. 2027년의 운세',r.fortune.title,paras(r.fortune.body),20],['4장. 내년의 당신에게','더 좋은 2027을 위해',paras(r.closing),18,r.tips.slice(0,3)]];
 let book=null;
-function renderReport(r){clearInterval(waitT);book=r;const who=N.nick||'당신',bd=x=>mkEl('p','bd rv',x),sec=(eb,h,...c)=>{const e=mkEl('section');e.append(mkEl('p','eb rv',eb),mkEl('h3','rv',h),...c);return e},ld=mkEl('div','ld');ld.append(mkEl('p','sub rv','2026 리포트'),mkEl('h3','rv',r.headline));ld.firstChild.style.margin=0;
+function renderReport(r){clearInterval(waitT);clearInterval(barT);book=r;lock(false);waitUI();const who=N.nick||'당신',bd=x=>mkEl('p','bd rv',x),sec=(eb,h,...c)=>{const e=mkEl('section');e.append(mkEl('p','eb rv',eb),mkEl('h3','rv',h),...c);return e},ld=mkEl('div','ld');ld.append(mkEl('p','sub rv','2026 리포트'),mkEl('h3','rv',r.headline));ld.firstChild.style.margin=0;
   const parts=[ld,...bookOf(r).map(([n,t,ps,,li])=>{const c=ps.map(bd);if(li){const ol=mkEl('ol');li.forEach(x=>ol.append(mkEl('li','rv',x)));c.forEach(x=>x.style.marginTop='1.4em');c.unshift(ol)}return sec(n,t,...c)})];
   const pp=mkEl('section');pp.id='people';pp.hidden=true;parts.push(pp);
   if(song)parts.push(sec('올해의 OST',song.title,mkEl('p','sg rv',song.artist),bd(song._why({nick:who}))));if(N.future)parts.push(sec('내년의 나',`“${N.future}”`));
@@ -1085,8 +1101,8 @@ const visible=()=>document.hidden?new Promise(r=>document.addEventListener('visi
 const feedFor=h=>!LIVE||!h?Promise.resolve(null):feeds[h]||(feeds[h]=(async()=>{for(let n=0;n<5;n++){const t=Date.now();try{const j=await api(FN,{body:{action:'feed',insta:h},ms:100000});if(j&&j.posts&&j.posts.length)return j}catch(e){console.warn('feed',e);return null}
   const d=Date.now()-t;if(d<11000||d>16000)return null;await wait(5000+Math.random()*4000)}return null})());   // 12초쯤 만에 빈손이면 수집 자리가 꽉 찬 것: 잠시 뒤 다시
 const ask=async(body,live)=>{for(let i=0;i<2&&live();i++){if(i)await wait(1500);await visible();try{const j=await api(FN,{body,ms:145000});if(j&&j.chapters&&j.chapters.length)return j}catch(e){console.warn('report',e)}}return null};
-async function aiReport(body,insta,live){const limit=wait(insta?125000:80000).then(()=>null);
-  return Promise.race([(async()=>{const feed=insta?await Promise.race([feedFor(insta),wait(45000).then(()=>null)]):null;if(!live())return null;return(await ask(feed?{...body,feed}:body,live))||(feed&&live()?ask(body,live):null)})(),limit])}
+async function aiReport(body,insta,live){const limit=wait(insta?85000:70000).then(()=>null);
+  return Promise.race([(async()=>{const feed=insta?await Promise.race([feedFor(insta),wait(25000).then(()=>null)]):null;if(!live())return null;return(await ask(feed?{...body,feed}:body,live))||(feed&&live()?ask(body,live):null)})(),limit])}
 /* 오늘 이야기해 볼 만한 사람: 답은 서버 안에서만 비교하고 겹친 것만 받는다 */
 let folks=[],folksT=0;
 const ASK={theme:{challenge:'올해 가장 큰 도전이 뭐였는지',growth:'올해 가장 많이 자랐다고 느낀 순간을',love:'올해 가장 사랑했던 것을',parting:'올해 보내 준 것을',bond:'올해 새로 생긴 인연을',achieve:'올해 이룬 것 중 가장 뿌듯한 것을',wander:'올해 헤맸던 길을',recover:'무엇으로 다시 힘을 얻었는지',discover:'올해 새로 발견한 것을',rest:'올해 제일 좋았던 쉼을',change:'올해 가장 크게 바뀐 것을',courage:'올해 용기 냈던 순간을'},
