@@ -6,7 +6,7 @@
 const has = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 ? (c % 28 ? a : b) : b; };
 
 /* 고르는 패턴: 남과 비교하지 않고, 본인의 평소 속도와 비교해요 */
-const Q_NAME = { storyline: "올해의 흐름", theme: "올해의 키워드", emotion: "자주 찾아온 감정", next: "새해에 쓰고 싶은 이야기", pad: "지금 마음의 위치", genre: "음악 취향" };
+const Q_NAME = { storyline: "올해의 흐름", theme: "올해의 키워드", emotion: "자주 찾아온 감정", next: "새해에 쓰고 싶은 이야기", pad: "지금 마음의 위치" };
 /* 속도는 재지 않고, 처음 고른 말에서 마지막 말까지의 길만 보는 질문 */
 const Q_PATH = { ...Q_NAME, s_genre: "올해를 이야기로 쓴다면 장르", s_start: "올해의 시작", s_end: "지금 이야기의 결말", thanks: "고마운 사람" };
 /* 선택지가 많은 질문은 원래 오래 걸리니, 질문마다 무게를 나눠 공평하게 비교해요 */
@@ -116,7 +116,7 @@ const BY_TYPE = {   // 생일이 없을 때
   agency: ["정재", "정관"], communion: ["정인", "식신"], redemption: ["편관", "정인"], contamination: ["편인", "식신"], explore: ["상관", "편재"], rest: ["편인", "정재"],
 };
 const TIPS = {
-  wider: ["가 보고 싶은 곳 하나를 정하고, 1월 안에 날짜부터 적어 두세요.", "새로운 모임에 한 달에 한 번만 나가 보세요."],
+  wider: ["가 보고 싶은 곳 하나를 정하고, 달력에 날짜부터 적어 두세요.", "새로운 모임에 한 달에 한 번만 나가 보세요."],
   self: ["하루 끝에 오늘 잘한 일 한 가지를 적어 보세요. 작을수록 좋아요.", "거절하고 싶은 부탁에는 하루 뒤에 답해 보세요."],
   dream: ["오래 미뤄 둔 꿈을 30분짜리 첫 단계로 잘라 보세요.", "꿈을 한 사람에게 말해 두세요. 말한 약속은 더 오래가요."],
   people: ["보고 싶은 사람 세 명의 이름을 적고 먼저 연락해 보세요.", "고마운 마음은 떠오른 그날 바로 전해 보세요."],
@@ -170,7 +170,7 @@ const BODY = [   // 목화토금수: [제목, 많을 때, 생활 습관]
   ["긴장을 푸는 연습이 필요해요", "단단히 조이는 기운이 많아 스스로에게 엄격한 편이에요. 숨이 얕아지거나 피부가 건조해지고 작은 흠이 자꾸 보이면 힘을 뺄 때예요.", "하루에 세 번 길게 내쉬고, 완벽하지 않아도 끝낸 일에는 바로 마침표를 찍어 보세요."],
   ["밤이 길어지면 쉬어 갈 때예요", "안으로 모이는 기운이 많아 생각이 밤에 깊어지는 편이에요. 손발이 차고 늦게까지 잠이 오지 않거나 사람 만나는 일이 귀찮아지면 신호예요.", "아침 햇볕을 먼저 쬐고, 따뜻하게 먹고, 가벼운 약속 하나를 만들어 보세요."],
 ];
-const CARE27 = "2027년 여름은 특히 열이 몰리는 때라, 6월과 7월에는 새 일을 늘리기보다 잠과 물을 챙기는 편이 좋아요.";
+const CARE27 = "2027년 여름은 특히 열이 몰리는 때라, 새 일을 늘리기보다 잠과 물을 챙기는 편이 좋아요.";
 const SEE = "실제 증상이 있다면 풀이보다 진료가 먼저예요.";
 const TYPE_G = { agency: 3, communion: 1, redemption: 0, contamination: 4, explore: 2, rest: 4 };   // 생일이 없으면 답에서 읽은 성향으로
 function fortune(sj, type) {
@@ -179,14 +179,14 @@ function fortune(sj, type) {
       money: { title: M[0], body: `${M[2]}//2027년에는 크게 벌이기보다 새는 곳을 막는 일이 먼저예요. 상반기에 고정 지출을 한 번 정리하면 하반기의 선택이 훨씬 자유로워져요.` },
       love: { title: V[0], body: `${V[2]}//2027년에는 새로운 사람만큼 이미 곁에 있는 사람과의 사이가 깊어지기 쉬워요. 미뤄 둔 약속 하나를 먼저 잡아 보세요.` },
       health: { title: H[0], body: `${H[2]} ${CARE27}//${SEE}` } }; }
-  const t = sj.tens, c = t.count, Y = Y27[sj.dayMaster.stem], mon = a => a.join("월과 ") + "월";
+  const t = sj.tens, c = t.count, Y = Y27[sj.dayMaster.stem];
   const J = JOB[t.main], V = LOVE[t.dayG], tie = t.ties.find(x => x.at === "day"), work = t.ties.find(x => x.at === "month");
   const M = MONEY[!c[2] ? (c[0] >= 3 ? 0 : 3) : c[0] >= 3 && c[2] <= 1 ? 0 : c[2] >= 3 ? 2 : c[1] >= 1 ? 1 : 4];
   const el = Object.entries(sj.elements), hi = el.map((x, i) => [i, x[1] + (i === 1 && t.season === "여름" ? 1 : 0) + (i === 4 && t.season === "겨울" ? 1 : 0)]).sort((a, b) => b[1] - a[1])[0][0], H = BODY[hi];
   const both = c[3] && c[4] ? " 책임이 다시 실력으로 돌아오는 짜임새라, 맡은 일이 커질수록 배우는 것도 커져요." : "";
   return {
-    job: { title: J[0], body: `${J[1]} ${J[2]}${both}//${Y[0]}${work && work.rel === "충" ? " 일터의 자리도 함께 움직이기 쉬우니, 옮길 곳을 미리 그려 두면 흔들리지 않아요." : work && work.rel === "합" ? " 일터에서 도와주는 사람이 생기기 쉬워요." : ""} 움직이기 좋은 때는 ${mon(t.best.job)}이에요.` },
-    money: { title: M[0], body: `${M[1]} ${M[2]}//${Y[1]} 돈의 결정을 내리기 좋은 때는 ${mon(t.best.money)}이에요.` },
+    job: { title: J[0], body: `${J[1]} ${J[2]}${both}//${Y[0]}${work && work.rel === "충" ? " 일터의 자리도 함께 움직이기 쉬우니, 옮길 곳을 미리 그려 두면 흔들리지 않아요." : work && work.rel === "합" ? " 일터에서 도와주는 사람이 생기기 쉬워요." : ""}` },
+    money: { title: M[0], body: `${M[1]} ${M[2]}//${Y[1]}` },
     love: { title: V[0], body: `${V[1]} ${V[2]}//${Y[2]}${tie ? " " + TIE[tie.rel].replace("2027년은 ", "특히 ").replace("2027년에는 ", "특히 ") : ""}` },
     health: { title: H[0], body: `${H[1]} ${H[2]}//${CARE27} ${SEE}` },
   };
@@ -221,7 +221,7 @@ function build(d) {
     chapters: ch,
     fortune: fortune27(d, sj, t, g27),
     tips: [...(TIPS[A.next] || TIPS.free), PACE_TIP[style]].map((x, i) => ["내년을 시작하며 ", "그리고 ", "마지막으로, "][i] + x),
-    closing: d.song ? `${q(d.song)} 노래가 들릴 때마다, 여기까지 잘 걸어온 올해의 당신을 떠올려 주세요.` : "여기까지 잘 걸어온 올해의 당신을 기억해 주세요.",
+    closing: "내년의 어느 날 조금 지치거든, 여기까지 잘 걸어온 올해의 당신을 먼저 떠올려 주세요.",
   };
 }
 /* AI 글이 일부만 와도 항목·분량이 같게: 빈 칸만 기기 글로 채워요 */

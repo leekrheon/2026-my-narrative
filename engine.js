@@ -71,8 +71,7 @@ const STEPS = [
   { id: "nick", type: "nick", eb: "YOUR SIGNATURE", q: "이 이야기의 주인공을<br>어떤 이름으로 기억할까요?", sub: "행사장 스크린에 표시될 닉네임을 입력해 주세요.", ph: "닉네임", max: 10 },
   /* 2부: 노래를 올린 뒤, 들으면서 쓰는 질문 (약 4분) */
   { id: "future", part: 2, type: "text", eb: "NEXT NARRATIVE", q: "내년 이맘때쯤,<br>당신이 성취해 내고<br>싶은 것은 무엇인가요?",
-    sub: "거창한 목표가 아니어도 좋아요. 1년 뒤, 당신이 되어 있기를 바라는 모습을 남겨주세요.", ph: "1년 뒤의 나는…", max: 60, line: 1,
-    note: "내 노래가 나올 때 행사장 화면에 함께 떠요." },
+    sub: "거창한 목표가 아니어도 좋아요. 1년 뒤, 당신이 되어 있기를 바라는 모습을 남겨주세요.", ph: "1년 뒤의 나는…", max: 60, line: 1 },
   { id: "insta", part: 2, type: "text", line: 1, eb: "YOUR FEED", q: "인스타그램을<br>쓰고 있나요?",
     sub: "오늘 이곳에서 소중한 인연이나 동료를<br>만날지도 모르는 일이에요.", ph: "@아이디", max: 30, at: 1 },
   { id: "first", part: 2, type: "text", line: 1, eb: "FIRST TIME", q: "올해 처음<br>해본 일이 있나요?",
