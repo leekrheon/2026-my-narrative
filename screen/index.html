@@ -23,7 +23,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:none;le
 /* ── 스테이지 (1920×1080 캔버스, u 단위) ── */
 .stage{position:fixed;left:50%;top:50%;width:calc(var(--u)*1920);height:calc(var(--u)*1080);transform:translate(-50%,-50%);z-index:3}
 .np{position:absolute;left:calc(var(--u)*96);top:calc(var(--u)*72);width:calc(var(--u)*600)}
-.brand{position:absolute;right:calc(var(--u)*96);top:calc(var(--u)*74);height:calc(var(--u)*40);width:auto;display:block}
+.brand{position:absolute;right:calc(var(--u)*96);top:calc(var(--u)*74);height:calc(var(--u)*34);width:auto;display:block}
 #art{position:relative;width:calc(var(--u)*600);aspect-ratio:1;border-radius:calc(var(--u)*12);overflow:hidden;background:#1a1b1d;
   box-shadow:0 calc(var(--u)*40) calc(var(--u)*100) calc(var(--u)*-20) rgba(0,0,0,.7),0 calc(var(--u)*12) calc(var(--u)*32) rgba(0,0,0,.35)}
 #art .a{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .5s var(--ease)}
@@ -31,22 +31,22 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:none;le
 #art .ph{display:grid;place-items:center;font-size:calc(var(--u)*96);color:var(--w40)}
 .info{position:relative;margin-top:calc(var(--u)*32);transition:opacity .4s var(--ease),transform .4s var(--ease)}
 .info.out{opacity:0;transform:translateY(calc(var(--u)*8))}
-#npTitle{font-size:calc(var(--u)*44);font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#npArtist{font-size:calc(var(--u)*26);color:var(--w60);line-height:1.25;margin-top:calc(var(--u)*2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npTitle{font-size:calc(var(--u)*34);font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npArtist{font-size:calc(var(--u)*21);color:var(--w60);line-height:1.25;margin-top:calc(var(--u)*2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prog{margin-top:calc(var(--u)*20)}
 .bar{height:calc(var(--u)*6);min-height:3px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:rgba(255,255,255,.85);border-radius:99px}
-.times{display:flex;justify-content:space-between;margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*18));color:var(--w60);line-height:1.4}
+.times{display:flex;justify-content:space-between;margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*15));color:var(--w60);line-height:1.4}
 .msg{margin-top:calc(var(--u)*24);transition:opacity .5s var(--ease) .12s,transform .5s var(--ease) .12s}
 .msg.out{opacity:0;transform:translateY(calc(var(--u)*12));transition-delay:0s;transition-duration:.3s}
-#msgText{font-size:calc(var(--u)*30);font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
-.msg.long #msgText{font-size:calc(var(--u)*25);-webkit-line-clamp:3}
-.msg.plain #msgText{font-size:calc(var(--u)*26);font-weight:400;color:rgba(255,255,255,.75);line-height:1.4}
-#msgMeta{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*20));color:var(--w50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgText{font-size:calc(var(--u)*24);font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.msg.long #msgText{font-size:calc(var(--u)*21);-webkit-line-clamp:3}
+.msg.plain #msgText{font-size:calc(var(--u)*21);font-weight:400;color:rgba(255,255,255,.75);line-height:1.4}
+#msgMeta{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*16));color:var(--w50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ── 다음 곡 ── */
 .panel{position:absolute;left:calc(var(--u)*824);right:calc(var(--u)*96);top:calc(var(--u)*72)}
-.ph-h h2{font-size:calc(var(--u)*36);font-weight:600;line-height:1.25}
-#count{display:block;margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*20));color:var(--w50)}
+.ph-h h2{font-size:calc(var(--u)*28);font-weight:600;line-height:1.25}
+#count{display:block;margin-top:calc(var(--u)*4);font-size:max(12px,calc(var(--u)*16));color:var(--w50)}
 .qwrap{position:relative;margin-top:calc(var(--u)*20);height:calc(var(--u)*136*4)}
 #list{position:absolute;inset:0;list-style:none}
 #list li{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*136);transform:translate3d(0,calc(var(--i) * 100%),0);transition:transform .5s var(--ease)}
@@ -62,24 +62,20 @@ li.gone .ri{opacity:0}
 @keyframes leave{to{opacity:0;transform:translateX(calc(var(--u)*-12))}}
 .th{width:calc(var(--u)*108);aspect-ratio:1;border-radius:calc(var(--u)*8);background:#1b1d20 center/cover;box-shadow:0 calc(var(--u)*4) calc(var(--u)*12) rgba(0,0,0,.3);display:grid;place-items:center;color:var(--w40);font-size:calc(var(--u)*36);overflow:hidden}
 .tx{min-width:0}.tx>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .t{font-size:calc(var(--u)*30);font-weight:600;line-height:1.25}
-.tx .a{font-size:max(12px,calc(var(--u)*21));color:var(--w60);line-height:1.4}
-.tx .m{font-size:max(12px,calc(var(--u)*20));color:var(--w50);line-height:1.4}
-.ago{font-size:max(11px,calc(var(--u)*18));color:var(--w50);white-space:nowrap}
+.tx .t{font-size:calc(var(--u)*24);font-weight:600;line-height:1.25}
+.tx .a{font-size:max(12px,calc(var(--u)*17));color:var(--w60);line-height:1.4}
+.tx .m{font-size:max(12px,calc(var(--u)*16));color:var(--w50);line-height:1.4}
+.ago{font-size:max(11px,calc(var(--u)*15));color:var(--w50);white-space:nowrap}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .4s var(--ease)}
-.empty b{font-size:calc(var(--u)*34);font-weight:600;line-height:1.25}
-.empty span{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*22));color:var(--w60)}
+.empty b{font-size:calc(var(--u)*26);font-weight:600;line-height:1.25}
+.empty span{margin-top:calc(var(--u)*8);font-size:max(12px,calc(var(--u)*17));color:var(--w60)}
 .empty.hide{opacity:0}
-#more{height:calc(var(--u)*44);display:flex;align-items:center;padding-left:calc(var(--u)*132);color:var(--w60);font-size:max(12px,calc(var(--u)*20))}
-#toast{position:absolute;right:calc(var(--u)*244);top:calc(var(--u)*-2);max-width:calc(var(--u)*590);padding:calc(var(--u)*10) calc(var(--u)*18);border-radius:99px;background:#fff;color:#111;font-weight:500;font-size:max(12px,calc(var(--u)*16));line-height:1.4;
-  box-shadow:0 calc(var(--u)*12) calc(var(--u)*32) rgba(0,0,0,.3);transform:translateY(calc(var(--u)*-8));opacity:0;transition:transform .4s var(--ease),opacity .4s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast.show{transform:none;opacity:1}
+#more{height:calc(var(--u)*44);display:flex;align-items:center;padding-left:calc(var(--u)*132);color:var(--w60);font-size:max(12px,calc(var(--u)*16))}
 /* ── QR ── */
 .qr{position:absolute;right:calc(var(--u)*96);bottom:calc(var(--u)*56);display:flex;align-items:center;gap:calc(var(--u)*28);padding:calc(var(--u)*16) calc(var(--u)*40) calc(var(--u)*16) calc(var(--u)*16);border-radius:calc(var(--u)*28);background:rgba(255,255,255,.1)}
 #qr{width:calc(var(--u)*204);height:calc(var(--u)*204);padding:calc(var(--u)*18);background:#fff;border-radius:calc(var(--u)*16);flex:none}
 #qr svg{display:block;width:100%;height:100%}
-.qrt{font-size:max(12px,calc(var(--u)*30));font-weight:600;line-height:1.25}
-.url{margin-top:calc(var(--u)*6);font-size:max(12px,calc(var(--u)*22));color:var(--w60)}
+.qrt{font-size:max(12px,calc(var(--u)*24));font-weight:600;line-height:1.25}
 /* ── 운영 컨트롤 (흰 필, 유휴 시 숨김) ── */
 .ctrl{position:fixed;left:50%;bottom:24px;z-index:6;display:flex;gap:4px;align-items:center;padding:6px;border-radius:14px;background:#fff;color:#111;
   box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
@@ -102,12 +98,12 @@ li.gone .ri{opacity:0}
 .av{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#111;background:var(--avc,#ddd);box-shadow:0 0 0 calc(var(--u)*4) #0b0b0c}
 .ri .avs .av{width:calc(var(--u)*34);height:calc(var(--u)*34);font-size:max(11px,calc(var(--u)*15));box-shadow:0 0 0 calc(var(--u)*2.5) #151618}
 .ri .avs .av+.av{margin-left:calc(var(--u)*-10)}
-.ri .with{display:flex;align-items:center;gap:calc(var(--u)*12);margin-top:calc(var(--u)*4);font-size:max(11px,calc(var(--u)*18));color:var(--w60);white-space:nowrap}
+.ri .with{display:flex;align-items:center;gap:calc(var(--u)*12);margin-top:calc(var(--u)*4);font-size:max(11px,calc(var(--u)*15));color:var(--w60);white-space:nowrap}
 li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
 @keyframes join{from{transform:translateX(calc(var(--u)*40)) scale(.6);opacity:0}to{transform:none;opacity:1}}
 #tg{display:none;align-items:center;gap:calc(var(--u)*16);margin-bottom:calc(var(--u)*10)}
 .msg.together #tg{display:flex}
-.msg.together #msgText{font-size:calc(var(--u)*25);-webkit-line-clamp:1}
+.msg.together #msgText{font-size:calc(var(--u)*21);-webkit-line-clamp:1}
 #tg .av{width:calc(var(--u)*54);height:calc(var(--u)*54);font-size:calc(var(--u)*22)}
 #tg .av+.av{margin-left:calc(var(--u)*-16)}
 #tg.go .av{animation:merge 1.2s var(--ease) both}
@@ -140,12 +136,11 @@ li.joined .avs .av:last-child{animation:join .9s var(--ease) both}
     <div class="ph-h"><h2>다음 곡</h2><span id="count"></span></div>
     <div class="qwrap"><div class="empty" id="empty"><b>아직 대기 중인 곡이 없어요</b><span>QR을 찍고 첫 곡을 보내주세요</span></div><ul id="list"></ul></div>
     <div id="more"></div>
-    <div id="toast"></div>
   </section>
 
   <div class="qr">
     <div id="qr"></div>
-    <div><div class="qrt">휴대폰으로 참여하기</div><div class="url" id="siteUrl"></div></div>
+    <div class="qrt">휴대폰으로<br>올해의 서사 바로 알아보기</div>
   </div>
 </main>
 
@@ -196,6 +191,9 @@ const phBg = r => { const k = hue((r.song_title || "") + (r.artist || "")); retu
 /* 재생 루프 상태 (다른 함수들이 먼저 참조하므로 맨 위에 선언) */
 let running = false, current = null, playingUri = null, started = false, busy = false, kickAgain = false;
 let playReqAt = 0, startedAt = 0, stallRetried = false, endScheduled = null;
+/* 대기 곡이 없을 때 흐르는 클래식. current 와 따로 두어서 DB·지난 곡에는 남지 않음 (따라 보는 노트북은 표시용으로만 씀) */
+let filler = null, fillPut = null, fillBag = [];
+const nowId = () => current?.id ?? filler?.id;
 let player = null, deviceId = null, reconnecting = false, reconT = 0;
 /* 화면 맞추기 상태: 소리를 내는 노트북(재생 노트북) 하나가 기준이고, 나머지는 그 화면을 그대로 비춤 */
 const clk0 = Date.now() - performance.now(), clk = () => clk0 + performance.now();
@@ -231,7 +229,6 @@ addEventListener("mousemove", () => showCtrl()); addEventListener("keydown", () 
 showCtrl(6000);
 
 /* ── QR ── */
-$("#siteUrl").textContent = C.SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
 import("https://esm.sh/qrcode@1.5.4").then(async m => {
   const QR = m.default || m;
   $("#qr").innerHTML = await QR.toString(C.SITE_URL, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
@@ -396,7 +393,7 @@ async function loadQueue() {
     if (!b.error) hist = b.data;
     requestAnimationFrame(paint);
     if (!running && !current && !hostLive()) showNow(dbPlaying, dbPlaying && cachedArt(dbPlaying));
-    if (running && !current && queue.length) kick();
+    if (running && !current && queue.length) kick();   // 클래식이 흐르던 중이면 kick 이 바로 끊음
   } catch (e) { console.error(e); }
   finally { loading = false; if (again) { again = false; scheduleLoad(0); } }
 }
@@ -442,13 +439,10 @@ function paint() {
     } else if (el._i !== i) { el.style.setProperty("--i", i); }
     if (el._n !== (r.members || [r]).length) {   // 누군가 이 곡에 합류 → 프로필이 겹쳐 들어옴
       el._r = r; fillRow(el, r, el._tx); el.classList.remove("joined"); void el.offsetWidth; el.classList.add("joined");
-      const m = r.members[r.members.length - 1]; toastText(`${m.nickname || "누군가"}님이 같은 취향을 가진 사람과 같은 노래로 합류했어요`);
     }
     el._i = i;
   });
-  const all = queue.flatMap(g => g.members), arrivals = firstLoad ? [] : all.filter(r => !seen.has(r.id) && !(r.answers && r.answers.match));
-  for (const r of all) seen.add(r.id);
-  if (arrivals.length) toast(arrivals);
+  for (const g of queue) for (const r of g.members) seen.add(r.id);
   $("#empty").classList.toggle("hide", queue.length > 0);
   const ppl = queue.reduce((a, g) => a + g.members.length, 0);
   $("#count").textContent = queue.length ? `${queue.length}곡 · ${ppl}명 대기 중` : "휴대폰으로 보내주세요";
@@ -465,17 +459,6 @@ function paintHist() {
     const t = h("div", "t"); t.append(h("b", null, r.song_title), " · " + r.artist); li.append(th, t, h("span", null, r.nickname)); return li; }));
 }
 setInterval(() => { for (const el of rowEls.values()) { const s = ago(el._r.created_at); if (el._ago.textContent !== s) el._ago.textContent = s; } }, 2000);
-
-/* toast — 버스트는 한 줄로 요약 */
-let toastT = 0;
-function toast(arr) {
-  const n = arr[arr.length - 1].nickname || "누군가";
-  toastText(arr.length > 1 ? `${n}님 외 ${arr.length - 1}명이 곡을 보냈어요` : `${n}님이 곡을 보냈어요`);
-}
-function toastText(t) {
-  const el = $("#toast"); el.textContent = t;
-  el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3200);
-}
 
 /* 썸네일 해석: 한 번에 하나씩, idle 시간에 (재생 중 메인 스레드 방해 X) */
 let working = false;
@@ -554,7 +537,7 @@ async function hear(m, got) {
   }
   if (m.k === "cmd" && running && Math.abs(m.at - clk()) < 5000) {
     if (m.c === "yield") return stepDown();
-    if (!current || m.id !== current.id) return;
+    if (nowId() == null || m.id !== nowId()) return;
     if (m.c === "skip") skipNow(); else if (m.c === "pause" && m.paused === userPaused) togglePause();
   }
 }
@@ -570,7 +553,7 @@ function pub() {
   if (!running || pubQ) return; pubQ = true;
   queueMicrotask(() => { pubQ = false; if (!running) return;
     const u = shown && uriCache[ckey(shown)];
-    send({ k: "st", q: ++seq, since, show: shown?.id ?? null, cur: current?.id ?? null, grp: current ? curGroup.map(r => r.id) : [], art: shownArt, uri: u?.uri || null,
+    send({ k: "st", q: ++seq, since, show: shown?.filler ? null : shown?.id ?? null, fill: filler && shown === filler.row ? { id: filler.id, song_title: shown.song_title, artist: shown.artist } : null, cur: current?.id ?? null, grp: current ? curGroup.map(r => r.id) : [], art: shownArt, uri: u?.uri || null,
       pos: ps.pos, dur: ps.dur, at: clk0 + ps.at, play: ps.playing, paused: userPaused, ...(DEMO ? { rows: [shown, ...curGroup].filter(Boolean) } : {}) });
     const rows = [...queue.slice(0, ROWS + 2), ...hist, shown].filter(Boolean), list = [...new Map(rows.map(r => [ckey(r), uriCache[ckey(r)]])).entries()].filter(([, v]) => v && okUri(v.uri) && okArt(v.art)).map(([k, v]) => [k, v.uri, v.art]);
     const sig = list.map(x => x[0]).join("\n"); if (sig !== artSig) { artSig = sig; send({ k: "arts", list }); }
@@ -587,7 +570,9 @@ async function follow(m) {
   if (DEMO) (m.rows || []).forEach(r => rowCache.set(r.id, r));
   const ids = [...new Set([m.show, ...m.grp].filter(i => i != null))], rows = await rowsOf(ids);
   if (running || mir.host !== m.from || m.q < mir.q) return; mir.q = m.q;
-  const row = rows.find(r => r.id === m.show) || null, fresh = row && shown?.id !== row.id;
+  const fill = m.fill && { id: String(m.fill.id), song_title: String(m.fill.song_title), artist: String(m.fill.artist), filler: true };
+  filler = fill ? { id: fill.id, row: fill } : null;
+  const row = fill || rows.find(r => r.id === m.show) || null, fresh = row && shown?.id !== row.id;
   const grp = m.grp.map(i => rows.find(r => r.id === i)).filter(Boolean), same = grp.length === curGroup.length && grp.every((r, i) => r.id === curGroup[i].id);
   if (row && okUri(m.uri) && okArt(m.art) && !uriCache[ckey(row)]?.art) cacheSet(ckey(row), { uri: m.uri, art: m.art });
   if (fresh) flyToNow(row);
@@ -602,13 +587,13 @@ async function follow(m) {
 /* 재생을 다른 노트북에 넘김: 곡은 끝내지 않고 소리만 멈춤 */
 function stepDown() {
   running = false; resetPause(); try { player?.pause(); } catch {}
-  current = null; playingUri = null; started = false; endScheduled = null; mir.host = mir.last = null; updateLogin();
+  current = null; filler = null; playingUri = null; started = false; endScheduled = null; mir.host = mir.last = null; updateLogin();
   $("#startBtn").disabled = false; status("다른 노트북에서 재생해요"); hello();
 }
-const cmd = (c, x = {}) => send({ k: "cmd", c, id: current?.id, at: clk() + mir.off, ...x });
+const cmd = (c, x = {}) => send({ k: "cmd", c, id: nowId(), at: clk() + mir.off, ...x });
 /* 재생 노트북이 8초 넘게 조용하면 연결이 끊긴 것: 화면은 두고 다시 찾음 */
 setInterval(() => {
-  if (!running && mir.host && !hostLive()) { mir.host = mir.last = null; current = null; curGroup = []; status("재생 노트북과 연결이 끊겨 다시 찾는 중이에요"); hello(); scheduleLoad(0); }
+  if (!running && mir.host && !hostLive()) { mir.host = mir.last = null; current = null; filler = null; curGroup = []; status("재생 노트북과 연결이 끊겨 다시 찾는 중이에요"); hello(); scheduleLoad(0); }
   if (!running && !startArmed && !$("#startBtn").disabled) { const t = hostLive() ? "이 노트북에서 재생" : "시작"; if (label("#startBtn") !== "다시 시작") setStart(t); }
 }, 1000);
 setInterval(hello, 15000);
@@ -642,7 +627,7 @@ function showNow(row, art) {
     const meta = row ? (row.nickname || "누군가") + "님의 내년" : "";
     box.classList.toggle("plain", !msg); box.classList.toggle("long", !!msg && msg.length > 40);
     if (msg) { $("#msgText").textContent = "“" + msg + "”"; $("#msgMeta").textContent = meta ? "— " + meta : ""; }
-    else if (row) { // story는 비공개 답변이라 화면에 절대 쓰지 않음
+    else if (row && !row.filler) { // story는 비공개 답변이라 화면에 절대 쓰지 않음
       $("#msgText").textContent = row.narrative_type ? row.narrative_type + "의 한 해" : "";
       $("#msgMeta").textContent = "— " + (row.nickname || "누군가") + "님의 OST"; }
     else { $("#msgText").textContent = "당신의 2026을 한 곡으로 들려주세요"; $("#msgMeta").textContent = "2026 My Narrative"; }
@@ -745,6 +730,7 @@ async function setupPlayer() {
       reconnecting = false;
       try { await playUri(playingUri, started ? curPos() : 0); } catch (e) { console.warn("resume", e); }
     }
+    else if (running && !current && filler && !userPaused && (changed || reconnecting)) startFiller();
     reconnecting = false;
   });
   player.addListener("not_ready", () => { deviceId = null; status("플레이어 재연결 중…"); reconnect(); });
@@ -800,6 +786,7 @@ function endTrack(id, skipped = false) {
 }
 async function kick() {
   if (!running || current || DEMO) return;
+  if (filler && userPaused) return;   // 운영자가 일부러 멈춘 동안에는 새 곡도 기다림 (계속 재생을 누르면 바로 시작)
   if (busy) { kickAgain = true; return; }
   busy = true;
   try {
@@ -812,17 +799,82 @@ async function kick() {
     }
     if (error) { console.error(error); status("claim 실패: " + error.message); return; }
     const row = Array.isArray(data) ? data[0] : data;
-    if (!row) { showNow(null); return; }
+    if (!row) { if (!filler) startFiller(); return; }
+    const quiet = stopFiller();
     const grp = queue.find(g => skey(g) === skey(row));
     curGroup = [row, ...((grp && grp.members) || []).filter(r => r.id !== row.id)];
     current = row; started = false; stallRetried = false; endScheduled = null; playingUri = null;
     flyToNow(row);
     queue = queue.filter(q => skey(q) !== skey(row)); requestAnimationFrame(paint);
     showNow(row, cachedArt(row));
+    await quiet;
     await playCurrent();
   } catch (e) { console.error(e); status("오류: " + e.message); }
   finally { busy = false; if (kickAgain) { kickAgain = false; setTimeout(kick, 0); } }
 }
+/* ── 클래식: 대기 곡이 없을 때만. 사람이 보낸 곡이 잡히는 순간 멈추고 사라짐 ── */
+const CLASSICS = [   // [화면 제목, 화면 작곡가, 검색 제목, 검색 작곡가]
+  ["달빛", "드뷔시", "Clair de Lune", "Claude Debussy"],
+  ["짐노페디 1번", "에릭 사티", "Gymnopédie No. 1", "Erik Satie"],
+  ["녹턴 2번 Op. 9", "쇼팽", "Nocturne No. 2 in E-Flat Major, Op. 9 No. 2", "Frédéric Chopin"],
+  ["무반주 첼로 모음곡 1번 프렐류드", "바흐", "Cello Suite No. 1 in G Major Prélude", "Johann Sebastian Bach"],
+  ["G선상의 아리아", "바흐", "Air on the G String", "Johann Sebastian Bach"],
+  ["골드베르크 변주곡 아리아", "바흐", "Goldberg Variations Aria", "Johann Sebastian Bach"],
+  ["트로이메라이", "슈만", "Träumerei", "Robert Schumann"],
+  ["사랑의 꿈 3번", "리스트", "Liebestraum No. 3", "Franz Liszt"],
+  ["백조", "생상스", "Le cygne", "Camille Saint-Saëns"],
+  ["아라베스크 1번", "드뷔시", "Arabesque No. 1", "Claude Debussy"],
+  ["비창 소나타 2악장", "베토벤", "Pathétique Adagio cantabile", "Ludwig van Beethoven"],
+  ["뱃노래 6월", "차이콥스키", "The Seasons June Barcarolle", "Pyotr Ilyich Tchaikovsky"],
+  ["아침의 기분", "그리그", "Peer Gynt Morning Mood", "Edvard Grieg"],
+  ["타이스 명상곡", "마스네", "Méditation from Thaïs", "Jules Massenet"],
+  ["죽은 왕녀를 위한 파반느", "라벨", "Pavane pour une infante défunte", "Maurice Ravel"],
+];
+function nextPiece() {   // 한 바퀴 다 돌 때까지 겹치지 않게 섞어서
+  if (!fillBag.length) { fillBag = CLASSICS.slice(); for (let i = fillBag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fillBag[i], fillBag[j]] = [fillBag[j], fillBag[i]]; } }
+  return fillBag.pop();
+}
+async function startFiller() {
+  if (!running || current || DEMO) return;
+  const [song_title, artist, q, by] = nextPiece(), id = "classic-" + crypto.randomUUID();
+  const f = filler = { id, row: { id, song_title, artist, filler: true }, uri: null, started: false, seen: Date.now() };
+  try {
+    const r = await resolve({ song_title: q, artist: by });
+    if (filler !== f) return;
+    if (!r) throw new Error("classic not found: " + q);
+    if (!deviceId) await waitDevice(6000);
+    if (filler !== f) return;
+    showNow(f.row, r.art); setProg(0, 0);
+    f.uri = r.uri; f.seen = Date.now();
+    await (fillPut = api(`/me/player/play?device_id=${deviceId}`, { method: "PUT", body: JSON.stringify({ uris: [r.uri], position_ms: 0 }) }));
+    if (filler === f) status("대기 곡이 없어 클래식을 틀어요");
+  } catch (e) {
+    console.warn("classic", e); if (filler !== f) return;
+    filler = null; setProg(0, 0); showNow(null);   // 몇 초 뒤 다른 곡으로 다시 시도
+    if (e.message === "no_token") needLogin();
+  }
+}
+async function stopFiller() {
+  if (!filler) return;
+  filler = null; resetPause(); setProg(0, 0);
+  try { player?.pause()?.catch?.(() => {}); } catch {}
+  // 막 보낸 클래식 재생 요청이 새 곡보다 늦게 도착해 덮어쓰지 않도록 기다림
+  if (fillPut) { await Promise.race([fillPut.catch(() => {}), sleep(3000)]); fillPut = null; }
+}
+const isTrack = (t, uri) => !!t && !!uri && (t.uri === uri || t.linked_from?.uri === uri);
+function fillerState(st) {
+  const f = filler; if (!running || current || !f?.uri || userPaused || !st || !isTrack(st.track_window?.current_track, f.uri)) return;
+  if (!st.paused) { f.started = true; f.seen = Date.now(); }
+  setProg(st.position, st.duration, !st.paused);
+  if (f.started && (st.paused ? st.position === 0 : st.duration && st.position >= st.duration - 800)) startFiller();
+}
+setInterval(async () => {
+  const f = filler; if (!running || current || !f?.uri || userPaused) return;
+  let st = null; try { st = await player.getCurrentState(); } catch {}
+  if (filler !== f || userPaused) return;
+  fillerState(st);
+  if (filler === f && Date.now() - f.seen > 12000) startFiller();   // 시작이 안 되거나 끊기면 다음 클래식
+}, 1000);
 async function playCurrent() {
   const row = current; if (!row) return;
   let r;
@@ -847,11 +899,12 @@ async function playCurrent() {
   }
   prefetchNext();
 }
-function needLogin() { running = false; status("Spotify 재로그인 필요"); $("#startBtn").disabled = false; setStart("다시 시작"); updateLogin(); }
+function needLogin() { running = false; filler = null; status("Spotify 재로그인 필요"); $("#startBtn").disabled = false; setStart("다시 시작"); updateLogin(); }
 function prefetchNext() { const n = queue[0]; if (n && tok()) resolve(n).then(v => preload(v?.art)).catch(() => {}); }
 
-const isMine = t => !!t && !!playingUri && (t.uri === playingUri || t.linked_from?.uri === playingUri);
+const isMine = t => isTrack(t, playingUri);
 function onState(st) {
+  if (filler) return fillerState(st);
   if (!st || !current || !playingUri) return;
   const t = st.track_window?.current_track, prev = st.track_window?.previous_tracks || [];
   if (isMine(t) && !st.paused && !started) { started = true; startedAt = Date.now(); }
@@ -882,7 +935,7 @@ setInterval(async () => {
   // 워치독: 'playing' 상태가 곡 길이 + 15초를 넘기면 종료 후 다음 곡
   if (started && ps.dur && Date.now() - startedAt > ps.dur + 15000) { console.warn("watchdog finish", id); endTrack(id); }
 }, 1000);
-setInterval(() => { if (running && !current && queue.length) kick(); }, 5000);
+setInterval(() => { if (running && !current && (queue.length || !filler)) kick(); }, 5000);
 
 let startArmed = false, armT = 0;
 $("#startBtn").onclick = async () => {
@@ -901,31 +954,33 @@ $("#startBtn").onclick = async () => {
     if (hostLive()) { await cmd("yield"); await sleep(400); if (take) take.pos = curPos(); }
     await api("/me/player", { method: "PUT", body: JSON.stringify({ device_ids: [deviceId], play: false }) });
     if (hostLive()) { resume = take; current = null; curGroup = []; }
+    filler = null;
     since = clk() + (mir.host ? mir.off : 0); mir.host = mir.last = null;
     running = true; setStart("재생 중"); updateLogin(); pub();
     if (current && !started) playCurrent(); else kick();
   } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
 };
 $("#skipBtn").onclick = () => { if (!KEY) return askKey(); hostLive() ? cmd("skip") : skipNow(); };
-async function skipNow() { if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
+async function skipNow() { if (!current && filler && running) { resetPause(); return startFiller(); } if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
 // 일시정지 / 계속 재생 (워치독·종료 감지는 멈춘 동안 정지, 멈춘 시간만큼 보정)
 let userPaused = false, pausedAt = 0, pausedId = null;
 function resetPause() { userPaused = false; pausedId = null; setPause(false); }
 async function togglePause() {
-  if (!KEY) return current ? askKey() : undefined;
+  if (!KEY) return nowId() != null ? askKey() : undefined;
   if (hostLive()) return cmd("pause", { paused: mir.paused });
-  if (!player || !current || !started) return;
+  if (!player || !(current ? started : filler?.started)) return;
   const b = $("#pauseBtn"); b.disabled = true;
   try {
-    if (!userPaused) { await player.pause(); userPaused = true; pausedAt = Date.now(); pausedId = current.id; setPause(true); status("일시정지됨"); }
-    else { startedAt += Date.now() - pausedAt; await player.resume(); resetPause(); status(""); }
+    if (!userPaused) { await player.pause(); userPaused = true; pausedAt = Date.now(); pausedId = nowId(); setPause(true); status("일시정지됨"); }
+    else if (filler && queue.length) { resetPause(); b.disabled = false; return kick(); }   // 멈춘 사이 곡이 들어왔으면 클래식 대신 그 곡으로
+    else { if (filler) filler.seen = Date.now(); startedAt += Date.now() - pausedAt; await player.resume(); resetPause(); status(""); }
   } catch (e) { console.warn(e); }
   b.disabled = false; setProg(curPos(), ps.dur, !userPaused);
 }
 $("#pauseBtn").onclick = togglePause;
 addEventListener("keydown", e => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); togglePause(); } });
 showAccount();
-setInterval(() => { const b = $("#pauseBtn"); if (b) { const live = hostLive(), ok = !!(current && (live || running && started)); if (live && current) setPause(mir.paused); if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 250);
+setInterval(() => { const b = $("#pauseBtn"); if (b) { const live = hostLive(), ok = !!(current ? live || running && started : filler && (live || running && filler.started)); if (live && nowId() != null) setPause(mir.paused); if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (nowId() == null) resetPause(); } }, 250);
 updateLogin();
 </script>
 </body>
