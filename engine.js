@@ -208,7 +208,7 @@ const KIND_FX = {
   next: { wider: { seek: 2 }, self: { calm: .8, warm: .8, deep: .8 }, dream: { drive: 1.5, loop: .5 }, people: { link: 2, warm: .8 }, ease: { calm: 2 }, free: { write: 1, seek: .7 } },
 };
 const KINDS = ["drive", "warm", "link", "loop", "seek", "deep", "write", "calm"];
-const KIND_NORM = { drive: [2.29, 1.52], warm: [1.68, 1.10], link: [1.16, 1.20], loop: [1.66, 1.45], seek: [1.69, 1.21], deep: [1.53, 1.24], write: [1.29, 1.27], calm: [1.73, 1.37] };
+const KIND_NORM = { drive: [3.16, 1.71], warm: [1.64, 1.04], link: [1.31, 1.21], loop: [2.06, 1.44], seek: [1.93, 1.26], deep: [1.37, 1.13], write: [0.85, 1.07], calm: [1.53, 1.26] };
 function kindScores(input) {
   const ans = input.ans || {}, sc = Object.fromEntries(KINDS.map(k => [k, 0]));
   Object.entries(KIND_FX).forEach(([q, m]) => { const ks = arr(ans[q]); ks.forEach(k => Object.entries(m[k] || {}).forEach(([t, v]) => sc[t] += v / Math.sqrt(ks.length))); });
