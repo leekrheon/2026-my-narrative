@@ -218,12 +218,13 @@ const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 const tok = () => JSON.parse(localStorage.getItem("narrative_sp_token") || "null");
 const saveTok = t => { t.expires_at = Date.now() + (t.expires_in - 60) * 1000; const old = tok();
   if (!t.refresh_token && old) t.refresh_token = old.refresh_token; localStorage.setItem("narrative_sp_token", JSON.stringify(t)); };
-async function login() {
+async function login(switchAccount = false) {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(64)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   localStorage.setItem("narrative_sp_verifier", verifier);
   const p = new URLSearchParams({ client_id: C.SPOTIFY_CLIENT_ID, response_type: "code", redirect_uri: REDIRECT,
     code_challenge_method: "S256", code_challenge: challenge, scope: SCOPES });
+  if (switchAccount) p.set("show_dialog", "true");   // 이미 승인된 계정이라도 동의 화면을 띄워 다른 계정을 고를 수 있게
   location.href = "https://accounts.spotify.com/authorize?" + p;
 }
 async function tokenReq(body) {
@@ -252,9 +253,32 @@ if (qs.get("code")) {
   try { await tokenReq({ grant_type: "authorization_code", code: qs.get("code"), redirect_uri: REDIRECT,
     code_verifier: localStorage.getItem("narrative_sp_verifier") }); } catch (e) { console.error(e); status("Spotify 로그인 실패"); }
   history.replaceState(null, "", location.pathname);
+} else if (qs.get("error")) {   // 취소하면 저장된 기존 계정을 그대로 사용
+  status(tok() ? "로그인 취소됨, 기존 계정 유지" : "Spotify 로그인 취소됨");
+  history.replaceState(null, "", location.pathname);
 }
-function updateLogin() { $("#loginBtn").style.display = tok() ? "none" : ""; }
-$("#loginBtn").onclick = login;
+function updateLogin() { const b = $("#loginBtn"); clearTimeout(switchT); switchArmed = false;
+  b.textContent = tok() ? "계정 변경" : "Spotify 로그인"; if (!tok()) b.title = ""; }
+/* 계정 변경: 새 로그인이 끝날 때까지 기존 토큰은 지우지 않음. 재생 중이던 곡은 돌아와서 시작을 누르면 처음부터 다시 재생 */
+let switchArmed = false, switchT = 0;
+$("#loginBtn").onclick = async () => {
+  if (!tok()) return login();
+  if (current && !switchArmed) {   // 재생 중에는 실수로 끊기지 않게 한 번 더 확인
+    switchArmed = true; $("#loginBtn").textContent = "한 번 더 누르면 변경"; showCtrl(5000);
+    switchT = setTimeout(updateLogin, 5000); return;
+  }
+  running = false; try { await player?.pause(); player?.disconnect(); } catch (e) { console.warn(e); }
+  login(true);
+};
+async function showAccount() {
+  if (!tok()) return;
+  try {
+    const me = await api("/me"); if (!me) return;
+    const name = me.display_name || me.id; $("#loginBtn").title = "현재 계정: " + name;
+    if (me.product && me.product !== "premium") status(name + " 계정은 Premium이 아니라 재생할 수 없어요");
+    else if (!running) status("Spotify: " + name);
+  } catch (e) { console.error(e); if (/^spotify 403/.test(e.message)) status("이 계정은 Spotify 앱에 등록되지 않아 쓸 수 없어요"); }
+}
 setInterval(() => { const t = tok(); if (t && Date.now() > t.expires_at - 5 * 60e3) accessToken(true); }, 60e3); // 조용한 선갱신
 
 async function api(path, opt = {}) {
@@ -730,6 +754,7 @@ async function togglePause() {
 }
 $("#pauseBtn").onclick = togglePause;
 addEventListener("keydown", e => { if (e.code === "Space" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); togglePause(); } });
+showAccount();
 setInterval(() => { const b = $("#pauseBtn"); if (b) { const ok = !!(running && current && started); if (b.disabled === ok && !b.dataset.busy) b.disabled = !ok; if (!current) resetPause(); } }, 500);
 updateLogin();
 </script>
