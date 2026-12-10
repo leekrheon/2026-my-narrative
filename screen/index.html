@@ -216,9 +216,13 @@ const hm = location.hash.match(/key=([^&]+)/);
 if (hm) { localStorage.setItem("narrative_screen_key", decodeURIComponent(hm[1])); history.replaceState(null, "", location.pathname + location.search); }
 KEY = localStorage.getItem("narrative_screen_key");
 if (DEMO) KEY = "demo";
-if (!KEY) $("#gate").style.display = "flex";
+/* 화면 키는 보기만 할 때는 필요 없음. 곡을 틀거나 멈추거나 넘길 때만 물어보고, 한 번 넣으면 이 노트북은 기억함 */
+let afterKey = null;
+function askKey(then) { afterKey = then || null; $("#gate").style.display = "flex"; $("#keyIn").focus(); }
+$("#gate").addEventListener("click", e => { if (e.target === $("#gate")) $("#gate").style.display = "none"; });
+addEventListener("keydown", e => { if (e.key === "Escape") $("#gate").style.display = "none"; });
 $("#gateForm").onsubmit = e => { e.preventDefault(); const v = $("#keyIn").value.trim(); if (!v) return;
-  localStorage.setItem("narrative_screen_key", v); KEY = v; $("#gate").style.display = "none"; hello(); };
+  localStorage.setItem("narrative_screen_key", v); KEY = v; $("#gate").style.display = "none"; hello(); const f = afterKey; afterKey = null; f?.(); };
 
 /* ── Spotify PKCE ── */
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -473,25 +477,27 @@ loadQueue();
 /* ── 화면 맞추기: 여러 노트북이 같은 곡·같은 초·같은 일시정지·같은 앨범 사진을 보여줌 ──
  * 재생 노트북이 1초마다, 그리고 바뀌는 순간 바로 '지금 화면'을 방송하고 나머지가 따라 그림.
  * 노트북마다 시계가 달라서, 왕복 신호로 시계 차이를 재어(가장 빨리 돌아온 신호 기준) 진행 시간을 맞춤.
- * 방송은 공개 채널이라 화면 키로 서명하고, 서명이 맞는 것만 받아들임. 화면 키 자체는 보내지 않음. */
+ * 방송은 공개 채널이라 화면 키로 서명하고, 조작은 서명이 맞는 것만 받아들임. 화면 키 자체는 보내지 않음. */
 const ME = crypto.randomUUID(), enc = new TextEncoder(), rowCache = new Map();
-let seq = 0, hk = null, hkFor = null, pubQ = false, artSig = "", badAt = 0;
+let seq = 0, hk = null, hkFor = null, pubQ = false, artSig = "", okAt = -1e9;
 async function hkey() { if (!KEY) return null; if (hkFor !== KEY) { const k = KEY; hk = await crypto.subtle.importKey("raw", enc.encode(k), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]); hkFor = k; } return hk; }
 const sync = sb.channel(DEMO ? "screen-sync-demo" : "screen-sync", { config: { broadcast: { self: false, ack: false } } });
 let joined = false;
 async function send(m) {
-  const k = await hkey(); if (!k || !joined) return;
-  const d = JSON.stringify({ ...m, from: ME }), sig = await crypto.subtle.sign("HMAC", k, enc.encode(d));
+  if (!joined) return; const k = await hkey();
+  const d = JSON.stringify({ ...m, from: ME }), sig = k ? await crypto.subtle.sign("HMAC", k, enc.encode(d)) : new ArrayBuffer(0);
   sync.send({ type: "broadcast", event: "m", payload: { d, s: b64url(sig) } });
 }
 const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 sync.on("broadcast", { event: "m" }, async ({ payload }) => {
   const got = clk();
   try {
-    const k = await hkey(); if (!k) return;
-    if (!await crypto.subtle.verify("HMAC", k, unb64(payload.s), enc.encode(payload.d))) {
-      if (!running && Date.now() - badAt > 60e3) { badAt = Date.now(); status("화면 키가 다른 노트북과 달라서 화면을 맞출 수 없어요"); } return; }
-    const m = JSON.parse(payload.d); if (m.from !== ME) await hear(m, got);
+    const k = await hkey(), ok = !!(k && payload.s && await crypto.subtle.verify("HMAC", k, unb64(payload.s), enc.encode(payload.d)));
+    if (ok) okAt = performance.now();
+    const m = JSON.parse(payload.d); if (m.from === ME) return;
+    // 조작과 재생 넘기기는 서명된 것만. 화면 정보는 키 없는 노트북도 받되, 서명된 방송이 들리면 그것만 믿음
+    if (!ok && (m.k === "cmd" || m.k === "st" && running || ["st", "pong", "arts"].includes(m.k) && performance.now() - okAt < 10000)) return;
+    await hear(m, got);
   } catch (e) { console.warn("sync", e); }
 }).subscribe(s => { joined = s === "SUBSCRIBED"; if (joined) { hello(); pub(); } });
 function hello() { if (!running) send({ k: "hi" }); }
@@ -852,7 +858,7 @@ setInterval(() => { if (running && !current && queue.length) kick(); }, 5000);
 
 let startArmed = false, armT = 0;
 $("#startBtn").onclick = async () => {
-  if (!KEY) { $("#gate").style.display = "flex"; return; }
+  if (!KEY) return askKey(() => $("#startBtn").click());
   if (!tok()) return login();
   if (hostLive() && !startArmed) {   // 이미 다른 노트북이 재생 중: 소리를 옮길지 한 번 더 확인
     startArmed = true; $("#startBtn").textContent = "한 번 더 누르면 소리를 여기로"; showCtrl(5000);
@@ -872,12 +878,13 @@ $("#startBtn").onclick = async () => {
     if (current && !started) playCurrent(); else kick();
   } catch (e) { console.error(e); status("시작 실패: " + e.message); $("#startBtn").disabled = false; }
 };
-$("#skipBtn").onclick = () => hostLive() ? cmd("skip") : skipNow();
+$("#skipBtn").onclick = () => { if (!KEY) return askKey(); hostLive() ? cmd("skip") : skipNow(); };
 async function skipNow() { if (!current) return; resetPause(); try { await player?.pause(); } catch {} endTrack(current.id, true); }
 // 일시정지 / 계속 재생 (워치독·종료 감지는 멈춘 동안 정지, 멈춘 시간만큼 보정)
 let userPaused = false, pausedAt = 0, pausedId = null;
 function resetPause() { userPaused = false; pausedId = null; $("#pauseBtn").textContent = "일시정지"; }
 async function togglePause() {
+  if (!KEY) return current ? askKey() : undefined;
   if (hostLive()) return cmd("pause", { paused: mir.paused });
   if (!player || !current || !started) return;
   const b = $("#pauseBtn"); b.disabled = true;
