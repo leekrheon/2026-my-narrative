@@ -85,3 +85,6 @@ alter publication supabase_realtime add table narrative_queue;
 --   narrative_beat(p_key, p_host, p_on, p_title) : 재생 노트북이 10초마다 보내는 생존 신호
 --   예약 작업 narrative-watch (10초마다)          : 신호가 30초 넘게 끊기면 narrative-alert 함수를 불러 알림
 --   Edge Function narrative-alert                 : 비밀값 SLACK_BOT_TOKEN 필요
+
+-- 2026-12-11 API 사용량 알림: narrative-report 가 쓸 때마다 narrative_quota 에 기록 → 예약 작업 narrative-usage(30초마다) → Edge Function narrative-usage 가 앤드류 봇으로 Slack DM
+--   시험: update narrative_quota set test = true where what = 'openrouter';
