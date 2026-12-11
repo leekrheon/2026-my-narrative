@@ -14,19 +14,19 @@
   --bg:#1c1c1c; --ink:#e6e8eb; --soft:#b9bcc2; --line:rgba(255,255,255,.3);
   --sans:"Archivo Variable","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --serif:"Stellar Serif","Pretendard Variable",serif;
-  --row:clamp(84px,15.5vh,170px); --side:clamp(200px,19vw,300px);
+  --row:clamp(72px,14vh,170px); --side:clamp(200px,19vw,300px);
   --out:cubic-bezier(.16,1,.3,1);
 }
 *{box-sizing:border-box;margin:0}
 body{font-family:var(--sans);letter-spacing:-.022em;background:var(--bg);color:var(--ink);word-break:keep-all}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.stage{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-bottom:24vh}
+.stage{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-bottom:22vh}
 #gl{position:absolute;inset:0;width:100%;height:100%}
 .stage>:not(#gl){position:relative}
 header{padding-top:28px;text-align:center}
 header img{height:17px;display:block;margin:auto}
-h1{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--soft);margin-top:auto;padding-top:24px}
+h1{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--soft);margin-top:auto;padding-block:20px 6px}
 .reel{width:calc(100% - 2*var(--side) - 48px);height:calc(var(--row)*3);overflow:hidden;flex:none;-webkit-mask:linear-gradient(transparent,#000 34%,#000 66%,transparent);mask:linear-gradient(transparent,#000 34%,#000 66%,transparent)}
 .reel.won{overflow:visible;-webkit-mask:none;mask:none}
 .mark{position:absolute;inset:var(--row) 0 auto;height:var(--row);margin-inline:auto;max-width:620px;border-block:1px solid var(--line);transition:opacity .4s}
@@ -39,6 +39,24 @@ h1{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--soft);margin-
 .won .item.hit{opacity:1;color:#fff;font-size:calc(var(--row)*1.3)}
 .won .item.hit span{animation:rise 1.1s var(--out)}
 @keyframes rise{from{transform:scale(.5);filter:blur(6px)}}
+/* 여러 명 뽑기 */
+.slots{display:none}
+.reel.multi{-webkit-mask:none;mask:none}
+.multi .mark,.multi .track{display:none}
+.multi .slots{--h:min(var(--row),calc(var(--row)*3/var(--rows)));height:100%;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),var(--h));grid-auto-columns:minmax(0,1fr);column-gap:32px;align-content:center;max-width:760px;margin:auto}
+.multi .slots.two{max-width:none}
+.slot{-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);height:var(--h);overflow:hidden;position:relative;border-bottom:1px solid rgba(255,255,255,.16);transition:border-color .5s}
+.slot .item,.slot .item:nth-child(2){height:var(--h);font-size:calc(var(--h)*.7);padding:0;opacity:.38}
+.slot.lock{border-color:rgba(255,255,255,.75)}
+.slot.lock .item,.slot.lock .item:nth-child(2){opacity:1;color:#fff}
+.slot.lock span{animation:lock .8s var(--out)}
+.slot.lock::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sweep .8s var(--out) forwards;pointer-events:none}
+@keyframes lock{from{transform:scale(1.35);filter:blur(5px)}}
+@keyframes sweep{from{transform:translateX(-60%);opacity:1}to{transform:translateX(60%);opacity:0}}
+.count{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:18px;font-weight:600}
+.count output{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.count button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.34);background:rgba(28,28,28,.7);font-size:22px;line-height:1;transition:opacity .3s}
+.count button:disabled{opacity:.35;cursor:default}
 #draw{background:#fdfdfd;color:#1c1c1c;font-size:18px;font-weight:700;min-width:170px;padding:17px 34px;border-radius:99px;margin-top:14px;transition:transform .5s var(--out),opacity .3s}
 #draw:hover:enabled{transform:scale(1.05)}
 #draw:disabled{opacity:.45;cursor:default}
@@ -59,7 +77,7 @@ h1{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--soft);margin-
   .winners{position:relative!important;right:auto;top:auto;width:auto;padding:20px 20px 40px}
   #list{max-height:none}
 }
-@media(prefers-reduced-motion:reduce){.won .item.hit span{animation:none}}
+@media(prefers-reduced-motion:reduce){.won .item.hit span,.slot.lock span,.slot.lock::after{animation:none}.slot.lock::after{content:none}}
 </style>
 </head>
 <body>
@@ -67,9 +85,14 @@ h1{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--soft);margin-
   <canvas id="gl" aria-hidden="true"></canvas>
   <header><img src="https://www.imby.team/assets/narrative-logo.png" alt="Narrative"></header>
   <h1>LUCKY DRAW</h1>
-  <div class="reel" id="reel" aria-hidden="true"><div class="mark"></div><div class="track" id="track"></div></div>
+  <div class="reel" id="reel" aria-hidden="true"><div class="mark"></div><div class="track" id="track"></div><div class="slots" id="slots"></div></div>
   <p id="live" aria-live="assertive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
   <button id="draw" disabled>뽑기</button>
+  <div class="count" role="group" aria-label="한 번에 뽑을 인원">
+    <button id="minus" aria-label="한 명 줄이기">−</button>
+    <output id="count">5명</output>
+    <button id="plus" aria-label="한 명 늘리기">+</button>
+  </div>
   <p id="status" role="status"></p>
 </main>
 <section class="winners none" id="winners">
@@ -79,11 +102,13 @@ h1{font-size:13px;font-weight:650;letter-spacing:.04em;color:var(--soft);margin-
 <script>
 const SHEET_ID = '1cHuREq-ZGnTAyI42UKLtFircRuz4YZmIMOBU4tN_pd4', GID = '1211';
 const REFRESH_MS = 5000, SPIN_MS = 5200;
+const DEFAULT_COUNT = 5, MAX_COUNT = 10;
+const FIRST_MS = 2800, STEP_MS = 1200; // 여러 명: 첫 확정까지, 그다음 한 명마다
 
 const $ = id => document.getElementById(id);
 const reel = $('reel'), track = $('track');
 const KEY = 'luckydraw-' + SHEET_ID + '-' + GID;
-let people = [], winners = [], spinning = false, loaded = false, failed = false;
+let people = [], winners = [], spinning = false, loaded = false, failed = false, count = DEFAULT_COUNT;
 try { winners = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(winners)); } catch {} };
@@ -129,21 +154,20 @@ async function sync(){
 }
 
 /* ---------- 화면 ---------- */
+const makeItem = (n, hit) => {
+  const d = document.createElement('div'), t = document.createElement('span');
+  d.className = 'item' + (hit ? ' hit' : ''); t.textContent = n; d.append(t);
+  return d;
+};
 function setItems(names, hit){
-  track.replaceChildren(...names.map((n, i) => {
-    const d = document.createElement('div');
-    d.className = 'item' + (i === hit ? ' hit' : '');
-    const s = document.createElement('span'); s.textContent = n; d.append(s);
-    return d;
-  }));
+  track.replaceChildren(...names.map((n, i) => makeItem(n, i === hit)));
   fit();
 }
 function fit(){ // 긴 이름은 폭에 맞게 축소
-  const items = [...track.children];
+  const items = [...reel.querySelectorAll('.item')];
   items.forEach(d => d.style.fontSize = '');
-  const max = reel.clientWidth * .96;
   const sizes = items.map(d => {
-    const w = d.firstChild.offsetWidth;
+    const slot = d.closest('.slot'), max = slot ? slot.clientWidth * .88 : reel.clientWidth * .96, w = d.firstChild.offsetWidth;
     return w > max ? parseFloat(getComputedStyle(d).fontSize) * max / w + 'px' : '';
   });
   items.forEach((d, i) => d.style.fontSize = sizes[i]);
@@ -153,9 +177,12 @@ function render(){
   st.className = failed ? 'bad' : '';
   st.textContent = !failed ? '' : loaded ? '인터넷 연결을 확인해 주세요' : '명단을 불러오지 못했어요. 시트 공유 설정과 인터넷을 확인해 주세요';
   $('draw').disabled = spinning || !p.length;
-  $('draw').textContent = spinning ? '추첨 중' : !loaded || p.length ? (winners.length ? '한 번 더 뽑기' : '뽑기')
+  $('draw').textContent = spinning ? '추첨 중' : !loaded || p.length ? `${p.length ? Math.min(count, p.length) : count}명 뽑기`
     : people.some(x => x.arrived) ? '모두 뽑았어요' : '도착을 기다리는 중';
   $('reset').disabled = spinning;
+  $('count').textContent = count + '명';
+  $('minus').disabled = spinning || count <= 1;
+  $('plus').disabled = spinning || count >= MAX_COUNT;
   $('winners').classList.toggle('none', !winners.length);
   $('list').replaceChildren(...winners.map((w, i) => {
     const li = document.createElement('li'), n = document.createElement('i'), b = document.createElement('button');
@@ -169,12 +196,61 @@ function render(){
 
 /* ---------- 추첨 ---------- */
 // 돌아가는 동안 보여 줄 이름. 도착한 사람이 적으면 명단 전체로 채움(당첨은 도착한 사람만)
-function reelNames(skip){
+function reelNames(...skip){
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const here = people.filter(p => p.arrived), src = here.length >= 20 ? here : people;
-  return shuffle([...new Set(src.map(p => p.name))].filter(n => n !== skip));
+  return shuffle([...new Set(src.map(p => p.name))].filter(n => !skip.includes(n)));
 }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function draw(){
+  const left = pool(), n = Math.min(count, left.length);
+  if (spinning || !n) return;
+  return n === 1 ? drawOne() : drawMany(left, n);
+}
+// 모든 줄이 함께 돌다가 첫 줄부터 차례로 확정
+async function drawMany(left, n){
+  spinning = true;
+  const picked = Array.from({ length: n }, () => left.splice(rand(left.length), 1)[0]);
+  const rows = n > 5 ? Math.ceil(n / 2) : n, box = $('slots'), calm = isCalm();
+  box.style.setProperty('--rows', rows);
+  box.classList.toggle('two', n > 5);
+  reel.className = 'reel multi';
+  scene.target = 7; scene.glow = 0;
+  const slots = picked.map((w, i) => {
+    const slot = document.createElement('div'), strip = document.createElement('div');
+    const fill = reelNames(...picked.map(x => x.name)), len = 26 + i * 11;
+    slot.className = 'slot';
+    for (let k = 0; k < len; k++) strip.append(makeItem(fill.length ? fill[k % fill.length] : w.name));
+    strip.append(makeItem(w.name));
+    slot.append(strip);
+    return { slot, strip, len, w };
+  });
+  box.replaceChildren(...slots.map(x => x.slot));
+  fit();
+  render();
+  await Promise.all(slots.map(async ({ slot, strip, len, w }, i) => {
+    const ms = FIRST_MS + i * STEP_MS;
+    const a = strip.animate([{ transform: 'translateY(0)' }, { transform: `translateY(calc(var(--h) * ${-len}))` }],
+      { duration: calm ? 1 : ms, easing: 'cubic-bezier(.3,.35,.25,1)', fill: 'forwards' });
+    // 탭이 가려져 애니메이션이 멈춰도 순서대로 확정되게 함
+    await (calm ? sleep(600 * (i + 1)) : Promise.race([a.finished, sleep(ms + 400)]));
+    strip.replaceChildren(strip.lastChild);
+    a.cancel();
+    slot.classList.add('lock');
+    winners.push({ key: w.key, name: w.name }); save();
+    scene.glow = .3 + .7 * (i + 1) / n;
+    if (i >= n - 2) scene.target = .12;
+    render();
+    $('list').scrollTop = $('list').scrollHeight;
+  }));
+  $('live').textContent = `당첨자 ${picked.map(w => w.name).join(', ')}`;
+  spinning = false;
+  render();
+  $('list').scrollTop = $('list').scrollHeight;
+  $('draw').focus({ preventScroll: true });
+}
+async function drawOne(){
   const p = pool();
   if (spinning || !p.length) return;
   spinning = true;
@@ -190,7 +266,7 @@ async function draw(){
   setTimeout(() => scene.target = .12, SPIN_MS * .3);
   setItems(names, -1);
   render();
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = isCalm();
   const end = `translateY(calc(var(--row) * ${-(hit - 1)}))`;
   const a = track.animate([{ transform: 'translateY(0)' }, { transform: end }],
     { duration: calm ? 1 : SPIN_MS, easing: 'cubic-bezier(.15,.6,.12,1)', fill: 'forwards' });
@@ -207,6 +283,8 @@ async function draw(){
   $('draw').focus({ preventScroll: true });
 }
 $('draw').onclick = draw;
+$('minus').onclick = () => { count = Math.max(1, count - 1); render(); };
+$('plus').onclick = () => { count = Math.min(MAX_COUNT, count + 1); render(); };
 $('reset').onclick = () => { if (confirm('당첨 기록을 모두 지울까요?')) { winners = []; save(); idle(); render(); } };
 addEventListener('resize', fit);
 document.fonts.ready.then(fit);
