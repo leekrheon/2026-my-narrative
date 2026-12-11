@@ -91,3 +91,9 @@ alter publication supabase_realtime add table narrative_queue;
 
 -- 2026-12-11 narrative_match 기준 변경 (마이그레이션 narrative_match_by_wait_time): 대기 곡 수 대신 남은 재생 시간(곡당 210초)
 --   10분 초과면 취향과 상관없이 묶어서, 누가 보내든 10~15분 안에 자기 곡이 나오게 해요 (세부는 config.js MATCH_MAX 설명)
+
+-- 2026-12-11 운영 감시 (마이그레이션 narrative_rules_and_queue_alarm, narrative_health_watch)
+--   narrative_rules : 묶기 기준(force_sec, cap)과 밀림 알림 기준(alert_sec). 앤드류 봇(narrative-bot)에서 태그로 바꿈
+--   narrative_health() : 사이트 접속(1분마다 확인), 곡 멈춤, 신청 폭주, 휴대폰 오류(narrative_oops), AI 한도·크레딧
+--   예약 작업 narrative-watch(10초) : 문제가 생기면 바로, 계속되면 15분마다, 풀리면 한 번 Slack DM
+--   예약 작업 narrative-report-5min : 행사 중(재생 중이거나 최근 30분 신청이 있을 때)만 5분 현황 DM

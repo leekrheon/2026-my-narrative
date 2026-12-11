@@ -950,7 +950,7 @@ function makeReport(){const inp={story:N.story,ans:N.ans,pad:N.pad},any=Object.k
   const run=++repRun;people();if(!LIVE||!N.nick)return renderReport(loc);
   const body={nick:N.nick,type:K[0],start:ans.start==null?'':S.start[ans.start][0],story_genre:ans.genre==null?'':S.genre[ans.genre].join(', '),month:ans.month?ans.month+'월':'',arc:arcText(),ending:ans.end==null?'':S.ending[ans.end][0],storyline:L('storyline',N.ans.storyline)[0],keywords:L('theme',N.ans.theme),emotions:L('emotion',N.ans.emotion),next:L('next',N.ans.next)[0],
     mood:P.v>=.5?(P.e>=.5?'들뜨고 설레는':'평온하고 따뜻한'):(P.e>=.5?'긴장되고 뜨거운':'가라앉고 고요한'),story:(N.extra.first||'').length>50?'올해 처음 해본 일은 '+N.extra.first:'',future:N.future,first:N.extra.first,thanks:L('thanks',N.ans.thanks)[0],saju:sj?Saju.summary(sj).split('\n').filter(x=>!/달별 기운|좋은 달/.test(x)).join('\n'):'',stars:b?Saju.skyText(sky):'',pattern:LocalReport.patternText(LocalReport.pattern(TR),TR,{...N.ans,s_genre:ans.genre,s_start:ans.start,s_end:ans.end},LBL)};
-  renderWait();aiReport(body,N.extra.insta,()=>run===repRun).then(ai=>{if(run===repRun)renderReport(LocalReport.merge(ai,loc))})}
+  renderWait();aiReport(body,N.extra.insta,()=>run===repRun).then(ai=>{if(!ai&&run===repRun)oops('report');if(run===repRun)renderReport(LocalReport.merge(ai,loc))})}
 /* 마음의 온도(밝음)와 두근거림(에너지)이 가리키는 방향을 시계 위에 놓는다: 밝고 뜨거우면 한낮, 밝고 차분하면 해 질 녘, 무겁고 차분하면 한밤, 무겁고 두근대면 아침.
  * 분은 감정선과 답에서 나와 사람마다 다르다 */
 function hourOf(){const P=ENG.profile({ans:N.ans,pad:N.pad}),a=Math.atan2(P.e-.5,P.v-.5)*180/Math.PI,s=JSON.stringify([N.nick,N.ans,ans.month,ans.end,line.map(l=>Math.round(l.t*50))]);let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;
@@ -1093,6 +1093,8 @@ async function api(path,{body,ms=12000,headers,keepalive}={}){const ctl=new Abor
   try{const r=await fetch(C.SUPABASE_URL+path,{method:body?'POST':'GET',signal:ctl.signal,keepalive,headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+C.SUPABASE_ANON_KEY,'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)}),x=await r.text();
     let j=null;try{j=x?JSON.parse(x):null}catch{}if(!r.ok)throw new Error(j&&(j.message||j.error)||'http '+r.status);return j}finally{clearTimeout(t)}}
 const rpc=(fn,body,o)=>api('/rest/v1/rpc/'+fn,{body,...o});
+/* 실패를 서버에 남김: 여러 명이 연달아 겪으면 운영진 Slack 으로 알림 */
+const oops=k=>{if(LIVE)rpc('narrative_oops_note',{p_kind:k},{ms:5000,keepalive:true}).catch(()=>{})};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const ROW_KEY=uuid();let dev='';
 function device(){if(dev)return dev;try{dev=localStorage.getItem('narrative_device')||'';if(!dev)localStorage.setItem('narrative_device',dev=uuid())}catch{dev=dev||uuid()}return dev}
@@ -1109,7 +1111,7 @@ const setSong=(s,pick)=>{song={...s,_why:c=>ENG.explain({...pick,s},pickP,c)}};
 async function findMatch(){const d=await rpc('narrative_match',{p_ans:{...part1(),type:pickP.type},p_token:device(),p_max:C.MATCH_MAX||3},{ms:4500});if(!d||!d.members||!d.members.length)return null;
   const h=d.shared||{},L=(k,v)=>ENG.labels(k,v||[]);return{...d,shared:[...L('theme',h.theme),...L('emotion',h.emotion),...L('genre',h.genre)]}}
 function ost(force){const k=JSON.stringify(part1());if(!sent&&!sending&&(force||k!==songKey)){songKey=k;const run=++pickRun;choose();
-    if(LIVE)picking=(async()=>{if(!rows.length)await recents();if(run!==pickRun)return;choose();let m=null;try{m=await findMatch()}catch(e){console.warn('match',e)}
+    if(LIVE)picking=(async()=>{if(!rows.length)await recents();if(run!==pickRun)return;choose();let m=null;try{m=await findMatch()}catch(e){console.warn('match',e);oops('match')}
       if(run!==pickRun)return;if(m){const s=window.SONGS.find(x=>sk(x.title,x.artist)===sk(m.song.title,m.song.artist))||{...song,title:m.song.title,artist:m.song.artist,uri:m.song.uri};setSong(s,{s});match=m}
       picking=null;renderOst()})()}
   renderOst();return picking||Promise.resolve()}
@@ -1129,7 +1131,7 @@ async function submit(){if(sending||sent)return;if(!N.nick){say('이름을 먼�
     const P=pickP,d=await api(TB+'?select=id',{headers:{Prefer:'return=representation'},body:{nickname:N.nick.slice(0,20),song_title:song.title,artist:song.artist,spotify_uri:song.uri||null,narrative_type:TYPE_NAMES[P.type],valence:+P.v.toFixed(3),energy:+P.e.toFixed(3),device_token:device(),status:'queued',
       answers:{...N.ans,insta:N.extra.insta||null,role:P.need,type:P.type,key:ROW_KEY,narrative:story(),match:match?{with:match.members.map(m=>m.id),shared:match.shared.slice(0,5),score:match.score}:null}}});
     sent={id:d[0].id};say('노래를 올렸어요');sending=false;renderOst();sync();watch();people()}
-  catch(e){console.warn('submit',e);say(/rate_limited/.test(e.message)?'방금 보냈어요. 1분 뒤에 다시 눌러 주세요':'보내지 못했어요. 다시 눌러 주세요')}
+  catch(e){console.warn('submit',e);if(!/rate_limited/.test(e.message))oops('submit');say(/rate_limited/.test(e.message)?'방금 보냈어요. 1분 뒤에 다시 눌러 주세요':'보내지 못했어요. 다시 눌러 주세요')}
   finally{sending=false;ui()}}
 /* 뒤에 쓴 답은 장을 넘길 때마다 덧붙인다. 실패하면 다음 장에서 다시 보낸다 */
 const story=()=>({genre:ans.genre==null?null:S.genre[ans.genre][0],start:ans.start==null?null:S.start[ans.start][0],thanks:ENG.labels('thanks',N.ans.thanks)[0]||null,month:ans.month,line:ans.line?line.map(l=>Math.round(l.t*100)):null,end:ans.end==null?null:S.ending[ans.end][0],title:ans.title||null});

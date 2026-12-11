@@ -18,9 +18,11 @@ const TEXT: Record<string, string> = {
 const esc = (s: unknown, n = 160) => String(s ?? "").slice(0, n).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-async function slack(kind: string, title?: unknown, detail?: unknown) {
+const BOT = "U0CQX8QD481";
+const slack = (kind: string, title?: unknown, detail?: unknown) =>
+  post([TEXT[kind], title ? `곡: ${esc(title)}` : "", detail ? `상황: ${esc(detail, 300)}` : ""].filter(Boolean).join("\n"));
+async function post(text: string) {
   const token = Deno.env.get("SLACK_BOT_TOKEN"); if (!token) return "no_token";
-  const text = [TEXT[kind], title ? `곡: ${esc(title)}` : "", detail ? `상황: ${esc(detail, 300)}` : ""].filter(Boolean).join("\n");
   try {
     const r = await fetch("https://slack.com/api/chat.postMessage", { method: "POST", signal: AbortSignal.timeout(8000),
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ channel: TO, text }) });
@@ -34,12 +36,39 @@ Deno.serve(async (req) => {
   const out = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: h });
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
   let b; try { b = await req.json(); } catch { return out({ error: "bad_request" }, 400); }
-  if (b?.check === true) {
-    const { data, error } = await db.rpc("narrative_watch_due"); if (error) { console.error(error); return out({ error: "db" }, 500); }
-    if (!data?.length) return out({ ok: true, sent: false });
-    const bad = await slack("offline", data[0].title);
-    if (bad) { console.error("slack", bad); await db.rpc("narrative_watch_undo"); return out({ error: bad }, 502); }   // 다음 차례에 다시 시도
-    return out({ ok: true, sent: true });
+  if (b?.report === true) {   // 5분마다 짧은 현황 (AI 안 씀). 누가 주소로 반복 호출해도 시간당 15번까지만
+    if ((await db.rpc("narrative_allow", { p_kind: "slack5", p_max: 15 })).data === false) return out({ ok: true, sent: false });
+    const [{ data: q }, { data: w }, { data: h }, { data: now }, { count: n5 }] = await Promise.all([
+      db.rpc("narrative_queue_state"), db.from("narrative_watch").select("*").eq("id", 1).single(), db.rpc("narrative_health"),
+      db.from("narrative_queue").select("song_title,artist").eq("status", "playing").limit(1),
+      db.from("narrative_queue").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 300000).toISOString())]);
+    const s = q?.[0] || { groups: 0, people: 0, wait_sec: 0 }, bad = (h || []).filter((x: any) => x.bad);
+    const live = w?.on_air && w?.beat_at && Date.now() - Date.parse(w.beat_at) < 30000;
+    const song = now?.[0] ? `${now[0].song_title} - ${now[0].artist}` : w?.title || "";
+    const text = `${bad.length || !live ? ":large_yellow_circle:" : ":large_green_circle:"} *5분 현황* ` +
+      `${live ? "재생 중" : "재생 노트북 신호 없음"}${song ? ` · ${esc(song)}` : ""}\n` +
+      `대기 ${s.groups}곡 · ${s.people}명 (약 ${Math.round(s.wait_sec / 60)}분) · 최근 5분 신청 ${n5 ?? 0}건` +
+      (bad.length ? `\n문제: ${bad.map((x: any) => x.msg.replace(/^:\w+: /, "").replace(/\*/g, "")).join(" / ")}` : " · 문제 없음");
+    const bad2 = await post(text); return out(bad2 ? { error: bad2 } : { ok: true });
+  }
+  if (b?.check === true) {   // 10초마다: 재생 노트북 끊김 + 대기열 밀림 + 사이트 전체 상태
+    const sent: string[] = [];
+    const { data, error } = await db.rpc("narrative_watch_due"); if (error) console.error(error);
+    if (data?.length) { const bad = await slack("offline", data[0].title); if (bad) await db.rpc("narrative_watch_undo"); else sent.push("offline"); }
+    const { data: qa } = await db.rpc("narrative_queue_alarm_take");
+    for (const a of qa || []) {
+      const min = (x: number) => Math.round(x / 60);
+      const text = a.level === "over"
+        ? `:warning: *대기열이 밀리고 있어요* 지금 신청하면 약 ${min(a.wait_sec)}분 뒤에 나와요 (대기 ${a.groups}곡 · ${a.people}명)\n지금 규칙: 남은 시간 ${min(a.force_sec)}분 넘으면 무조건 묶기, 한 곡 최대 ${a.cap}명\n더 묶으려면 <@${BOT}> 더 강하게 라고 말해 주세요`
+        : `:white_check_mark: *대기열이 다시 여유로워졌어요* 약 ${min(a.wait_sec)}분 (대기 ${a.groups}곡)`;
+      const bad = await post(text); if (bad) await db.rpc("narrative_queue_alarm_undo", { p_level: a.level }); else sent.push("queue");
+    }
+    const { data: hs } = await db.rpc("narrative_health_take");
+    for (const h of hs || []) {
+      const bad = await post(h.bad ? h.msg : `:white_check_mark: *해결됐어요* ${String(h.msg).replace(/^:\w+: /, "").replace(/\*/g, "")}`);
+      if (bad) await db.rpc("narrative_health_undo", { p_code: h.code }); else sent.push(h.code);
+    }
+    return out({ ok: true, sent });
   }
   if (!Object.hasOwn(TEXT, String(b?.kind))) return out({ error: "bad_kind" }, 400);
   const { data: ok, error } = await db.rpc("narrative_alert_ok", { p_key: String(b.key ?? ""), p_kind: String(b.kind) });
