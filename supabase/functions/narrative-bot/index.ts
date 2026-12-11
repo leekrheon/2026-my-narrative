@@ -28,7 +28,7 @@ async function state() {
     `• 묶기: 남은 시간 ${min(r.force_sec)}분 넘으면 무조건 묶기, 한 곡 최대 ${r.cap}명 (밀릴 땐 +1)\n• 밀림 알림: ${min(r.alert_sec)}분 넘으면\n` +
     (bad.length ? `• 문제: ${bad.map((x: any) => x.msg.replace(/^:\w+: /, "").replace(/\*/g, "")).join(" / ")}` : "• 문제: 없음");
 }
-const HELP = "이렇게 말해 주세요\n• `상태` 지금 대기열과 규칙\n• `더 강하게` / `더 약하게` 묶는 기준을 앞당기기 / 늦추기\n• `5분부터 묶어` 남은 시간 5분 넘으면 무조건 묶기 (`항상 묶어` = 0분)\n• `최대 4명` 한 곡 최대 인원\n• `알림 20분` 대기열 밀림 알림 기준\n• `원래대로` 기본값(10분 · 3명 · 알림 15분)";
+const HELP = "이렇게 말해 주세요\n• `상태` 지금 대기열과 규칙\n• `더 강하게` / `더 약하게` 묶는 기준을 앞당기기 / 늦추기\n• `5분부터 묶어` 남은 시간 5분 넘으면 무조건 묶기 (`항상 묶어` = 0분)\n• `최대 4명` 한 곡 최대 인원\n• `알림 20분` 대기열 밀림 알림 기준\n• `원래대로` 기본값(10분 · 3명 · 알림 15분)\n• `보고 멈춰` / `보고 다시 시작` 5분 현황 보고";
 
 async function handle(ev: any) {
   const text = String(ev.text || "").replace(/<@[A-Z0-9]+>/g, "").trim(), ch = ev.channel, ts = ev.thread_ts || ev.ts;
@@ -36,6 +36,11 @@ async function handle(ev: any) {
   const { data: cur } = await db.from("narrative_rules").select("*").eq("id", 1).single();
   let p: Record<string, number> | null = null, note = "";
   const n = (re: RegExp) => { const m = text.match(re); return m ? Number(m[1]) : null; };
+  if (/보고/.test(text) && /멈|그만|중지|꺼|stop/i.test(text) || /보고/.test(text) && /다시|시작|켜/.test(text)) {   // 5분 현황 보고
+    const on = !/멈|그만|중지|꺼|stop/i.test(text);
+    await db.from("narrative_rules").update({ report_on: on, ...(on ? { report_from: new Date().toISOString() } : {}) }).eq("id", 1);
+    return say(ch, ts, on ? ":white_check_mark: 5분 현황 보고를 다시 시작해요." : ":white_check_mark: 5분 현황 보고를 멈췄어요. 다시 하려면 `보고 다시 시작`이라고 말해 주세요. 문제 알림은 계속 와요.");
+  }
   if (/원래|초기|기본/.test(text)) { p = { ...DEF }; note = "기본값으로 되돌렸어요."; }
   else if (/항상|무조건\s*다|전부\s*묶/.test(text)) { p = { force_sec: 0 }; note = "이제 취향과 상관없이 항상 묶어요."; }
   else if (/강하|많이\s*묶|빡세|타이트/.test(text)) { const f = Math.max(0, Math.round(cur.force_sec * (/훨씬|확|많이/.test(text) ? .4 : .6))); p = { force_sec: f }; note = `더 일찍 묶어요. 남은 시간 ${min(cur.force_sec)}분 → ${min(f)}분부터 무조건 묶기.`; }
@@ -59,8 +64,23 @@ async function handle(ev: any) {
   return say(ch, ts, HELP + "\n\n" + await state());
 }
 
+/* 앤드류의 기존 Apps Script 가 대기열·묶기 관련 태그만 이쪽으로 넘겨줌.
+   서명이 없으니: 팀원 + #narrative 채널 + 5분 안의 이벤트 + Slack 에 그 메시지가 실제로 있는지(getPermalink) 확인 + 같은 이벤트 한 번만 */
+const CHANNEL = "C0CMQCNSF8D", seen = new Set<string>();
+async function realMessage(ev: any) {
+  if (!TEAM.has(ev?.user) || ev?.channel !== CHANNEL || !ev?.ts || Math.abs(Date.now() / 1000 - Number(ev.ts)) > 300) return false;
+  const r = await fetch(`https://slack.com/api/chat.getPermalink?channel=${CHANNEL}&message_ts=${encodeURIComponent(ev.ts)}`, { headers: { Authorization: `Bearer ${Deno.env.get("SLACK_BOT_TOKEN")}` } }).then(r => r.json()).catch(() => null);
+  return !!r?.ok;
+}
 Deno.serve(async (req) => {
   const raw = await req.text(); let b: any; try { b = JSON.parse(raw); } catch { return new Response("bad", { status: 400 }); }
+  if (b.forwarded === true) {
+    const ev = b.event, id = String(b.event_id || ev?.ts);
+    if (ev?.type !== "app_mention" || seen.has(id) || !await realMessage(ev)) return new Response("ignored", { status: 403 });
+    seen.add(id); const p = handle(ev).catch(e => console.error("bot", e));
+    try { (globalThis as any).EdgeRuntime.waitUntil(p); } catch { await p; }
+    return new Response("ok");
+  }
   if (b.type === "url_verification") return new Response(JSON.stringify({ challenge: b.challenge }), { headers: { "Content-Type": "application/json" } });
   if (!await verify(req, raw)) return new Response("forbidden", { status: 401 });
   if (req.headers.get("x-slack-retry-num")) return new Response("ok");   // 재전송은 무시 (이미 처리 중)

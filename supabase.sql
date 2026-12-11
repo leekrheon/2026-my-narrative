@@ -97,3 +97,5 @@ alter publication supabase_realtime add table narrative_queue;
 --   narrative_health() : 사이트 접속(1분마다 확인), 곡 멈춤, 신청 폭주, 휴대폰 오류(narrative_oops), AI 한도·크레딧
 --   예약 작업 narrative-watch(10초) : 문제가 생기면 바로, 계속되면 15분마다, 풀리면 한 번 Slack DM
 --   예약 작업 narrative-report-5min : 행사 중(재생 중이거나 최근 30분 신청이 있을 때)만 5분 현황 DM
+--   앤드류 태그: Slack 이벤트는 기존 Apps Script(메일 봇)가 받고, #narrative 에서 대기열·묶기·보고 관련 말만 narrative-bot 으로 넘김 (narrativeForward_)
+--   5분 현황: narrative_rules.report_on / report_from (2026-12-11 17:20 시작). 앤드류에게 "보고 멈춰" 로 끔
