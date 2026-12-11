@@ -88,3 +88,6 @@ alter publication supabase_realtime add table narrative_queue;
 
 -- 2026-12-11 API 사용량 알림: narrative-report 가 쓸 때마다 narrative_quota 에 기록 → 예약 작업 narrative-usage(30초마다) → Edge Function narrative-usage 가 앤드류 봇으로 Slack DM
 --   시험: update narrative_quota set test = true where what = 'openrouter';
+
+-- 2026-12-11 narrative_match 기준 변경 (마이그레이션 narrative_match_by_wait_time): 대기 곡 수 대신 남은 재생 시간(곡당 210초)
+--   10분 초과면 취향과 상관없이 묶어서, 누가 보내든 10~15분 안에 자기 곡이 나오게 해요 (세부는 config.js MATCH_MAX 설명)
