@@ -237,6 +237,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 
 @media(max-height:720px){#kP{display:none}.pills{top:47%}.eb{margin-bottom:4px}[data-font=stellar] h2,[data-font=stellar] :is(.list,.pills) h2{font-size:calc(36px*var(--f))}.pills .sub{margin-top:6px}.long .opts,.chips .opts{margin-top:14px}.long .opt{margin-bottom:6px;padding:4px 12px}.chips .opts{gap:7px}.chips .opt{padding:0 15px}.mid{margin-top:8px}.ta,.bf{margin-top:12px}.bf label{height:50px}.bf .opt{margin-top:12px;height:44px;min-height:44px}.cnt,.note{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+.shEv{margin:0 0 10px;font-size:13px;line-height:1.55;color:#c9ccd1;text-align:center}.shEv b{color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -315,7 +316,7 @@ footer{position:fixed;z-index:5;left:0;right:0;bottom:calc(27px*var(--h));height
 <div id="share" role="dialog" aria-modal="true" aria-label="이미지로 저장하고 공유하기" hidden>
   <div class="shh"><span id="shN"></span><button id="shX" class="ib" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="shStrip"></div>
-  <div class="shb2"><p id="shMsg" role="status" aria-live="polite"></p><button id="shGo">이 이미지 인스타에 공유</button><button class="opt" id="shAll"><i></i><span></span></button></div>
+  <div class="shb2"><p class="shEv">저장한 이미지를 인스타 스토리에 올리고 <b>@narrativeseoul</b>을 태그해 주세요.<br>추첨을 통해 〈내러티브 MYON 맨투맨〉을 드려요.</p><p id="shMsg" role="status" aria-live="polite"></p><button id="shGo">이 이미지 인스타에 공유</button><button class="opt" id="shAll"><i></i><span></span></button></div>
 </div>
 <footer id="foot"><div id="bar"><i></i></div>
   <button id="pill"></button>
@@ -977,7 +978,7 @@ function renderReport(r){clearInterval(waitT);clearInterval(barT);book=r;lock(fa
   const parts=[ld,...bookOf(r).map(([n,t,ps,,li])=>{const c=ps.map(bd);if(li){const ol=mkEl('ol');li.forEach(x=>ol.append(mkEl('li','rv',x)));c.forEach(x=>x.style.marginTop='1.4em');c.unshift(ol)}return sec(n,t,...c)})];
   const pp=mkEl('section');pp.id='people';pp.hidden=true;parts.push(pp);
   if(N.future)parts.push(sec('내년의 나',`“${N.future}”`));
-  const b=mkEl('button','go rv','인스타에 공유하기'),sv=mkEl('section','keep');b.onclick=()=>openShare();sv.append(mkEl('p','eb rv','KEEP YOUR STORY'),mkEl('h3','rv','오늘의 이야기를 간직해 두세요'),mkEl('p','bd rv','나의 유형부터 리포트까지, 스토리 크기 이미지로 한 번에 저장할 수 있어요.'),b);
+  const b=mkEl('button','go rv','인스타에 공유하기'),sv=mkEl('section','keep');b.onclick=()=>openShare();sv.append(mkEl('p','eb rv','KEEP YOUR STORY'),mkEl('h3','rv','오늘의 이야기를 간직해 두세요'),mkEl('p','bd rv','나의 유형부터 리포트까지, 스토리 크기 이미지로 한 번에 저장할 수 있어요.'),Object.assign(mkEl('p','bd rv'),{innerHTML:'저장한 이미지를 인스타 스토리에 올리고 <b>@narrativeseoul</b>을 태그해 주세요. 추첨을 통해 〈내러티브 MYON 맨투맨〉을 드려요.'}),b);
   parts.push(clubOf(),routineOf(),sv);$('#rp').replaceChildren(...parts);showPeople();reveal();careArt()}
 
 /* ───────── 리포트 다음 장: 내러티브 클럽 소식 받기 → 메인 파트너 마이루틴 ───────── */
